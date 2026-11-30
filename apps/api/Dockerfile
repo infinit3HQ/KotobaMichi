@@ -1,6 +1,6 @@
 # Build from the repository root:
 #   docker build -f apps/api/Dockerfile .
-FROM node:26.12.1-alpine AS base
+FROM node:26.13.1-alpine AS base
 RUN apk add --no-cache libc6-compat \
   && npm install -g pnpm@12.15.0
 WORKDIR /repo
@@ -20,7 +20,7 @@ COPY apps/api apps/api
 RUN pnpm --filter "@kotobamichi/api..." run build \
   && pnpm --filter @kotobamichi/api deploy --prod /out
 
-FROM node:26.12.1-alpine AS production
+FROM node:26.13.1-alpine AS production
 RUN apk add --no-cache curl \
   && addgroup -g 1001 -S nodejs \
   && adduser -S nestjs -u 1001
