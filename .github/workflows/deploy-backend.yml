@@ -78,13 +78,13 @@ jobs:
 
       - name: Extract metadata (API)
         id: meta
-        uses: docker/metadata-action@c299e40c65443455700f0fdfc63efafe5b349051 # v5.10.0
+        uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
         with:
           images: ghcr.io/infinit3hq/kotobamichi-api
 
       - name: Extract metadata (migration)
         id: meta-migration
-        uses: docker/metadata-action@c299e40c65443455700f0fdfc63efafe5b349051 # v5.10.0
+        uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
         with:
           images: ghcr.io/infinit3hq/kotobamichi-migration
 
@@ -156,7 +156,7 @@ jobs:
       # sha-<full commit sha> is the tag the deploy job runs. Keep it in sync with IMAGE_TAG below.
       - name: Extract metadata (API)
         id: meta
-        uses: docker/metadata-action@c299e40c65443455700f0fdfc63efafe5b349051 # v5.10.0
+        uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
         with:
           images: ghcr.io/infinit3hq/kotobamichi-api
           tags: |
@@ -167,7 +167,7 @@ jobs:
 
       - name: Extract metadata (migration)
         id: meta-migration
-        uses: docker/metadata-action@c299e40c65443455700f0fdfc63efafe5b349051 # v5.10.0
+        uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
         with:
           images: ghcr.io/infinit3hq/kotobamichi-migration
           tags: |
