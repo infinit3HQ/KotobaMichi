@@ -21,6 +21,11 @@ import { summarizeSitting } from "@/lib/mock-sitting";
 import { MondaiSheet } from "./mondai-sheet";
 import { ResultsActions } from "./results-actions";
 
+const pastDate = new Intl.DateTimeFormat(undefined, {
+  dateStyle: "medium",
+  timeStyle: "short",
+});
+
 type MondaiScore = ReturnType<typeof scoreByMondai>[number];
 type SectionSummary = ReturnType<typeof summarizeSitting>["sections"][number];
 
@@ -144,6 +149,7 @@ export function MockResults({
   signedIn,
   mode,
   onAgain,
+  past,
 }: {
   exam: MockExam;
   answers: Record<string, number>;
@@ -151,6 +157,8 @@ export function MockResults({
   signedIn: boolean;
   mode: MockMode;
   onAgain: () => void;
+  /** Set when reviewing an earlier sitting from the account history. */
+  past?: { finishedAt: number | null; latest: boolean };
 }) {
   const [open, setOpen] = useState(false);
   const summary = summarizeSitting(exam, answers, completed);
@@ -174,19 +182,26 @@ export function MockResults({
   return (
     <div className="space-y-6 sm:space-y-8">
       <PageHeader
-        eyebrow={mode === "practice" ? "結果 · Practice" : "結果"}
+        eyebrow={[
+          "結果",
+          mode === "practice" ? "Practice" : "",
+          past?.finishedAt ? pastDate.format(new Date(past.finishedAt)) : "",
+        ]
+          .filter(Boolean)
+          .join(" · ")}
         title={exam.title}
         description={[
+          past ? "A past attempt." : "",
           passLine(summary.passes, exam.sections.length, practicePassTotal(exam)),
           mode === "practice" ? "This was a practice run with the clock paused and the recording replayable, so read the score as a guide." : "",
-          signedIn ? "This paper is saved on your account." : "",
+          signedIn && !past ? "This paper is saved on your account." : "",
         ]
           .filter(Boolean)
           .join(" ")}
         actions={
           <>
             <Button type="button" onClick={onAgain}>
-              Sit again
+              {past ? "Back to this mock" : "Sit again"}
             </Button>
             <Button type="button" variant="outline" asChild>
               <Link href="/mock">All mocks</Link>
@@ -220,6 +235,7 @@ export function MockResults({
         answers={answers}
         completed={completed}
         signedIn={signedIn}
+        canAddMistakes={!past || past.latest}
         score={
           summary.total != null && summary.passes != null
             ? {

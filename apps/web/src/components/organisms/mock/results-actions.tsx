@@ -111,15 +111,18 @@ export function ResultsActions({
   answers,
   completed,
   signedIn,
+  canAddMistakes = true,
   score,
 }: {
   exam: MockExam;
   answers: Record<string, number>;
   completed: readonly string[];
   signedIn: boolean;
+  /** The API adds misses from the latest finished sitting only, so older ones turn this off. */
+  canAddMistakes?: boolean;
   score: { total: number; max: number; passes: boolean; sections: { id: string; points: number }[] } | null;
 }) {
-  const canAdd = signedIn && missedReviewable(exam, answers, completed).length > 0;
+  const canAdd = signedIn && canAddMistakes && missedReviewable(exam, answers, completed).length > 0;
   if (!canAdd && !score) return null;
   return (
     <Card className="gap-0 py-0">
