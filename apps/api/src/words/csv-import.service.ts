@@ -1,4 +1,10 @@
-import { Injectable, Logger } from '@nestjs/common';
+import {
+	BadRequestException,
+	ForbiddenException,
+	HttpException,
+	Injectable,
+	Logger,
+} from '@nestjs/common';
 import { words } from '@/db/schema';
 import { eq, sql } from 'drizzle-orm';
 import { DbService } from '@/db/drizzle.service';
@@ -67,8 +73,17 @@ export class CsvImportService {
 	 * Parse CSV file and return word data
 	 */
 	private parseCsvFile(filePath: string): CsvWord[] {
+		let fileContent: string;
 		try {
-			const fileContent = fs.readFileSync(filePath, 'utf-8');
+			fileContent = fs.readFileSync(filePath, 'utf-8');
+		} catch (error) {
+			const errorMessage =
+				error instanceof Error ? error.message : String(error);
+			this.logger.error(`Failed to read CSV file: ${errorMessage}`);
+			// The server path stays in the log, not in the response.
+			throw new BadRequestException('CSV file not found or unreadable');
+		}
+		try {
 			const records = parse<CsvWord>(fileContent, {
 				columns: (header: string[]) => header.map(h => this.normalizeHeader(h)),
 				skip_empty_lines: true,
@@ -79,7 +94,9 @@ export class CsvImportService {
 			const errorMessage =
 				error instanceof Error ? error.message : String(error);
 			this.logger.error(`Failed to parse CSV file: ${errorMessage}`);
-			throw new Error(`Failed to parse CSV file: ${errorMessage}`);
+			throw new BadRequestException(
+				`Failed to parse CSV file: ${errorMessage}`
+			);
 		}
 	}
 
@@ -98,7 +115,9 @@ export class CsvImportService {
 			const errorMessage =
 				error instanceof Error ? error.message : String(error);
 			this.logger.error(`Failed to parse CSV content: ${errorMessage}`);
-			throw new Error(`Failed to parse CSV content: ${errorMessage}`);
+			throw new BadRequestException(
+				`Failed to parse CSV content: ${errorMessage}`
+			);
 		}
 	}
 
@@ -342,17 +361,20 @@ export class CsvImportService {
 	 * Import words from CSV file path
 	 */
 	async importFromCsv(filePath: string): Promise<ImportResult> {
+		if (typeof filePath !== 'string' || filePath.trim() === '') {
+			throw new BadRequestException('filePath is required');
+		}
+		// Validate and resolve the file path
+		const root = CsvImportService.CSV_IMPORT_ROOT;
+		const resolvedPath = path.resolve(root, filePath);
+		if (!resolvedPath.startsWith(root + path.sep)) {
+			this.logger.error(
+				`Attempted access to file outside import root: ${resolvedPath}`
+			);
+			throw new ForbiddenException('Invalid file path: Access denied.');
+		}
 		try {
 			this.logger.log(`Starting CSV import from: ${filePath}`);
-			// Validate and resolve the file path
-			const root = CsvImportService.CSV_IMPORT_ROOT;
-			const resolvedPath = path.resolve(root, filePath);
-			if (!resolvedPath.startsWith(root + path.sep)) {
-				this.logger.error(
-					`Attempted access to file outside import root: ${resolvedPath}`
-				);
-				throw new Error('Invalid file path: Access denied.');
-			}
 			const csvWords = this.parseCsvFile(resolvedPath);
 			this.logger.log(`Found ${csvWords.length} words in CSV file`);
 			return await this.processCsvRecords(csvWords);
@@ -360,6 +382,8 @@ export class CsvImportService {
 			const errorMessage =
 				error instanceof Error ? error.message : String(error);
 			this.logger.error(`CSV import failed: ${errorMessage}`);
+			// Client errors such as a bad file keep their status.
+			if (error instanceof HttpException) throw error;
 			throw new Error(`CSV import failed: ${errorMessage}`);
 		}
 	}
@@ -377,6 +401,7 @@ export class CsvImportService {
 			const errorMessage =
 				error instanceof Error ? error.message : String(error);
 			this.logger.error(`CSV upload import failed: ${errorMessage}`);
+			if (error instanceof HttpException) throw error;
 			throw new Error(`CSV upload import failed: ${errorMessage}`);
 		}
 	}

@@ -31,8 +31,28 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  checks:
+    name: Checks (lint, typecheck, test)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v4.4.0
+        with:
+          version: 12.15.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version-file: .nvmrc
+          cache: 'pnpm'
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Lint, typecheck and test
+        run: pnpm turbo run lint typecheck test --filter=@kotobamichi/web...
+
   build-and-push:
     name: Build & Push Image
+    needs: checks
     strategy:
       fail-fast: false
       matrix:
@@ -44,7 +64,7 @@ jobs:
     runs-on: ${{ matrix.runner }}
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
       - name: Prepare
         run: |
@@ -52,10 +72,10 @@ jobs:
           echo "PLATFORM_PAIR=${platform//\//-}" >> "$GITHUB_ENV"
 
       - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
+        uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3.12.0
 
       - name: Log in to GitHub Container Registry
-        uses: docker/login-action@v3
+        uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3.7.0
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
@@ -63,13 +83,13 @@ jobs:
 
       - name: Extract metadata
         id: meta
-        uses: docker/metadata-action@v5
+        uses: docker/metadata-action@c299e40c65443455700f0fdfc63efafe5b349051 # v5.10.0
         with:
           images: ghcr.io/infinit3hq/kotobamichi-web
 
       - name: Build and push by digest
         id: build
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6.19.2
         with:
           context: .
           file: ./apps/web/Dockerfile
@@ -87,7 +107,7 @@ jobs:
           touch "${{ runner.temp }}/digests/${digest#sha256:}"
 
       - name: Upload digest
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: digests-${{ env.PLATFORM_PAIR }}
           path: ${{ runner.temp }}/digests/*
@@ -100,37 +120,46 @@ jobs:
     needs: build-and-push
     steps:
       - name: Download digests
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           path: ${{ runner.temp }}/digests
           pattern: digests-*
           merge-multiple: true
 
       - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
+        uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3.12.0
 
       - name: Log in to GitHub Container Registry
-        uses: docker/login-action@v3
+        uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3.7.0
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
+      # sha-<full commit sha> is the tag the deploy job runs. Keep it in sync with IMAGE_TAG below.
       - name: Extract metadata
         id: meta
-        uses: docker/metadata-action@v5
+        uses: docker/metadata-action@c299e40c65443455700f0fdfc63efafe5b349051 # v5.10.0
         with:
           images: ghcr.io/infinit3hq/kotobamichi-web
           tags: |
             type=raw,value=latest
             type=ref,event=branch
             type=sha
+            type=sha,format=long
 
       - name: Create manifest list and push
         working-directory: ${{ runner.temp }}/digests
+        env:
+          META: ${{ steps.meta.outputs.json }}
         run: |
-          docker buildx imagetools create $(jq -cr '.tags | map("-t " + .) | join(" ")' <<< "$DOCKER_METADATA_OUTPUT_JSON") \
-            $(printf 'ghcr.io/infinit3hq/kotobamichi-web@sha256:%s ' *)
+          set -euo pipefail
+          image=ghcr.io/infinit3hq/kotobamichi-web
+          args=()
+          while IFS= read -r tag; do args+=(-t "$tag"); done < <(jq -r '.tags[]' <<< "$META")
+          for digest in *; do args+=("$image@sha256:$digest"); done
+          docker buildx imagetools create "${args[@]}"
+          docker buildx imagetools inspect "$image:sha-${{ github.sha }}"
 
   deploy:
     name: Deploy to Server
@@ -145,12 +174,12 @@ jobs:
     timeout-minutes: 20
     steps:
       - name: Checkout repo
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           fetch-depth: 0
 
       - name: Log in to GitHub Container Registry
-        uses: docker/login-action@v3
+        uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3.7.0
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
@@ -177,13 +206,46 @@ jobs:
             echo "NEXT_PUBLIC_S3_PUBLIC_URL=$NEXT_PUBLIC_S3_PUBLIC_URL"
           } > .env
 
+      # Runs the image built from this commit. If it is not healthy afterwards, the web
+      # container goes back to the image it ran before and the job fails.
       - name: Deploy Frontend Stack
         shell: bash
+        env:
+          IMAGE_TAG: sha-${{ github.sha }}
         run: |
           set -euo pipefail
           cd deploy/web
+          compose() { docker compose -f docker-compose.prod.yml "$@"; }
+          # --wait-timeout needs Compose v2.17+. Check before anything is started, so an old
+          # Compose fails the job with the current release still running.
+          compose_version=$(docker compose version --short | sed 's/^v//')
+          if [ "$(printf '%s\n' 2.17.0 "$compose_version" | sort -V | head -n1)" != 2.17.0 ]; then
+            echo "::error::Docker Compose $compose_version is too old; this deploy needs v2.17 or newer"
+            exit 1
+          fi
           docker network inspect kotobamichi-network >/dev/null 2>&1 || docker network create kotobamichi-network
           docker network inspect proxy >/dev/null 2>&1 || docker network create proxy
-          docker compose -f docker-compose.prod.yml pull
-          docker compose -f docker-compose.prod.yml up -d --remove-orphans
-          docker compose -f docker-compose.prod.yml ps
+
+          # Keep the image the site runs now under a local tag, so it survives the pull.
+          previous_image=$(docker inspect --format '{{.Config.Image}}' kotobamichi-web 2>/dev/null || true)
+          previous_id=$(docker inspect --format '{{.Image}}' kotobamichi-web 2>/dev/null || true)
+          if [ -n "$previous_id" ]; then
+            echo "Running before this deploy: $previous_image ($previous_id)"
+            docker tag "$previous_id" ghcr.io/infinit3hq/kotobamichi-web:rollback
+          fi
+
+          compose pull
+          if compose up -d --remove-orphans --wait --wait-timeout 180; then
+            compose ps
+            exit 0
+          fi
+
+          echo "::error::Deploy of $IMAGE_TAG failed"
+          compose logs --tail 100 web || true
+          if [ -n "$previous_id" ]; then
+            echo "Rolling back to $previous_image ($previous_id)"
+            IMAGE_TAG=rollback compose up -d --wait --wait-timeout 180 \
+              || echo "::error::The rolled-back site is not healthy either"
+          fi
+          compose ps
+          exit 1

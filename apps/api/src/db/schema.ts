@@ -203,6 +203,9 @@ export const emailVerificationTokens = pgTable(
 			.notNull()
 			.references(() => users.id, { onDelete: 'cascade' }),
 		tokenHash: text('token_hash').notNull().unique(),
+		// Set when someone signs up again with an unverified address. The password only
+		// takes effect once this link is opened, so it belongs to whoever owns the inbox.
+		pendingPasswordHash: text('pending_password_hash'),
 		expiresAt: timestamp('expires_at', { withTimezone: false }).notNull(),
 		usedAt: timestamp('used_at', { withTimezone: false }),
 		createdAt: timestamp('created_at', { withTimezone: false })

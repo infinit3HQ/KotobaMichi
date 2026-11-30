@@ -1,16 +1,16 @@
 #!/bin/bash
-# Drizzle migration runner script
-# Used to run the published *migration* image (which now executes `pnpm db:drizzle:migrate`)
-# against a target DATABASE_URL. The image already contains compiled code & SQL migrations
-# in the /app/drizzle folder produced at build time. It will NOT generate new migrations –
-# you must commit migrations before building/publishing images.
+# Runs the published migration image (ghcr.io/infinit3hq/kotobamichi-migration, built from
+# apps/api/Dockerfile.migration) against DATABASE_URL. The image runs `drizzle-kit migrate`
+# with the SQL files from apps/api/drizzle/migrations at the commit it was built from.
+# It never generates migrations: commit them before the image is built.
+# Tags: latest, main, sha-<short sha> and sha-<full sha>.
 
 set -e
 
 # Default values
 IMAGE_TAG="latest"
 REGISTRY="ghcr.io"
-REPOSITORY=""
+REPOSITORY="infinit3hq/kotobamichi"
 DATABASE_URL=""
 
 # Parse command line arguments
@@ -35,9 +35,9 @@ while [[ $# -gt 0 ]]; do
     --help)
       echo "Usage: $0 [OPTIONS]"
       echo "Options:"
-      echo "  --tag TAG              Docker image tag (default: latest)"
+      echo "  --tag TAG              Image tag, e.g. sha-<commit> (default: latest)"
       echo "  --registry REGISTRY    Container registry (default: ghcr.io)"
-      echo "  --repository REPO      Repository name (required)"
+      echo "  --repository REPO      Image name without -migration (default: infinit3hq/kotobamichi)"
       echo "  --database-url URL     Database connection URL (required)"
       echo "  --help                 Show this help message"
       exit 0
@@ -51,11 +51,6 @@ while [[ $# -gt 0 ]]; do
 done
 
 # Validate required parameters
-if [ -z "$REPOSITORY" ]; then
-  echo "Error: --repository is required"
-  exit 1
-fi
-
 if [ -z "$DATABASE_URL" ]; then
   echo "Error: --database-url is required"
   exit 1

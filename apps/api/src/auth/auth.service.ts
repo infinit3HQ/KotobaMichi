@@ -7,6 +7,8 @@ import {
 	HttpStatus,
 } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
+import { normalizeEmail } from './dto/normalize-email';
+import type { JwtPayload } from './strategies/jwt.strategy';
 import { DbService } from '@/db/drizzle.service';
 import { RegisterUserDto } from './dto/register-user.dto';
 import { LoginUserDto } from './dto/login-user.dto';
@@ -22,7 +24,14 @@ import {
 	emailVerificationTokens,
 	passwordResetTokens,
 } from '@/db/schema';
-import { eq, and, sql, desc, gte, isNull } from 'drizzle-orm';
+import { eq, and, sql, desc, gte, gt, inArray, isNull } from 'drizzle-orm';
+
+/** The refresh cookie is only sent to the auth routes (global prefix `v1`). */
+export const REFRESH_COOKIE_PATH = '/v1/auth';
+const SAME_SITE_VALUES = ['lax', 'strict', 'none'] as const;
+/** Upper bound on the rotation chain logout follows, in case of a cycle or a very old session. */
+const MAX_REFRESH_CHAIN_HOPS = 50;
+type SameSite = (typeof SAME_SITE_VALUES)[number];
 
 @Injectable()
 export class AuthService {
@@ -43,13 +52,24 @@ export class AuthService {
 		return uuidv7();
 	}
 
+	/**
+	 * Case-insensitive so rows saved before emails were normalized still match.
+	 * If old rows differ only by case, the exact match wins, then a verified
+	 * account, then the oldest.
+	 */
 	private async getUserByEmail(email: string) {
+		const normalized = normalizeEmail(email);
 		const rows = await this.db
 			.select()
 			.from(users)
-			.where(eq(users.email, email))
+			.where(sql`lower(${users.email}) = ${normalized}`)
+			.orderBy(
+				sql`(${users.email} = ${normalized}) desc`,
+				desc(users.isEmailVerified),
+				users.createdAt
+			)
 			.limit(1);
-		return rows[0] || null;
+		return rows[0] ?? null;
 	}
 
 	private async getUserById(id: string) {
@@ -211,15 +231,20 @@ export class AuthService {
 
 	private getCookieOptions() {
 		const isProd =
-			(process.env['NODE_ENV'] || '').toLowerCase() === 'production';
+			(process.env['NODE_ENV'] ?? '').toLowerCase() === 'production';
 		const secure =
-			(process.env['COOKIE_SECURE'] || '').toLowerCase() === 'true' || isProd;
-		const sameSiteEnv = (process.env['COOKIE_SAMESITE'] ||
-			(secure ? 'none' : 'lax')) as 'lax' | 'strict' | 'none';
+			(process.env['COOKIE_SECURE'] ?? '').toLowerCase() === 'true' || isProd;
+		// The web app and API share a registrable domain, so Lax works in production.
+		const sameSiteEnv = (process.env['COOKIE_SAMESITE'] ?? '').toLowerCase();
+		const sameSite: SameSite = (SAME_SITE_VALUES as readonly string[]).includes(
+			sameSiteEnv
+		)
+			? (sameSiteEnv as SameSite)
+			: 'lax';
 		return {
 			httpOnly: true,
 			secure,
-			sameSite: sameSiteEnv,
+			sameSite,
 			path: '/',
 		} as const;
 	}
@@ -263,17 +288,21 @@ export class AuthService {
 			...opts,
 			maxAge: this.parseTTLToMs(this.accessTokenTTL()),
 		});
-		// Refresh token cookie: longer-lived
+		// Refresh token cookie: longer-lived, sent only to the auth routes
 		res.cookie('refresh_token', tokens.refresh_token, {
 			...opts,
+			path: REFRESH_COOKIE_PATH,
 			maxAge: this.parseTTLToMs(this.refreshTokenTTL()),
 		});
+		// Older releases set the refresh cookie on `/`; drop it once replaced.
+		res.clearCookie('refresh_token', opts);
 	}
 
 	clearAuthCookies(res: Response) {
 		const opts = this.getCookieOptions();
-		res.clearCookie('access_token', { ...opts, maxAge: 0 });
-		res.clearCookie('refresh_token', { ...opts, maxAge: 0 });
+		res.clearCookie('access_token', opts);
+		res.clearCookie('refresh_token', { ...opts, path: REFRESH_COOKIE_PATH });
+		res.clearCookie('refresh_token', opts);
 	}
 
 	private parseTTLToMs(ttl: string): number {
@@ -306,18 +335,23 @@ export class AuthService {
 	}
 
 	async register(registerUserDto: RegisterUserDto) {
-		const { email, password } = registerUserDto;
+		const email = normalizeEmail(registerUserDto.email);
+		const { password } = registerUserDto;
 
 		const existingUser = await this.getUserByEmail(email);
 
 		if (existingUser) {
 			// Someone whose verification email never arrived can sign up again to get a
-			// fresh link. The stored password is left alone, so this cannot take over an account.
-			if (!existingUser.isEmailVerified && existingUser.password) {
+			// fresh link. Nobody has proven they own an unverified address, so the new
+			// password is stored on the link and only applied when the link is opened.
+			// The account's current password and earlier links are left alone.
+			if (!existingUser.isEmailVerified) {
 				await this.enforceVerificationRateLimit(existingUser.id);
+				const hashedPassword = await bcrypt.hash(password, 10);
 				const emailSent = await this.trySendVerification(
 					existingUser.id,
-					existingUser.email
+					existingUser.email,
+					hashedPassword
 				);
 				return this.registrationResult(emailSent);
 			}
@@ -351,9 +385,17 @@ export class AuthService {
 	 * The account is created either way. When the mail server is down the learner is told
 	 * to request a new link, rather than seeing an error for an account that now exists.
 	 */
-	private async trySendVerification(userId: string, email: string) {
+	private async trySendVerification(
+		userId: string,
+		email: string,
+		pendingPasswordHash?: string
+	) {
 		try {
-			await this.issueAndSendEmailVerification(userId, email);
+			await this.issueAndSendEmailVerification(
+				userId,
+				email,
+				pendingPasswordHash
+			);
 			return true;
 		} catch {
 			// issueAndSendEmailVerification already logged the cause.
@@ -371,7 +413,8 @@ export class AuthService {
 	}
 
 	async registerAdmin(registerUserDto: RegisterUserDto) {
-		const { email, password } = registerUserDto;
+		const email = normalizeEmail(registerUserDto.email);
+		const { password } = registerUserDto;
 
 		// Check if user already exists
 		const existingUser = await this.getUserByEmail(email);
@@ -398,26 +441,9 @@ export class AuthService {
 			.returning();
 		if (!user) throw new Error('Failed to create admin user');
 
-		// Generate tokens
-		const access = this.signAccessToken(user);
-		const { token: refresh, jti } = this.signRefreshToken(user);
-
-		// Persist refresh token
-		await this.db.insert(refreshTokens).values({
-			id: this.makeId(),
-			jti,
-			userId: user.id,
-			tokenHash: this.hashToken(refresh),
-			expiresAt: this.addMs(
-				new Date(),
-				this.parseTTLToMs(this.refreshTokenTTL())
-			),
-		});
-
+		// No session is issued: the caller is the admin who created this account.
 		this.logger.log(`Admin user registered: ${user.email}`);
 		return {
-			access_token: access,
-			refresh_token: refresh,
 			user: {
 				id: user.id,
 				email: user.email,
@@ -427,7 +453,8 @@ export class AuthService {
 	}
 
 	async login(loginUserDto: LoginUserDto) {
-		const { email, password } = loginUserDto;
+		const email = normalizeEmail(loginUserDto.email);
+		const { password } = loginUserDto;
 
 		// Find user
 		const user = await this.getUserByEmail(email);
@@ -508,27 +535,42 @@ export class AuthService {
 		)}`;
 	}
 
-	private async issueAndSendEmailVerification(userId: string, email: string) {
+	/**
+	 * A link without a pending password replaces earlier plain links. A link created by
+	 * signing up again carries its own password and leaves earlier links working, so a
+	 * stranger who signs up with someone else's address can't cancel the owner's link.
+	 */
+	private async issueAndSendEmailVerification(
+		userId: string,
+		email: string,
+		pendingPasswordHash?: string
+	) {
 		try {
-			// Invalidate previous tokens
-			await this.db
-				.update(emailVerificationTokens)
-				.set({ usedAt: new Date() })
-				.where(
-					and(
-						eq(emailVerificationTokens.userId, userId),
-						isNull(emailVerificationTokens.usedAt)
-					)
-				);
+			if (!pendingPasswordHash) {
+				await this.db
+					.update(emailVerificationTokens)
+					.set({ usedAt: new Date() })
+					.where(
+						and(
+							eq(emailVerificationTokens.userId, userId),
+							isNull(emailVerificationTokens.usedAt),
+							isNull(emailVerificationTokens.pendingPasswordHash)
+						)
+					);
+			}
 			const raw = uuidv7() + '.' + uuidv7(); // long random string
 			const tokenHash = this.hashToken(raw);
 			const expiresAt = this.addMs(
 				new Date(),
 				this.parseTTLToMs(this.verificationTokenTTL())
 			);
-			await this.db
-				.insert(emailVerificationTokens)
-				.values({ id: this.makeId(), userId, tokenHash, expiresAt });
+			await this.db.insert(emailVerificationTokens).values({
+				id: this.makeId(),
+				userId,
+				tokenHash,
+				pendingPasswordHash: pendingPasswordHash ?? null,
+				expiresAt,
+			});
 			const link = this.buildVerificationLink(raw);
 			const displayName = email.split('@')[0];
 			await this.emailService.sendVerificationEmail(email, link, displayName);
@@ -550,14 +592,53 @@ export class AuthService {
 			throw new UnauthorizedException('Invalid or expired token');
 		}
 		await this.db.transaction(async tx => {
+			// Claim the token first; a concurrent request that already used it
+			// updates zero rows and the transaction rolls back.
+			const claimed = await tx
+				.update(emailVerificationTokens)
+				.set({ usedAt: new Date() })
+				.where(
+					and(
+						eq(emailVerificationTokens.tokenHash, tokenHash),
+						isNull(emailVerificationTokens.usedAt),
+						gt(emailVerificationTokens.expiresAt, new Date())
+					)
+				)
+				.returning({
+					id: emailVerificationTokens.id,
+					pendingPasswordHash: emailVerificationTokens.pendingPasswordHash,
+				});
+			const [token] = claimed;
+			if (!token) {
+				this.logger.warn('Email verification failed: token already used');
+				throw new UnauthorizedException('Invalid or expired token');
+			}
+			// A pending password only applies while the account is unverified. A
+			// link issued in a race after verification must not reset it. This runs
+			// before the update below, which marks the account verified.
+			if (token.pendingPasswordHash) {
+				await tx
+					.update(users)
+					.set({ password: token.pendingPasswordHash })
+					.where(
+						and(eq(users.id, rec.userId), eq(users.isEmailVerified, false))
+					);
+			}
 			await tx
 				.update(users)
 				.set({ isEmailVerified: true })
 				.where(eq(users.id, rec.userId));
+			// The address is proven now. Any other open link, including one carrying a
+			// stranger's password, must not change the account later.
 			await tx
 				.update(emailVerificationTokens)
 				.set({ usedAt: new Date() })
-				.where(eq(emailVerificationTokens.tokenHash, tokenHash));
+				.where(
+					and(
+						eq(emailVerificationTokens.userId, rec.userId),
+						isNull(emailVerificationTokens.usedAt)
+					)
+				);
 		});
 		this.logger.log(`Email verified for userId=${rec.userId}`);
 		return { success: true } as const;
@@ -629,14 +710,25 @@ export class AuthService {
 		}
 		const hashed = await bcrypt.hash(newPassword, 10);
 		await this.db.transaction(async tx => {
+			const claimed = await tx
+				.update(passwordResetTokens)
+				.set({ usedAt: new Date() })
+				.where(
+					and(
+						eq(passwordResetTokens.tokenHash, tokenHash),
+						isNull(passwordResetTokens.usedAt),
+						gt(passwordResetTokens.expiresAt, new Date())
+					)
+				)
+				.returning({ id: passwordResetTokens.id });
+			if (claimed.length === 0) {
+				this.logger.warn('Password reset failed: token already used');
+				throw new UnauthorizedException('Invalid or expired token');
+			}
 			await tx
 				.update(users)
 				.set({ password: hashed })
 				.where(eq(users.id, rec.userId));
-			await tx
-				.update(passwordResetTokens)
-				.set({ usedAt: new Date() })
-				.where(eq(passwordResetTokens.tokenHash, tokenHash));
 			await tx
 				.update(refreshTokens)
 				.set({ revokedAt: new Date() })
@@ -706,36 +798,35 @@ export class AuthService {
 			throw new UnauthorizedException('Refresh token missing');
 		}
 
-		let payload: any;
+		let payload: JwtPayload;
 		try {
-			payload = await this.jwtService.verifyAsync(token);
-		} catch {
-			// Possible reuse; if we can parse jti, revoke the family
-			try {
-				const decoded = this.jwtService.decode<{ jti?: string } | null>(token);
-				if (decoded?.jti) {
-					await this.revokeRefreshTokenFamily(decoded.jti);
-				}
-			} catch {
-				// Unreadable token: nothing to revoke.
-			}
+			payload = await this.jwtService.verifyAsync<JwtPayload>(token);
+		} catch (err: unknown) {
+			// An expired cookie is a normal end of session, and a token with a bad
+			// signature could name any jti. Neither proves reuse, so nothing is
+			// revoked here; reuse is detected below against the stored record.
 			this.clearAuthCookies(res!);
-			this.logger.warn('Refresh token verification failed; tokens cleared');
+			const expired = err instanceof Error && err.name === 'TokenExpiredError';
+			this.logger.warn(
+				expired
+					? 'Refresh token expired; cookies cleared'
+					: 'Refresh token verification failed; cookies cleared'
+			);
 			throw new UnauthorizedException('Invalid refresh token');
 		}
-		if (payload?.type !== 'refresh' || !payload?.sub || !payload?.jti) {
+		const { sub, jti } = payload;
+		if (payload.type !== 'refresh' || !sub || !jti) {
 			this.clearAuthCookies(res!);
 			this.logger.warn('Refresh token payload invalid');
 			throw new UnauthorizedException('Invalid refresh token');
 		}
 
 		// Check DB record for jti and hash match
-		const rt = await this.getRefreshTokenByJti(payload.jti);
-		const user = await this.getUserById(payload.sub);
+		const rt = await this.getRefreshTokenByJti(jti);
+		const user = await this.getUserById(sub);
 		if (!user) {
-			await this.revokeRefreshTokenFamily(payload.jti).catch(() => {});
 			this.clearAuthCookies(res!);
-			this.logger.warn(`Refresh failed: user not found (sub=${payload.sub})`);
+			this.logger.warn(`Refresh failed: user not found (sub=${sub})`);
 			throw new UnauthorizedException('User not found');
 		}
 		// Constant-time hash comparison to prevent timing side-channels
@@ -752,8 +843,17 @@ export class AuthService {
 				}
 			}
 		}
-		const isExpired = rt ? rt.expiresAt.getTime() < Date.now() : true;
-		if (!rt || rt.revokedAt || !matchHash || isExpired) {
+		if (
+			rt &&
+			!rt.revokedAt &&
+			matchHash &&
+			rt.expiresAt.getTime() < Date.now()
+		) {
+			this.clearAuthCookies(res!);
+			this.logger.warn(`Refresh token record expired for userId=${user.id}`);
+			throw new UnauthorizedException('Refresh token expired');
+		}
+		if (!rt || rt.revokedAt || !matchHash || rt.userId !== user.id) {
 			// Reuse detection: revoke all user's tokens
 			await this.revokeAllUserRefreshTokens(user.id).catch(() => {});
 			this.clearAuthCookies(res!);
@@ -782,7 +882,7 @@ export class AuthService {
 			await tx
 				.update(refreshTokens)
 				.set({ revokedAt: new Date(), replacedById: nr?.id })
-				.where(eq(refreshTokens.jti, payload.jti));
+				.where(eq(refreshTokens.jti, jti));
 		});
 
 		const access = this.signAccessToken(user);
@@ -799,17 +899,20 @@ export class AuthService {
 		};
 	}
 
+	/**
+	 * A missing or expired access token leaves the refresh cookie alone, so the client
+	 * can call /auth/refresh after this 401 and stay signed in.
+	 */
 	async validateFromCookies(req: Request, res: Response) {
 		const token = req.cookies?.['access_token'];
 		if (!token) {
-			this.clearAuthCookies(res);
 			this.logger.warn('Access token missing in cookies');
 			throw new UnauthorizedException('No access token');
 		}
 		try {
 			const payload: any = await this.jwtService.verifyAsync(token);
 			if (payload?.type !== 'access') {
-				this.clearAuthCookies(res);
+				res.clearCookie('access_token', this.getCookieOptions());
 				this.logger.warn('Invalid access token type');
 				throw new UnauthorizedException('Invalid access token');
 			}
@@ -831,18 +934,57 @@ export class AuthService {
 					role: user.role,
 				},
 			} as const;
-		} catch {
-			this.clearAuthCookies(res);
+		} catch (err) {
+			if (err instanceof UnauthorizedException) throw err;
+			res.clearCookie('access_token', this.getCookieOptions());
 			this.logger.warn('Access token verification failed or expired');
 			throw new UnauthorizedException('Access token expired');
 		}
 	}
 
-	private async revokeRefreshTokenFamily(jti: string) {
-		// Revoke the token with this jti and any that directly replace it (simple chain); also safe-guard by revoking all tokens created earlier for same user via subquery
-		const existing = await this.getRefreshTokenByJti(jti);
-		if (!existing) return;
-		await this.revokeAllUserRefreshTokens(existing.userId);
+	/**
+	 * Revokes one session. Rotation already revoked the earlier tokens in its
+	 * chain, but if the presented token was rotated since, its successors are
+	 * still active, so the walk follows `replacedById` and revokes those too.
+	 */
+	private async revokeRefreshToken(jti: string, userId: string) {
+		const ids: string[] = [];
+		let [row] = await this.db
+			.select({
+				id: refreshTokens.id,
+				replacedById: refreshTokens.replacedById,
+			})
+			.from(refreshTokens)
+			.where(and(eq(refreshTokens.jti, jti), eq(refreshTokens.userId, userId)))
+			.limit(1);
+		while (row && !ids.includes(row.id)) {
+			ids.push(row.id);
+			if (!row.replacedById || ids.length >= MAX_REFRESH_CHAIN_HOPS) break;
+			[row] = await this.db
+				.select({
+					id: refreshTokens.id,
+					replacedById: refreshTokens.replacedById,
+				})
+				.from(refreshTokens)
+				.where(
+					and(
+						eq(refreshTokens.id, row.replacedById),
+						eq(refreshTokens.userId, userId)
+					)
+				)
+				.limit(1);
+		}
+		if (ids.length === 0) return;
+		await this.db
+			.update(refreshTokens)
+			.set({ revokedAt: new Date() })
+			.where(
+				and(
+					inArray(refreshTokens.id, ids),
+					eq(refreshTokens.userId, userId),
+					isNull(refreshTokens.revokedAt)
+				)
+			);
 	}
 
 	private async revokeAllUserRefreshTokens(userId: string) {
@@ -855,20 +997,23 @@ export class AuthService {
 	}
 
 	async logoutFromCookies(req: Request, res: Response) {
-		const rt = req.cookies?.['refresh_token'];
-		if (rt) {
+		const rt: unknown = req.cookies?.['refresh_token'];
+		if (typeof rt === 'string' && rt) {
 			try {
-				const payload: any = this.jwtService.decode(rt);
-				if (payload?.sub) {
-					await this.revokeAllUserRefreshTokens(payload.sub);
+				// Expiry does not matter for logout, but the signature must be ours.
+				const payload = await this.jwtService.verifyAsync<JwtPayload>(rt, {
+					ignoreExpiration: true,
+				});
+				if (payload.type === 'refresh' && payload.jti && payload.sub) {
+					await this.revokeRefreshToken(payload.jti, payload.sub);
 				}
 			} catch {
-				// Logout still clears cookies when revocation fails.
+				// Logout still clears cookies when the token is invalid or revocation fails.
 			}
 		}
 		this.clearAuthCookies(res);
 		this.logger.log(
-			'User logged out (cookies cleared and refresh tokens revoked if present)'
+			'User logged out (cookies cleared and this session revoked if present)'
 		);
 		return { success: true } as const;
 	}
@@ -894,21 +1039,51 @@ export class AuthService {
 			};
 		}
 
+		const email = normalizeEmail(profile.email);
+
 		// Check if user exists by email
-		user = await this.getUserByEmail(profile.email);
+		user = await this.getUserByEmail(email);
 
 		if (user) {
-			// Link Google account to existing user
-			const [updatedUser] = await this.db
-				.update(users)
-				.set({
-					googleId: profile.googleId,
-					name: profile.name,
-					picture: profile.picture,
-					isEmailVerified: true, // Google verified email
-				})
-				.where(eq(users.id, user.id))
-				.returning();
+			const existing = user;
+			// An unverified account may have been registered by someone who does not
+			// own this address. Google proves ownership now, so drop that password and
+			// any sessions it produced before linking.
+			const wasUnverified = !existing.isEmailVerified;
+			const updatedUser = await this.db.transaction(async tx => {
+				const [row] = await tx
+					.update(users)
+					.set({
+						googleId: profile.googleId,
+						name: profile.name,
+						picture: profile.picture,
+						isEmailVerified: true, // Google verified email
+						...(wasUnverified ? { password: null } : {}),
+					})
+					.where(eq(users.id, existing.id))
+					.returning();
+				if (wasUnverified) {
+					await tx
+						.update(refreshTokens)
+						.set({ revokedAt: new Date() })
+						.where(
+							and(
+								eq(refreshTokens.userId, existing.id),
+								isNull(refreshTokens.revokedAt)
+							)
+						);
+					await tx
+						.update(emailVerificationTokens)
+						.set({ usedAt: new Date() })
+						.where(
+							and(
+								eq(emailVerificationTokens.userId, existing.id),
+								isNull(emailVerificationTokens.usedAt)
+							)
+						);
+				}
+				return row;
+			});
 
 			this.logger.log(
 				`Linked Google account to existing user: ${profile.email} (googleId: ${profile.googleId})`
@@ -926,7 +1101,7 @@ export class AuthService {
 			.insert(users)
 			.values({
 				id: this.makeId(),
-				email: profile.email,
+				email,
 				googleId: profile.googleId,
 				name: profile.name,
 				picture: profile.picture,

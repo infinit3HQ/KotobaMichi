@@ -2,6 +2,7 @@
 # The project name is pinned to the name it had when this file lived in KotobaMichi-Backend/.
 # Changing it makes Compose treat the database volume (kotobamichi-backend_postgres_data) as a different project.
 name: kotobamichi-backend
+# The deploy workflow sets IMAGE_TAG to sha-<commit> (or "rollback"). Run by hand, it falls back to latest.
 
 services:
   db:
@@ -28,7 +29,7 @@ services:
 
   migration:
     container_name: kotobamichi-migration
-    image: ghcr.io/infinit3hq/kotobamichi-migration:latest
+    image: ghcr.io/infinit3hq/kotobamichi-migration:${IMAGE_TAG:-latest}
     env_file:
       - .env
     depends_on:
@@ -40,7 +41,7 @@ services:
 
   app:
     container_name: kotobamichi-app
-    image: ghcr.io/infinit3hq/kotobamichi-api:latest
+    image: ghcr.io/infinit3hq/kotobamichi-api:${IMAGE_TAG:-latest}
     env_file:
       - .env
     environment:

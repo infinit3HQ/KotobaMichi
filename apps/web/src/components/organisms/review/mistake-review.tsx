@@ -15,7 +15,7 @@ import type { JLPTLevel } from "@/data/grammar";
 import { useLearning } from "@/hooks/use-learning";
 import { useLoopText } from "@/hooks/use-loop-text";
 import { api } from "@/lib/api";
-import { optionTone } from "@/components/organisms/mock/mondai-sheet";
+import { OptionMark, optionTone } from "@/components/organisms/mock/mondai-sheet";
 import { examLabel } from "@/lib/exam-plan";
 import type { MistakeCard } from "@/lib/mock-mistakes";
 import { cn } from "@/lib/utils";
@@ -76,6 +76,7 @@ function QuestionCard({
                     <ExamText text={option.text} />
                   </span>
                 ) : null}
+                <OptionMark selected={option.number === chosen} correct={isAnswer} wrong={isWrong} />
               </Button>
             );
           })}

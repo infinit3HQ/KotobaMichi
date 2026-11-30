@@ -1,15 +1,7 @@
 import { Controller, Get, Query, UseGuards, Req } from '@nestjs/common';
 import { UsersService } from './users.service';
 import { JwtAuthGuard } from '@/auth/jwt-auth/jwt-auth.guard';
-import { Request } from 'express';
-
-interface AuthenticatedRequest extends Request {
-	user: {
-		userId: string;
-		email: string;
-		role: string;
-	};
-}
+import type { AuthenticatedRequest } from '@/auth/types';
 
 @Controller('users')
 @UseGuards(JwtAuthGuard)

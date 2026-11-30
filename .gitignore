@@ -41,6 +41,9 @@ coverage/
 *.swp
 *.swo
 .venv/
+__pycache__/
+*.pyc
+.claude/
 .vercel/
 
 # Scratch

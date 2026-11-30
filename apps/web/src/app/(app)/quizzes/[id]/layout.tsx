@@ -1,13 +1,12 @@
 import type { Metadata } from "next";
+import { getServerApiBaseUrl } from "@/lib/api-url";
 
 type Props = { params: Promise<{ id: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
-  const API =
-    process.env.NEXT_PUBLIC_API_URL || "https://kotobamichi-api.012140.xyz/v1";
   try {
-    const res = await fetch(`${API.replace(/\/$/, "")}/quizzes/${id}`, {
+    const res = await fetch(`${getServerApiBaseUrl()}/quizzes/${encodeURIComponent(id)}`, {
       next: { revalidate: 3600 },
       headers: { "content-type": "application/json" },
     });

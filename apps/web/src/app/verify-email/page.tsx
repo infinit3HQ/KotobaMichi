@@ -1,7 +1,7 @@
 "use client";
-import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
+import { Suspense, useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useOneTimeToken } from "@/hooks/use-one-time-token";
 import { Loader2 } from "lucide-react";
 import { Button } from "@/components/atoms/button";
 import { api, getApiError } from "@/lib/api";
@@ -12,8 +12,7 @@ type Status = "idle" | "verifying" | "success" | "error";
 
 function VerifyEmailClient() {
   const { t } = useLocale();
-  const searchParams = useSearchParams();
-  const token = useMemo(() => searchParams.get("token") ?? "", [searchParams]);
+  const token = useOneTimeToken();
   const [status, setStatus] = useState<Status>("idle");
   const [errorMsg, setErrorMsg] = useState("");
   const [attempt, setAttempt] = useState(0);

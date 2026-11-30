@@ -59,8 +59,7 @@ export class WordsService {
 				.returning();
 			return inserted;
 		} catch (err: any) {
-			// Postgres unique violation code
-			if (err?.code === '23505') {
+			if (isUniqueViolation(err)) {
 				throw new ConflictException(
 					'A word with similar content already exists'
 				);
@@ -119,9 +118,9 @@ export class WordsService {
 	}
 
 	async update(id: string, updateWordDto: UpdateWordDto) {
-		// Check if word exists
-		await this.findOne(id);
-		const updateData: any = { updatedAt: new Date() };
+		const updateData: Partial<typeof words.$inferInsert> = {
+			updatedAt: new Date(),
+		};
 		if (updateWordDto.hiragana !== undefined)
 			updateData.hiragana = updateWordDto.hiragana;
 		if (updateWordDto.kanji !== undefined)
@@ -141,13 +140,45 @@ export class WordsService {
 		if (updateWordDto.vectorText !== undefined)
 			updateData.vectorText = updateWordDto.vectorText;
 		if (updateWordDto.vector !== undefined)
-			updateData.vector = updateWordDto.vector as any;
-		const [updated] = await this.db
-			.update(words)
-			.set(updateData)
-			.where(eq(words.id, id))
-			.returning();
-		return updated;
+			updateData.vector = updateWordDto.vector;
+		try {
+			// The row stays locked from the read to the write, so a concurrent edit
+			// can't change the fields the hash is built from in between.
+			return await this.db.transaction(async tx => {
+				const [existing] = await tx
+					.select()
+					.from(words)
+					.where(eq(words.id, id))
+					.limit(1)
+					.for('update');
+				if (!existing) {
+					throw new NotFoundException(`Word with ID ${id} not found`);
+				}
+				// The hash covers hiragana, kanji and english, so it follows them on every update.
+				const kanji =
+					'kanji' in updateData ? (updateData.kanji ?? null) : existing.kanji;
+				const [updated] = await tx
+					.update(words)
+					.set({
+						...updateData,
+						contentHash: computeContentHash(
+							updateData.hiragana ?? existing.hiragana,
+							kanji,
+							updateData.english ?? existing.english
+						),
+					})
+					.where(eq(words.id, id))
+					.returning();
+				return updated;
+			});
+		} catch (err: unknown) {
+			if (isUniqueViolation(err)) {
+				throw new ConflictException(
+					'A word with similar content already exists'
+				);
+			}
+			throw err;
+		}
 	}
 
 	async remove(id: string) {
@@ -159,4 +190,10 @@ export class WordsService {
 			.returning();
 		return deleted;
 	}
+}
+
+/** Postgres unique violation. Drizzle wraps driver errors, so check the cause too. */
+function isUniqueViolation(err: unknown): boolean {
+	const e = err as { code?: unknown; cause?: { code?: unknown } } | null;
+	return e?.code === '23505' || e?.cause?.code === '23505';
 }

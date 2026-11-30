@@ -1,0 +1,4 @@
+self-hosted-runner:
+  # The production server's runner (deploy jobs)
+  labels:
+    - serverone

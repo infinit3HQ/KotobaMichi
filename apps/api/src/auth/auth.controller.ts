@@ -22,6 +22,7 @@ import { ForgotPasswordDto } from './dto/forgot-password.dto';
 import { ResetPasswordDto } from './dto/reset-password.dto';
 import { ChangePasswordDto } from './dto/change-password.dto';
 import { GoogleCallbackGuard } from './google-auth.guard';
+import type { AuthenticatedRequest } from './types';
 
 @Controller('auth')
 export class AuthController {
@@ -48,7 +49,8 @@ export class AuthController {
 	) {
 		const result = await this.authService.login(loginUserDto);
 		this.authService.setAuthCookies(res, result);
-		return result;
+		// Tokens travel only in HttpOnly cookies, never in the body.
+		return { user: result.user };
 	}
 
 	@Post('logout')
@@ -72,7 +74,7 @@ export class AuthController {
 	) {
 		const result = await this.authService.refreshFromCookies(req, res);
 		this.authService.setAuthCookies(res, result);
-		return result;
+		return { user: result.user };
 	}
 
 	@Post('verify-email')
@@ -101,10 +103,12 @@ export class AuthController {
 
 	@UseGuards(JwtAuthGuard)
 	@Post('change-password')
-	async changePassword(@Req() req: Request, @Body() dto: ChangePasswordDto) {
-		const userId = (req as any).user?.userId;
+	async changePassword(
+		@Req() req: AuthenticatedRequest,
+		@Body() dto: ChangePasswordDto
+	) {
 		return this.authService.changePassword(
-			userId,
+			req.user.userId,
 			dto.currentPassword,
 			dto.newPassword
 		);

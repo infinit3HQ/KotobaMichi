@@ -1,15 +1,14 @@
 import type { MetadataRoute } from "next";
 import { MOCK_EXAMS } from "@/lib/mock-exam-data";
 import { SITE_URL } from "@/lib/seo-config";
+import { getServerApiBaseUrl } from "@/lib/api-url";
 
-const API =
-  process.env.NEXT_PUBLIC_API_URL || "https://kotobamichi-api.012140.xyz/v1";
 
 export const revalidate = 3600; // Refresh every hour
 
 async function getPublicQuizzes() {
   try {
-    const res = await fetch(`${API.replace(/\/$/, "")}/quizzes`, {
+    const res = await fetch(`${getServerApiBaseUrl()}/quizzes`, {
       next: { revalidate },
       headers: { "content-type": "application/json" },
     });

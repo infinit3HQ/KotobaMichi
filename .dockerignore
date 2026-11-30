@@ -1,6 +1,7 @@
 # Images build from the repo root (docker build -f apps/<app>/Dockerfile .)
 .git
 .github
+.claude
 .venv
 .turbo
 deploy
@@ -12,9 +13,13 @@ deploy
 **/*.tsbuildinfo
 **/*.log
 **/.DS_Store
+**/__pycache__
+**/*.pyc
 **/*.git.bak
 **/.env
 **/.env.*
 !**/.env.example
 apps/web/public/exams
+# Import seed data. The API image never copied it (its final stage only takes dist and node_modules)
+apps/api/csv-imports
 apps/web/scripts/gloss-work

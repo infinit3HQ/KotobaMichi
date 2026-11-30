@@ -15,6 +15,7 @@ import { useLocale } from "@/components/organisms/locale-provider";
 import { lessonText, sinhalaWordGloss } from "@/lib/i18n/content-si";
 import { useLearning } from "@/hooks/use-learning";
 import type { LearningGrade } from "@/lib/learning";
+import { flashcardKeyAction } from "@/lib/flashcard-keys";
 
 const GRADES: {
   grade: LearningGrade;
@@ -53,6 +54,13 @@ export function FlashcardSrsMode({
   const [flipped, setFlipped] = useState(false);
   const [showFurigana, setShowFurigana] = useState(true);
   const [showRomaji, setShowRomaji] = useState(true);
+  // The hidden face is inert, so a focused control on it would drop focus to the page on flip.
+  // Buttons that flip (or grade, which turns to the next card) hand focus to the face that shows.
+  const frontFlipRef = useRef<HTMLButtonElement>(null);
+  const backFlipRef = useRef<HTMLButtonElement>(null);
+  const frontFaceRef = useRef<HTMLDivElement>(null);
+  const backFaceRef = useRef<HTMLDivElement>(null);
+  const focusAfterFlip = useRef(false);
 
   const wordPool = useMemo(
     () => wordsForTopic(selectedLevel, selectedTopic),
@@ -122,41 +130,60 @@ export function FlashcardSrsMode({
     return () => window.clearTimeout(handle);
   }, [user, deck, currentWord, currentIndex, selectedLevel, savePlace]);
 
-  // Keyboard shortcuts: Space flips, arrows move, R pronounces, 1-4 grade the card
+  // Keyboard shortcuts: Space flips, arrows move, R pronounces, 1-4 grade the flipped card
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      const tag = document.activeElement?.tagName;
-      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
-      const gradeIndex = ["1", "2", "3", "4"].indexOf(e.key);
-      if (gradeIndex >= 0) {
-        const { grade, sfx } = GRADES[gradeIndex];
-        if (soundEnabled) playSfx(sfx);
-        gradeCard(grade);
-        return;
-      }
-      if (e.code === "Space") {
-        // Space on a focused button or link should press that control, not flip the card.
-        if (tag === "BUTTON" || tag === "A") return;
-        e.preventDefault();
-        handleFlip();
-      } else if (e.code === "ArrowRight") {
-        nextCard();
-      } else if (e.code === "ArrowLeft") {
-        prevCard();
-      } else if (e.key.toLowerCase() === "r" && currentWord) {
-        speakJapanese(currentWord.kanji || currentWord.hiragana, { rate: speechRate });
+      const focused = document.activeElement as HTMLElement | null;
+      const action = flashcardKeyAction(e, focused, flipped);
+      if (!action) return;
+      // Every action but speak turns the card to the front, or flips it. If that hides the face
+      // holding focus, hand focus to the face that shows, as the buttons do.
+      const turns = action.type === "flip" || (action.type !== "speak" && flipped);
+      const hiding = (flipped ? backFaceRef : frontFaceRef).current;
+      if (turns && focused && hiding?.contains(focused)) focusAfterFlip.current = true;
+      switch (action.type) {
+        case "grade": {
+          const { grade, sfx } = GRADES[action.index];
+          if (soundEnabled) playSfx(sfx);
+          gradeCard(grade);
+          break;
+        }
+        case "flip":
+          e.preventDefault();
+          handleFlip();
+          break;
+        case "next":
+          nextCard();
+          break;
+        case "prev":
+          prevCard();
+          break;
+        case "speak":
+          if (currentWord) speakJapanese(currentWord.kanji || currentWord.hiragana, { rate: speechRate });
+          break;
       }
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [handleFlip, nextCard, prevCard, currentWord, speechRate, gradeCard, soundEnabled]);
+  }, [handleFlip, nextCard, prevCard, currentWord, speechRate, gradeCard, soundEnabled, flipped]);
+
+  useEffect(() => {
+    if (!focusAfterFlip.current) return;
+    focusAfterFlip.current = false;
+    (flipped ? backFlipRef : frontFlipRef).current?.focus();
+  }, [flipped]);
+
+  const flipFromButton = () => {
+    focusAfterFlip.current = true;
+    handleFlip();
+  };
+
+  const word = currentWord ? currentWord.kanji || currentWord.hiragana : "";
+  // The lookup can fall back to scanning every sentence, so run it once per word, not per render.
+  const topExample = useMemo(() => (word ? getSentencesForWord(word)[0] : undefined), [word]);
 
   if (!currentWord) return null;
 
-  const exampleSentences = getSentencesForWord(currentWord.kanji || currentWord.hiragana);
-  const topExample = exampleSentences[0];
-
-  const word = currentWord.kanji || currentWord.hiragana;
   const sinhalaGloss = locale === "si" ? sinhalaWordGloss(currentWord) : null;
   const pronounce = () => speakJapanese(word, { rate: speechRate });
 
@@ -190,18 +217,14 @@ export function FlashcardSrsMode({
         </div>
       </div>
 
+      {/* Clicking anywhere on the card flips it, as a mouse and touch shortcut. Keyboard and screen
+          reader users get the flip buttons inside each face, so no control is nested in another. */}
       <div
-        role="button"
-        tabIndex={0}
-        aria-pressed={flipped}
-        aria-label={flipped ? "Show the word" : "Show the meaning"}
-        onClick={handleFlip}
-        onKeyDown={(e) => {
-          // Keys pressed on the Listen buttons inside the card bubble up here; only the card itself flips.
-          if (e.target !== e.currentTarget) return;
-          if (e.key === "Enter") handleFlip();
+        onClick={(e) => {
+          if ((e.target as HTMLElement).closest("button, a")) return;
+          handleFlip();
         }}
-        className="perspective group w-full cursor-pointer select-none rounded-xl outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+        className="perspective group w-full cursor-pointer select-none rounded-xl"
       >
         <div
           className={cn(
@@ -210,7 +233,11 @@ export function FlashcardSrsMode({
           )}
         >
           {/* Front: the word */}
-          <div className={cn(FACE, "transition-colors group-hover:border-primary/40")} aria-hidden={flipped}>
+          <div
+            ref={frontFaceRef}
+            className={cn(FACE, "transition-colors group-hover:border-primary/40")}
+            inert={flipped}
+          >
             <div className="flex w-full items-center justify-between gap-2">
               <Badge variant="outline">{currentWord.topic}</Badge>
               <Badge variant="secondary" className="font-mono">
@@ -231,28 +258,27 @@ export function FlashcardSrsMode({
             </div>
 
             <div className="flex w-full items-center justify-between gap-2">
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  pronounce();
-                }}
-              >
+              <Button variant="ghost" size="sm" onClick={pronounce}>
                 <Volume2 />
                 Listen
                 <KeyHint>R</KeyHint>
               </Button>
-              <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
+              <Button
+                variant="ghost"
+                size="sm"
+                className="text-xs font-normal text-muted-foreground"
+                ref={frontFlipRef}
+                onClick={flipFromButton}
+              >
                 <RotateCw className="size-3.5" />
                 <span className="sm:hidden">Tap to flip</span>
                 <span className="hidden sm:inline">Click or press Space to flip</span>
-              </span>
+              </Button>
             </div>
           </div>
 
           {/* Back: meaning and an example sentence */}
-          <div className={cn(FACE, "rotate-y-180 overflow-y-auto")} aria-hidden={!flipped}>
+          <div ref={backFaceRef} className={cn(FACE, "rotate-y-180 overflow-y-auto")} inert={!flipped}>
             <div className="flex w-full items-center justify-between gap-2">
               <span className="text-xs font-medium text-muted-foreground">Meaning</span>
               <Badge variant="outline">{currentWord.partOfSpeech}</Badge>
@@ -297,18 +323,21 @@ export function FlashcardSrsMode({
             </div>
 
             <div className="flex w-full items-center justify-between gap-2">
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  pronounce();
-                }}
-              >
+              <Button variant="ghost" size="sm" onClick={pronounce}>
                 <Volume2 />
                 Listen
               </Button>
               <span className="text-xs text-muted-foreground">How well did you remember it?</span>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="size-8"
+                aria-label="Show the word"
+                ref={backFlipRef}
+                onClick={flipFromButton}
+              >
+                <RotateCw />
+              </Button>
             </div>
           </div>
         </div>
@@ -321,7 +350,10 @@ export function FlashcardSrsMode({
             key={grade}
             variant="outline"
             className="justify-between"
+            // Grading needs the answer side showing first.
+            disabled={!flipped}
             onClick={() => {
+              focusAfterFlip.current = true;
               if (soundEnabled) playSfx(sfx);
               gradeCard(grade);
             }}

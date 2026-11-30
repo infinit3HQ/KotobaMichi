@@ -45,9 +45,12 @@ export function initAnalytics(): boolean {
       capture_performance: { web_vitals: true, network_timing: true },
       // Anonymous visitors get person profiles too, so country and device show per person.
       person_profiles: "always",
-      enable_recording_console_log: true,
+      // Console output can carry tokens, emails or API error bodies; keep it out of replays.
+      enable_recording_console_log: false,
       session_recording: {
+        // Every input value is masked in replays. File inputs are the SDK's one exception, so block them.
         maskAllInputs: true,
+        blockSelector: 'input[type="file"]',
         recordHeaders: true,
         recordBody: false,
         maskCapturedNetworkRequestFn: (request) => ({ ...request, name: redactUrl(request.name) }),
@@ -67,11 +70,12 @@ export function isAnalyticsOn() {
   return started;
 }
 
-export function identifyUser(user: { id: string; email: string; role: string }) {
+/** Links events to the account by id. Only the id and role are sent; no email or other PII. */
+export function identifyUser(user: { id: string; role: string }) {
   if (!started) return;
   posthog.register({ signed_in: true, user_role: user.role });
   if (posthog.get_distinct_id() === user.id) return;
-  posthog.identify(user.id, { email: user.email, role: user.role }, { first_seen_app_at: new Date().toISOString() });
+  posthog.identify(user.id, { role: user.role }, { first_seen_app_at: new Date().toISOString() });
 }
 
 export function resetUser() {

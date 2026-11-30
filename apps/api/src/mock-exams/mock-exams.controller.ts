@@ -12,14 +12,7 @@ import { Throttle, seconds } from '@nestjs/throttler';
 import { JwtAuthGuard } from '@/auth/jwt-auth/jwt-auth.guard';
 import { SaveMockAttemptDto } from './dto/save-mock-attempt.dto';
 import { MockExamsService } from './mock-exams.service';
-
-interface AuthenticatedRequest {
-	user: {
-		userId: string;
-		email: string;
-		role: string;
-	};
-}
+import type { AuthenticatedRequest } from '@/auth/types';
 
 @Controller('mock-exams')
 @UseGuards(JwtAuthGuard)

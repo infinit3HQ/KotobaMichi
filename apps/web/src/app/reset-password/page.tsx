@@ -1,7 +1,8 @@
 "use client";
 import { Suspense, useMemo, useState } from "react";
 import Link from "next/link";
-import { useSearchParams, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
+import { useOneTimeToken } from "@/hooks/use-one-time-token";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -33,9 +34,8 @@ type FormVals = z.infer<ReturnType<typeof resetSchema>>;
 
 function ResetPasswordClient() {
   const { t } = useLocale();
-  const searchParams = useSearchParams();
   const router = useRouter();
-  const token = useMemo(() => searchParams.get("token") ?? "", [searchParams]);
+  const token = useOneTimeToken();
   const [error, setError] = useState<string | null>(null);
   const schema = useMemo(() => resetSchema(t.auth), [t]);
   const form = useForm<FormVals>({

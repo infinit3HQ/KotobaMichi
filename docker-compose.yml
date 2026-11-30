@@ -2,7 +2,9 @@
 # Production stacks live in deploy/.
 services:
   db:
-    image: pgvector/pgvector:pg16
+    # Same image as production. A volume created by the old pg16 image won't start on pg17:
+    # dump it first, or remove it with `docker compose down -v` (deletes the local data).
+    image: pgvector/pgvector:pg17
     container_name: kotobamichi-db
     restart: unless-stopped
     environment:
