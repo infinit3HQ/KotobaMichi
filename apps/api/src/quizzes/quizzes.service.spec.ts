@@ -1,6 +1,7 @@
 import type { DbService } from '@/db/drizzle.service';
 import type { ProgressService } from '@/progress/progress.service';
 import { quizAttempts, quizWords, quizzes } from '@/db/schema';
+import { desc } from 'drizzle-orm';
 import { QuizzesService } from './quizzes.service';
 
 type Rows = Record<string, unknown>[];
@@ -108,12 +109,28 @@ describe('QuizzesService.findAllPublic', () => {
 		expect(result[0]).not.toHaveProperty('createdById');
 	});
 
-	it('defaults to the first 100 and caps the page size at 100', async () => {
+	it('returns every public quiz when neither page nor limit is given', async () => {
 		const { service, chains } = fakeDb(() => []);
 
 		await service.findAllPublic();
+		await service.findAllPublic({});
+		await service.findAllPublic({ page: undefined, limit: undefined });
+
+		expect(chains).toHaveLength(3);
+		for (const chain of chains) {
+			expect(chain.calls['limit']).toBeUndefined();
+			expect(chain.calls['offset']).toBeUndefined();
+		}
+	});
+
+	it('pages with a default and maximum of 100 once page or limit is given', async () => {
+		const { service, chains } = fakeDb(() => []);
+
+		await service.findAllPublic({ page: 1 });
+		await service.findAllPublic({ limit: 20 });
 		await service.findAllPublic({ page: 3, limit: 500 });
 		await service.findAllPublic({ page: 2, limit: 10 });
+		await service.findAllPublic({ page: Number.NaN });
 
 		const pages = chains.map(c => [
 			c.calls['limit']?.[0]?.[0],
@@ -121,9 +138,21 @@ describe('QuizzesService.findAllPublic', () => {
 		]);
 		expect(pages).toEqual([
 			[100, 0],
+			[20, 0],
 			[100, 200],
 			[10, 10],
+			[100, 0],
 		]);
+	});
+
+	it('orders newest first with the id as a tiebreak', async () => {
+		const { service, chains } = fakeDb(() => []);
+
+		await service.findAllPublic({ page: 1 });
+
+		const orderBy = chains[0]?.calls['orderBy']?.[0] ?? [];
+		expect(orderBy).toHaveLength(2);
+		expect(orderBy).toEqual([desc(quizzes.createdAt), desc(quizzes.id)]);
 	});
 
 	it('skips the count queries when there are no quizzes', async () => {

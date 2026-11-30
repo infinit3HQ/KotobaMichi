@@ -55,6 +55,15 @@ async function trim(cacheName, max) {
   for (let i = 0; i < keys.length - max; i += 1) await cache.delete(keys[i]);
 }
 
+/** Trimming is housekeeping: a failure must never cost the response already in hand. */
+async function trimQuietly(cacheName, max) {
+  try {
+    await trim(cacheName, max);
+  } catch {
+    // The next successful put trims again.
+  }
+}
+
 async function cacheFirst(request, cacheName, max) {
   const cached = await caches.match(request);
   if (cached) return cached;
@@ -63,7 +72,7 @@ async function cacheFirst(request, cacheName, max) {
   if (response.ok && response.status === 200) {
     const cache = await caches.open(cacheName);
     await cache.put(request, response.clone());
-    if (max) void trim(cacheName, max);
+    if (max) await trimQuietly(cacheName, max);
   }
   return response;
 }
@@ -74,7 +83,7 @@ async function networkFirst(request, isNavigation) {
     if (response.ok && response.type === "basic") {
       const cache = await caches.open(PAGE_CACHE);
       await cache.put(request, response.clone());
-      void trim(PAGE_CACHE, MAX_PAGES);
+      await trimQuietly(PAGE_CACHE, MAX_PAGES);
     }
     return response;
   } catch (error) {

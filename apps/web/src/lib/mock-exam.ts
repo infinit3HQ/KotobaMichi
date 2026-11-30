@@ -157,6 +157,8 @@ export type SavedAttempt = {
   /** Sections already closed. Saves from before sections could be taken in any order have none. */
   completedSections?: string[];
   finished: boolean;
+  /** When the sitting finished in this tab. Missing on unfinished sittings and older saves. */
+  finishedAt?: number | null;
   /** Missing on saves from before practice mode; those sittings are strict. */
   mode?: string;
   /** When a practice clock was paused, or null while it runs. */

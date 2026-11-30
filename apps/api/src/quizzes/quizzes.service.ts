@@ -54,19 +54,14 @@ export class QuizzesService {
 	}
 
 	/**
-	 * Public quizzes, newest first. Without options this returns the first 50.
+	 * Public quizzes, newest first. Without page or limit this returns the whole
+	 * list, which is what the web pages and the sitemap expect. With either one it
+	 * returns a page: limit defaults to 100 and is capped at 100.
 	 * The creator's id is left out because anyone can call this.
 	 */
 	async findAllPublic(
 		options: { page?: number | undefined; limit?: number | undefined } = {}
 	) {
-		const limit = clampInt(
-			options.limit,
-			DEFAULT_PUBLIC_LIMIT,
-			1,
-			MAX_PUBLIC_LIMIT
-		);
-		const page = clampInt(options.page, 1, 1, Number.MAX_SAFE_INTEGER);
 		const publicColumns = {
 			id: quizzes.id,
 			title: quizzes.title,
@@ -75,13 +70,23 @@ export class QuizzesService {
 			createdAt: quizzes.createdAt,
 			updatedAt: quizzes.updatedAt,
 		};
-		const rows = await this.db
+		const query = this.db
 			.select(publicColumns)
 			.from(quizzes)
 			.where(eq(quizzes.isPublic, true))
-			.orderBy(desc(quizzes.createdAt))
-			.limit(limit)
-			.offset((page - 1) * limit);
+			// The id tiebreak keeps pages stable when two quizzes share a timestamp.
+			.orderBy(desc(quizzes.createdAt), desc(quizzes.id));
+		if (options.page === undefined && options.limit === undefined) {
+			return this.withCounts(await query);
+		}
+		const limit = clampInt(
+			options.limit,
+			DEFAULT_PUBLIC_LIMIT,
+			1,
+			MAX_PUBLIC_LIMIT
+		);
+		const page = clampInt(options.page, 1, 1, Number.MAX_SAFE_INTEGER);
+		const rows = await query.limit(limit).offset((page - 1) * limit);
 		return this.withCounts(rows);
 	}
 

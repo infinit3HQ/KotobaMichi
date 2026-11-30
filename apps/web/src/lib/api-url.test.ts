@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { getServerApiBaseUrl, normalizeApiBaseUrl, PUBLIC_API_URL } from "./api-url";
 
 describe("normalizeApiBaseUrl", () => {
@@ -15,7 +15,14 @@ describe("getServerApiBaseUrl", () => {
     expect(getServerApiBaseUrl("https://api.x.dev/")).toBe("https://api.x.dev/v1");
   });
 
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
   it("falls back to the public API when unset or blank", () => {
+    // An undefined argument reads the env, so blank it to keep the caller's shell out of the test.
+    vi.stubEnv("NEXT_PUBLIC_API_URL", "");
+    expect(getServerApiBaseUrl()).toBe(PUBLIC_API_URL);
     expect(getServerApiBaseUrl(undefined)).toBe(PUBLIC_API_URL);
     expect(getServerApiBaseUrl("  ")).toBe(PUBLIC_API_URL);
   });

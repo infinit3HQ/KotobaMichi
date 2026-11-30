@@ -81,6 +81,7 @@ database, for example on a local PostgreSQL with pgvector (Postgres.app ships it
 createdb kotobamichi_e2e
 export E2E_DATABASE_URL=postgresql://$USER@localhost:5432/kotobamichi_e2e
 DATABASE_URL=$E2E_DATABASE_URL pnpm --filter @kotobamichi/api db:drizzle:migrate
+pnpm turbo run build --filter=@kotobamichi/api^...   # builds packages/srs, which the API imports
 pnpm --filter @kotobamichi/api test:e2e
 dropdb kotobamichi_e2e
 ```

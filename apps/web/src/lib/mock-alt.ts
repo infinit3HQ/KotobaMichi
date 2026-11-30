@@ -13,8 +13,16 @@ export function plainExamText(text: string) {
     .trim();
 }
 
+function isHighSurrogate(code: number) {
+  return code >= 0xd800 && code <= 0xdbff;
+}
+
 function clip(text: string) {
-  return text.length > MAX_ALT ? `${text.slice(0, MAX_ALT - 1).trimEnd()}…` : text;
+  if (text.length <= MAX_ALT) return text;
+  let end = MAX_ALT - 1;
+  // Never split a surrogate pair (an emoji or rare kanji), which would leave a broken character.
+  if (isHighSurrogate(text.charCodeAt(end - 1))) end -= 1;
+  return `${text.slice(0, end).trimEnd()}…`;
 }
 
 export function questionImageAlt(number: number, prompt: string) {

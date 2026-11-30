@@ -1,7 +1,7 @@
 import { Type } from 'class-transformer';
 import { IsInt, IsOptional, Max, Min } from 'class-validator';
 
-export const MAX_WORDS_PAGE_SIZE = 100;
+export const MAX_WORDS_PAGE_SIZE = 200;
 
 /** Query string for GET /words. Non-numeric or out-of-range values are rejected with 400. */
 export class ListWordsQueryDto {

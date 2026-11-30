@@ -142,12 +142,7 @@ export class LearningService {
 	async review(userId: string, dto: ReviewDto) {
 		const now = new Date();
 		return this.db.transaction(async tx => {
-			const existing = await tx.query.learnerCards.findFirst({
-				where: and(
-					eq(learnerCards.userId, userId),
-					eq(learnerCards.itemKey, dto.itemKey)
-				),
-			});
+			const existing = await this.lockCard(tx, userId, dto.itemKey);
 			const applied = await this.applyReview(tx, userId, dto, now, existing);
 			const streak = await this.touchStreak(tx, userId, dto.day);
 			return { ...applied?.result, streak };
@@ -175,6 +170,8 @@ export class LearningService {
 
 		return this.db.transaction(async tx => {
 			const keys = [...new Set(inWindow.map(review => review.itemKey))];
+			// Locked until commit, so a concurrent review of the same card waits for
+			// this batch instead of scheduling from a row this batch is replacing.
 			const rows = await tx
 				.select()
 				.from(learnerCards)
@@ -183,7 +180,8 @@ export class LearningService {
 						eq(learnerCards.userId, userId),
 						inArray(learnerCards.itemKey, keys)
 					)
-				);
+				)
+				.for('update');
 			// Kept current as the batch runs, so a card reviewed twice is scheduled from its first review.
 			const cards = new Map(rows.map(row => [row.itemKey, row]));
 			const days = new Set<string>();
@@ -258,9 +256,9 @@ export class LearningService {
 	}
 
 	/**
-	 * Schedules one review from `existing` and upserts the card.
-	 * Returns null when the card already has a later review than `at`, including
-	 * one written by a concurrent request after `existing` was read.
+	 * Schedules one review from `existing`, which the caller has locked, and
+	 * writes the card. Returns null when the card already has a later review
+	 * than `at`.
 	 */
 	private async applyReview(
 		db: Executor,
@@ -269,57 +267,68 @@ export class LearningService {
 		at: Date,
 		existing: CardRow | undefined
 	) {
-		if (existing?.lastSeenAt && existing.lastSeenAt.getTime() > at.getTime()) {
-			return null;
-		}
+		if (existing) return this.updateCard(db, dto, at, existing);
 
-		const scheduled = scheduleReview(existing ?? null, dto.grade, at);
-		const values = {
-			level: dto.level,
-			mastery: scheduled.mastery,
-			intervalDays: scheduled.intervalDays,
-			reps: scheduled.reps,
-			lapses: scheduled.lapses,
-			stability: scheduled.stability,
-			difficulty: scheduled.difficulty,
-			fsrsState: scheduled.fsrsState,
-			learningSteps: scheduled.learningSteps,
-			lastGrade: dto.grade,
-			learnedAt: scheduled.learnedAt,
-			lastSeenAt: at,
-			lastSeenDay: dto.day,
-			nextReviewAt: scheduled.nextReviewAt,
-		};
-
-		// An upsert on (user_id, item_key), so two first reviews of the same card
-		// racing each other can't fail on the unique index. A row with a later
-		// review is left alone.
-		const [row] = await db
+		const scheduled = scheduleReview(null, dto.grade, at);
+		const [inserted] = await db
 			.insert(learnerCards)
 			.values({
-				...values,
+				...cardValues(dto, at, scheduled),
 				id: uuidv7(),
 				userId,
 				itemKey: dto.itemKey,
 				kind: dto.kind ?? 'word',
 			})
-			.onConflictDoUpdate({
+			.onConflictDoNothing({
 				target: [learnerCards.userId, learnerCards.itemKey],
-				set: dto.kind ? { ...values, kind: dto.kind } : values,
-				setWhere: sql`(${isNull(learnerCards.lastSeenAt)} or ${lte(learnerCards.lastSeenAt, at)})`,
 			})
 			.returning();
-		if (!row) return null;
+		if (inserted) return { row: inserted, result: reviewResult(scheduled) };
 
-		return {
-			row,
-			result: {
-				mastery: scheduled.mastery,
-				intervalDays: scheduled.intervalDays,
-				nextReviewAt: scheduled.nextReviewAt,
-				learnedAt: scheduled.learnedAt,
-			},
-		};
+		// Another request created the card after the read above. Lock its row
+		// and schedule from it, so that review is built on, not overwritten.
+		const winner = await this.lockCard(db, userId, dto.itemKey);
+		if (!winner) return null;
+		return this.updateCard(db, dto, at, winner);
+	}
+
+	private async updateCard(
+		db: Executor,
+		dto: ReviewDto,
+		at: Date,
+		existing: CardRow
+	) {
+		if (existing.lastSeenAt && existing.lastSeenAt.getTime() > at.getTime()) {
+			return null;
+		}
+		const scheduled = scheduleReview(existing, dto.grade, at);
+		const values = cardValues(dto, at, scheduled);
+		const [row] = await db
+			.update(learnerCards)
+			.set(dto.kind ? { ...values, kind: dto.kind } : values)
+			.where(
+				and(
+					eq(learnerCards.id, existing.id),
+					// Callers lock the row first; this keeps a later review safe regardless.
+					sql`(${isNull(learnerCards.lastSeenAt)} or ${lte(learnerCards.lastSeenAt, at)})`
+				)
+			)
+			.returning();
+		if (!row) return null;
+		return { row, result: reviewResult(scheduled) };
+	}
+
+	/** Reads one card and locks it until the transaction ends. */
+	private async lockCard(db: Executor, userId: string, itemKey: string) {
+		const [row] = await db
+			.select()
+			.from(learnerCards)
+			.where(
+				and(eq(learnerCards.userId, userId), eq(learnerCards.itemKey, itemKey))
+			)
+			.limit(1)
+			.for('update');
+		return row;
 	}
 
 	async savePlace(userId: string, dto: SavePlaceDto) {
@@ -375,41 +384,98 @@ export class LearningService {
 		const current = await db.query.learnerState.findFirst({
 			where: eq(learnerState.userId, userId),
 		});
+		if (current) return this.advanceStoredStreak(db, userId, day, current);
+
+		const next = advanceStreak(
+			{ streak: 0, lastActiveOn: null, freezes: 0 },
+			day
+		);
+		const inserted = await db
+			.insert(learnerState)
+			.values({
+				userId,
+				streakDays: next.streak,
+				streakFreezes: next.freezes,
+				lastActiveOn: day,
+			})
+			.onConflictDoNothing({ target: learnerState.userId })
+			.returning({ userId: learnerState.userId });
+		if (inserted.length > 0) return next.streak;
+
+		// Another request created the row after the read above. Build on its
+		// state instead of overwriting it.
+		const [winner] = await db
+			.select()
+			.from(learnerState)
+			.where(eq(learnerState.userId, userId))
+			.limit(1)
+			.for('update');
+		if (!winner) return next.streak;
+		return this.advanceStoredStreak(db, userId, day, winner);
+	}
+
+	private async advanceStoredStreak(
+		db: Executor,
+		userId: string,
+		day: string,
+		current: StateRow
+	) {
 		// A day before the last active day can't extend or reset the streak.
-		if (current?.lastActiveOn && day < current.lastActiveOn) {
+		if (current.lastActiveOn && day < current.lastActiveOn) {
 			return current.streakDays;
 		}
 		const next = advanceStreak(
 			{
-				streak: current?.streakDays ?? 0,
-				lastActiveOn: current?.lastActiveOn ?? null,
-				freezes: current?.streakFreezes ?? 0,
+				streak: current.streakDays,
+				lastActiveOn: current.lastActiveOn,
+				freezes: current.streakFreezes,
 			},
 			day
 		);
-		const values = {
-			streakDays: next.streak,
-			streakFreezes: next.freezes,
-			lastActiveOn: day,
-		};
-		if (current) {
-			if (
-				current.lastActiveOn !== day ||
-				current.streakDays !== next.streak ||
-				current.streakFreezes !== next.freezes
-			) {
-				await db
-					.update(learnerState)
-					.set(values)
-					.where(eq(learnerState.userId, userId));
-			}
-		} else {
-			// Another request may create the row first; both computed it from no state.
+		if (
+			current.lastActiveOn !== day ||
+			current.streakDays !== next.streak ||
+			current.streakFreezes !== next.freezes
+		) {
 			await db
-				.insert(learnerState)
-				.values({ userId, ...values })
-				.onConflictDoUpdate({ target: learnerState.userId, set: values });
+				.update(learnerState)
+				.set({
+					streakDays: next.streak,
+					streakFreezes: next.freezes,
+					lastActiveOn: day,
+				})
+				.where(eq(learnerState.userId, userId));
 		}
 		return next.streak;
 	}
+}
+
+type Scheduled = ReturnType<typeof scheduleReview>;
+
+function cardValues(dto: ReviewDto, at: Date, scheduled: Scheduled) {
+	return {
+		level: dto.level,
+		mastery: scheduled.mastery,
+		intervalDays: scheduled.intervalDays,
+		reps: scheduled.reps,
+		lapses: scheduled.lapses,
+		stability: scheduled.stability,
+		difficulty: scheduled.difficulty,
+		fsrsState: scheduled.fsrsState,
+		learningSteps: scheduled.learningSteps,
+		lastGrade: dto.grade,
+		learnedAt: scheduled.learnedAt,
+		lastSeenAt: at,
+		lastSeenDay: dto.day,
+		nextReviewAt: scheduled.nextReviewAt,
+	};
+}
+
+function reviewResult(scheduled: Scheduled) {
+	return {
+		mastery: scheduled.mastery,
+		intervalDays: scheduled.intervalDays,
+		nextReviewAt: scheduled.nextReviewAt,
+		learnedAt: scheduled.learnedAt,
+	};
 }

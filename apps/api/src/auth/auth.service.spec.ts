@@ -5,6 +5,8 @@ import type { Request, Response } from 'express';
 import type { DbService } from '@/db/drizzle.service';
 import type { EmailService } from '@/email/email.service';
 import { emailVerificationTokens, refreshTokens, users } from '@/db/schema';
+import { and, eq, type SQL } from 'drizzle-orm';
+import { PgDialect } from 'drizzle-orm/pg-core';
 import { AuthService, REFRESH_COOKIE_PATH } from './auth.service';
 
 type Row = Record<string, unknown>;
@@ -27,7 +29,8 @@ type Internals = {
  */
 function fakeDb(updateRows: (values: Row) => Row[] = values => [values]) {
 	const inserted: Row[] = [];
-	const updates: { table: unknown; values: Row }[] = [];
+	const updates: { table: unknown; values: Row; where?: SQL | undefined }[] =
+		[];
 	const db = {
 		insert: () => ({
 			values: (values: Row) => {
@@ -39,13 +42,16 @@ function fakeDb(updateRows: (values: Row) => Row[] = values => [values]) {
 		}),
 		update: (table: unknown) => ({
 			set: (values: Row) => {
-				updates.push({ table, values });
+				const entry: (typeof updates)[number] = { table, values };
+				updates.push(entry);
 				const rows = updateRows(values);
 				return {
-					where: () =>
-						Object.assign(Promise.resolve(rows), {
+					where: (where?: SQL) => {
+						entry.where = where;
+						return Object.assign(Promise.resolve(rows), {
 							returning: () => Promise.resolve(rows),
-						}),
+						});
+					},
 				};
 			},
 		}),
@@ -75,6 +81,10 @@ function makeService(
 	const internals = service as unknown as Internals;
 	return { service, internals, jwt, inserted, updates };
 }
+
+const dialect = new PgDialect();
+const toSql = (where: SQL | undefined) =>
+	where ? dialect.sqlToQuery(where) : undefined;
 
 function fakeRes() {
 	const cookie = jest.fn();
@@ -320,6 +330,83 @@ describe('AuthService.logoutFromCookies', () => {
 		expect(clearCookie).toHaveBeenCalled();
 	});
 
+	/** Stored refresh tokens keyed by id; select() resolves the lookup by jti or id. */
+	function chainService(rows: Row[]) {
+		const ctx = makeService();
+		const db = (ctx.service as unknown as { dbService: { db: Row } }).dbService
+			.db;
+		const lookups: Record<string, unknown>[] = [];
+		db['select'] = () => ({
+			from: () => ({
+				where: (where: SQL) => ({
+					limit: () => {
+						const { params } = dialect.sqlToQuery(where);
+						lookups.push({ params });
+						const [key, userId] = params;
+						return Promise.resolve(
+							rows
+								.filter(
+									r =>
+										(r['jti'] === key || r['id'] === key) &&
+										r['userId'] === userId
+								)
+								.map(r => ({ id: r['id'], replacedById: r['replacedById'] }))
+						);
+					},
+				}),
+			}),
+		});
+		return { ...ctx, lookups };
+	}
+
+	it('revokes the successors of a token that was already rotated', async () => {
+		const { internals, updates } = chainService([
+			{ id: 'r1', jti: 'j1', userId: 'u1', replacedById: 'r2' },
+			{ id: 'r2', jti: 'j2', userId: 'u1', replacedById: 'r3' },
+			{ id: 'r3', jti: 'j3', userId: 'u1', replacedById: null },
+		]);
+		await internals.revokeRefreshToken('j1', 'u1');
+		expect(updates).toHaveLength(1);
+		expect(updates[0]?.table).toBe(refreshTokens);
+		expect(updates[0]?.values['revokedAt']).toBeInstanceOf(Date);
+		const { params } = toSql(updates[0]?.where) ?? { params: [] };
+		// The ids in the chain, then the owner. Already revoked rows are skipped by the filter.
+		expect(params).toEqual(['r1', 'r2', 'r3', 'u1']);
+	});
+
+	it('stops at another user, a cycle or the hop cap', async () => {
+		const foreign = chainService([
+			{ id: 'r1', jti: 'j1', userId: 'u1', replacedById: 'r2' },
+			{ id: 'r2', jti: 'j2', userId: 'u2', replacedById: null },
+		]);
+		await foreign.internals.revokeRefreshToken('j1', 'u1');
+		expect(toSql(foreign.updates[0]?.where)?.params).toEqual(['r1', 'u1']);
+
+		const cycle = chainService([
+			{ id: 'r1', jti: 'j1', userId: 'u1', replacedById: 'r2' },
+			{ id: 'r2', jti: 'j2', userId: 'u1', replacedById: 'r1' },
+		]);
+		await cycle.internals.revokeRefreshToken('j1', 'u1');
+		expect(toSql(cycle.updates[0]?.where)?.params).toEqual(['r1', 'r2', 'u1']);
+
+		const long = Array.from({ length: 80 }, (_, i) => ({
+			id: `r${i}`,
+			jti: `j${i}`,
+			userId: 'u1',
+			replacedById: `r${i + 1}`,
+		}));
+		const capped = chainService(long);
+		await capped.internals.revokeRefreshToken('j0', 'u1');
+		expect(capped.lookups).toHaveLength(50);
+		expect(toSql(capped.updates[0]?.where)?.params).toHaveLength(51);
+	});
+
+	it('revokes nothing for an unknown jti', async () => {
+		const { internals, updates } = chainService([]);
+		await internals.revokeRefreshToken('missing', 'u1');
+		expect(updates).toHaveLength(0);
+	});
+
 	it('revokes nothing but still clears cookies for a forged token', async () => {
 		const { service, internals, jwt } = makeService();
 		jwt.verifyAsync.mockRejectedValue(new Error('invalid signature'));
@@ -425,18 +512,31 @@ describe('AuthService.verifyEmail', () => {
 		await expect(service.verifyEmail('raw')).resolves.toEqual({
 			success: true,
 		});
-		const userUpdate = updates.find(u => u.table === users);
-		expect(userUpdate?.values).toEqual({
-			isEmailVerified: true,
-			password: 'pending-hash',
-		});
+		const userUpdates = updates.filter(u => u.table === users);
+		expect(userUpdates.map(u => u.values)).toEqual([
+			{ password: 'pending-hash' },
+			{ isEmailVerified: true },
+		]);
+	});
+
+	it('sets the pending password only while the account is still unverified', async () => {
+		const { service, updates } = verifyWith('pending-hash');
+		await service.verifyEmail('raw');
+		const [passwordUpdate, verifyUpdate] = updates.filter(
+			u => u.table === users
+		);
+		// The guarded password write runs first, so it still sees the unverified row.
+		expect(toSql(passwordUpdate?.where)).toEqual(
+			toSql(and(eq(users.id, 'u1'), eq(users.isEmailVerified, false)))
+		);
+		expect(toSql(verifyUpdate?.where)).toEqual(toSql(eq(users.id, 'u1')));
 	});
 
 	it('keeps the password for a plain link and closes every other open link', async () => {
 		const { service, updates } = verifyWith(null);
 		await service.verifyEmail('raw');
-		const userUpdate = updates.find(u => u.table === users);
-		expect(userUpdate?.values).toEqual({ isEmailVerified: true });
+		const userUpdates = updates.filter(u => u.table === users);
+		expect(userUpdates.map(u => u.values)).toEqual([{ isEmailVerified: true }]);
 		const tokenUpdates = updates.filter(
 			u => u.table === emailVerificationTokens
 		);

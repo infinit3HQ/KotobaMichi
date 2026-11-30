@@ -19,6 +19,16 @@ describe("questionImageAlt", () => {
     expect(alt.length).toBeLessThanOrEqual(140);
     expect(alt.endsWith("…")).toBe(true);
   });
+
+  it("does not split a surrogate pair at the cut", () => {
+    // "Question 1 picture: " is 20 units, so 118 more puts a high surrogate at index 138, the last kept.
+    const alt = questionImageAlt(1, `${"a".repeat(118)}${"𠮷".repeat(20)}`);
+    expect(alt.length).toBeLessThanOrEqual(140);
+    expect(alt.endsWith("…")).toBe(true);
+    const body = alt.slice(0, -1);
+    expect(body.endsWith("a")).toBe(true);
+    expect(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])/.test(body)).toBe(false);
+  });
 });
 
 describe("passageImageAlt", () => {

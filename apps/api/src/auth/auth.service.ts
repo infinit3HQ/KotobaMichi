@@ -24,11 +24,13 @@ import {
 	emailVerificationTokens,
 	passwordResetTokens,
 } from '@/db/schema';
-import { eq, and, sql, desc, gte, gt, isNull } from 'drizzle-orm';
+import { eq, and, sql, desc, gte, gt, inArray, isNull } from 'drizzle-orm';
 
 /** The refresh cookie is only sent to the auth routes (global prefix `v1`). */
 export const REFRESH_COOKIE_PATH = '/v1/auth';
 const SAME_SITE_VALUES = ['lax', 'strict', 'none'] as const;
+/** Upper bound on the rotation chain logout follows, in case of a cycle or a very old session. */
+const MAX_REFRESH_CHAIN_HOPS = 50;
 type SameSite = (typeof SAME_SITE_VALUES)[number];
 
 @Injectable()
@@ -50,13 +52,22 @@ export class AuthService {
 		return uuidv7();
 	}
 
-	/** Case-insensitive so rows saved before emails were normalized still match. */
+	/**
+	 * Case-insensitive so rows saved before emails were normalized still match.
+	 * If old rows differ only by case, the exact match wins, then a verified
+	 * account, then the oldest.
+	 */
 	private async getUserByEmail(email: string) {
+		const normalized = normalizeEmail(email);
 		const rows = await this.db
 			.select()
 			.from(users)
-			.where(sql`lower(${users.email}) = ${normalizeEmail(email)}`)
-			.orderBy(desc(users.isEmailVerified), users.createdAt)
+			.where(sql`lower(${users.email}) = ${normalized}`)
+			.orderBy(
+				sql`(${users.email} = ${normalized}) desc`,
+				desc(users.isEmailVerified),
+				users.createdAt
+			)
 			.limit(1);
 		return rows[0] ?? null;
 	}
@@ -602,13 +613,20 @@ export class AuthService {
 				this.logger.warn('Email verification failed: token already used');
 				throw new UnauthorizedException('Invalid or expired token');
 			}
+			// A pending password only applies while the account is unverified. A
+			// link issued in a race after verification must not reset it. This runs
+			// before the update below, which marks the account verified.
+			if (token.pendingPasswordHash) {
+				await tx
+					.update(users)
+					.set({ password: token.pendingPasswordHash })
+					.where(
+						and(eq(users.id, rec.userId), eq(users.isEmailVerified, false))
+					);
+			}
 			await tx
 				.update(users)
-				.set(
-					token.pendingPasswordHash
-						? { isEmailVerified: true, password: token.pendingPasswordHash }
-						: { isEmailVerified: true }
-				)
+				.set({ isEmailVerified: true })
 				.where(eq(users.id, rec.userId));
 			// The address is proven now. Any other open link, including one carrying a
 			// stranger's password, must not change the account later.
@@ -924,14 +942,45 @@ export class AuthService {
 		}
 	}
 
-	/** Revokes one session. Rotation already revoked the earlier tokens in its chain. */
+	/**
+	 * Revokes one session. Rotation already revoked the earlier tokens in its
+	 * chain, but if the presented token was rotated since, its successors are
+	 * still active, so the walk follows `replacedById` and revokes those too.
+	 */
 	private async revokeRefreshToken(jti: string, userId: string) {
+		const ids: string[] = [];
+		let [row] = await this.db
+			.select({
+				id: refreshTokens.id,
+				replacedById: refreshTokens.replacedById,
+			})
+			.from(refreshTokens)
+			.where(and(eq(refreshTokens.jti, jti), eq(refreshTokens.userId, userId)))
+			.limit(1);
+		while (row && !ids.includes(row.id)) {
+			ids.push(row.id);
+			if (!row.replacedById || ids.length >= MAX_REFRESH_CHAIN_HOPS) break;
+			[row] = await this.db
+				.select({
+					id: refreshTokens.id,
+					replacedById: refreshTokens.replacedById,
+				})
+				.from(refreshTokens)
+				.where(
+					and(
+						eq(refreshTokens.id, row.replacedById),
+						eq(refreshTokens.userId, userId)
+					)
+				)
+				.limit(1);
+		}
+		if (ids.length === 0) return;
 		await this.db
 			.update(refreshTokens)
 			.set({ revokedAt: new Date() })
 			.where(
 				and(
-					eq(refreshTokens.jti, jti),
+					inArray(refreshTokens.id, ids),
 					eq(refreshTokens.userId, userId),
 					isNull(refreshTokens.revokedAt)
 				)

@@ -14,6 +14,11 @@ export type AuthState = {
    * A user restored from localStorage alone is not confirmed, so admin-only UI waits for this.
    */
   sessionConfirmed: boolean;
+  /**
+   * Bumped on every sign-in, sign-out and user change, so a request can tell whether the
+   * session it started under is still the current one when it returns.
+   */
+  sessionGeneration: number;
   setUser: (user: AuthUser | null) => void;
   logout: () => void;
   setAuthChecked: () => void;
@@ -25,8 +30,22 @@ const creator: StateCreator<AuthState> = (set) => {
   hydrated: false,
   authChecked: false,
   sessionConfirmed: false,
-    setUser: (user) => set({ user, hydrated: true, sessionConfirmed: user != null }),
-    logout: () => set({ user: null, authChecked: false, hydrated: true, sessionConfirmed: false }),
+  sessionGeneration: 0,
+    setUser: (user) =>
+      set((state) => ({
+        user,
+        hydrated: true,
+        sessionConfirmed: user != null,
+        sessionGeneration: state.sessionGeneration + 1,
+      })),
+    logout: () =>
+      set((state) => ({
+        user: null,
+        authChecked: false,
+        hydrated: true,
+        sessionConfirmed: false,
+        sessionGeneration: state.sessionGeneration + 1,
+      })),
     setAuthChecked: () => set({ authChecked: true }),
   });
 };

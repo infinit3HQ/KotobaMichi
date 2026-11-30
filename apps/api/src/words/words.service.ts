@@ -118,7 +118,6 @@ export class WordsService {
 	}
 
 	async update(id: string, updateWordDto: UpdateWordDto) {
-		const existing = await this.findOne(id);
 		const updateData: Partial<typeof words.$inferInsert> = {
 			updatedAt: new Date(),
 		};
@@ -142,21 +141,36 @@ export class WordsService {
 			updateData.vectorText = updateWordDto.vectorText;
 		if (updateWordDto.vector !== undefined)
 			updateData.vector = updateWordDto.vector;
-		// The hash covers hiragana, kanji and english, so it follows them on every update.
-		const kanji =
-			'kanji' in updateData ? (updateData.kanji ?? null) : existing.kanji;
-		updateData.contentHash = computeContentHash(
-			updateData.hiragana ?? existing.hiragana,
-			kanji,
-			updateData.english ?? existing.english
-		);
 		try {
-			const [updated] = await this.db
-				.update(words)
-				.set(updateData)
-				.where(eq(words.id, id))
-				.returning();
-			return updated;
+			// The row stays locked from the read to the write, so a concurrent edit
+			// can't change the fields the hash is built from in between.
+			return await this.db.transaction(async tx => {
+				const [existing] = await tx
+					.select()
+					.from(words)
+					.where(eq(words.id, id))
+					.limit(1)
+					.for('update');
+				if (!existing) {
+					throw new NotFoundException(`Word with ID ${id} not found`);
+				}
+				// The hash covers hiragana, kanji and english, so it follows them on every update.
+				const kanji =
+					'kanji' in updateData ? (updateData.kanji ?? null) : existing.kanji;
+				const [updated] = await tx
+					.update(words)
+					.set({
+						...updateData,
+						contentHash: computeContentHash(
+							updateData.hiragana ?? existing.hiragana,
+							kanji,
+							updateData.english ?? existing.english
+						),
+					})
+					.where(eq(words.id, id))
+					.returning();
+				return updated;
+			});
 		} catch (err: unknown) {
 			if (isUniqueViolation(err)) {
 				throw new ConflictException(

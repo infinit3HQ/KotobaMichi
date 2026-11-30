@@ -27,7 +27,7 @@ export default function AppError({
         <div className="space-y-1">
           <h1 className="text-lg font-semibold tracking-tight">Something went wrong</h1>
           <p className="text-sm text-muted-foreground">
-            This page hit an error, and it has been reported. Try again, or go home.
+            This page hit an error. Try again, or go home.
           </p>
         </div>
         <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">

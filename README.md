@@ -64,7 +64,7 @@ Images are built for amd64 and arm64 on native runners and tagged `latest`, `mai
 The server runs the `sha-<full commit sha>` image through `IMAGE_TAG`, so a deploy always runs the commit it was started for.
 If the new container is not healthy within three minutes, the job puts back the image that ran before and fails.
 Rollback covers the containers only: migrations stay applied, so they must be backward compatible (see [CONTRIBUTING.md](./CONTRIBUTING.md#database-changes)).
-The database image is not pulled on deploy, so the running database container is left alone.
+Deploys don't pull the database image, so a new upstream `pg17` build is never picked up by accident.
 
 ### Production settings
 

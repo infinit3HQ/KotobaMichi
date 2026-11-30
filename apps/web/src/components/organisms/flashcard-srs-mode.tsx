@@ -58,6 +58,8 @@ export function FlashcardSrsMode({
   // Buttons that flip (or grade, which turns to the next card) hand focus to the face that shows.
   const frontFlipRef = useRef<HTMLButtonElement>(null);
   const backFlipRef = useRef<HTMLButtonElement>(null);
+  const frontFaceRef = useRef<HTMLDivElement>(null);
+  const backFaceRef = useRef<HTMLDivElement>(null);
   const focusAfterFlip = useRef(false);
 
   const wordPool = useMemo(
@@ -134,6 +136,11 @@ export function FlashcardSrsMode({
       const focused = document.activeElement as HTMLElement | null;
       const action = flashcardKeyAction(e, focused, flipped);
       if (!action) return;
+      // Every action but speak turns the card to the front, or flips it. If that hides the face
+      // holding focus, hand focus to the face that shows, as the buttons do.
+      const turns = action.type === "flip" || (action.type !== "speak" && flipped);
+      const hiding = (flipped ? backFaceRef : frontFaceRef).current;
+      if (turns && focused && hiding?.contains(focused)) focusAfterFlip.current = true;
       switch (action.type) {
         case "grade": {
           const { grade, sfx } = GRADES[action.index];
@@ -226,7 +233,11 @@ export function FlashcardSrsMode({
           )}
         >
           {/* Front: the word */}
-          <div className={cn(FACE, "transition-colors group-hover:border-primary/40")} inert={flipped}>
+          <div
+            ref={frontFaceRef}
+            className={cn(FACE, "transition-colors group-hover:border-primary/40")}
+            inert={flipped}
+          >
             <div className="flex w-full items-center justify-between gap-2">
               <Badge variant="outline">{currentWord.topic}</Badge>
               <Badge variant="secondary" className="font-mono">
@@ -267,7 +278,7 @@ export function FlashcardSrsMode({
           </div>
 
           {/* Back: meaning and an example sentence */}
-          <div className={cn(FACE, "rotate-y-180 overflow-y-auto")} inert={!flipped}>
+          <div ref={backFaceRef} className={cn(FACE, "rotate-y-180 overflow-y-auto")} inert={!flipped}>
             <div className="flex w-full items-center justify-between gap-2">
               <span className="text-xs font-medium text-muted-foreground">Meaning</span>
               <Badge variant="outline">{currentWord.partOfSpeech}</Badge>

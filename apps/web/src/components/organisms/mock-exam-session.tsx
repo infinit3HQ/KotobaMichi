@@ -76,6 +76,7 @@ export function MockExamSession({ exam }: { exam: MockExam }) {
   const [startedAt, setStartedAt] = useState(0);
   const [mode, setMode] = useState<MockMode>(DEFAULT_MODE);
   const [pausedAt, setPausedAt] = useState<number | null>(null);
+  const [finishedAt, setFinishedAt] = useState<number | null>(null);
   const [answers, setAnswers] = useState<Record<string, number>>({});
   const [confirmEnd, setConfirmEnd] = useState(false);
   const [ready, setReady] = useState(false);
@@ -86,12 +87,15 @@ export function MockExamSession({ exam }: { exam: MockExam }) {
   const locked = useRef(false);
   const finishedSent = useRef(false);
   const finishFailures = useRef(0);
+  // Bumped whenever a new sitting replaces the current one, so a late finish reply for the
+  // old sitting does not touch the new one's retry state.
+  const sitting = useRef(0);
   const [finishRetry, setFinishRetry] = useState(0);
   const user = useAuthStore((state) => state.user);
   const authChecked = useAuthStore((state) => state.authChecked);
   const examHistory = useMockExamHistory(exam.id);
-  const snapshot = useRef({ phase, sectionIndex, startedAt, answers, completed, mode, pausedAt });
-  snapshot.current = { phase, sectionIndex, startedAt, answers, completed, mode, pausedAt };
+  const snapshot = useRef({ phase, sectionIndex, startedAt, answers, completed, mode, pausedAt, finishedAt });
+  snapshot.current = { phase, sectionIndex, startedAt, answers, completed, mode, pausedAt, finishedAt };
 
   useEffect(() => {
     const saved = loadAttempt(exam.id);
@@ -102,6 +106,7 @@ export function MockExamSession({ exam }: { exam: MockExam }) {
       setAnswers(saved.answers);
       setCompleted(done);
       if (saved.finished) {
+        setFinishedAt(saved.finishedAt ?? null);
         setPhase("done");
         setFocus(false);
       } else if (canOpenSection(exam, done, saved.sectionIndex)) {
@@ -124,6 +129,7 @@ export function MockExamSession({ exam }: { exam: MockExam }) {
       return;
     }
     let cancel = false;
+    const restoredDone = snapshot.current.phase === "done";
     fetchMockExamState(exam.id)
       .then(async (remote) => {
         if (cancel) return;
@@ -137,6 +143,7 @@ export function MockExamSession({ exam }: { exam: MockExam }) {
                 completedSections: local.completed,
                 sectionStartedAt: local.startedAt,
                 answers: local.answers,
+                finishedAt: local.finishedAt,
               };
         const remoteCopy: SittingCopy | null = remote.current
           ? {
@@ -148,6 +155,16 @@ export function MockExamSession({ exam }: { exam: MockExam }) {
           : null;
         const keep = newerSitting(localCopy, remoteCopy);
         if (keep === "remote" && remote.current) {
+          if (local.phase === "done") {
+            // The sitting finished here is older than the open one on the account. Drop it rather
+            // than send its answers, which would finish the newer sitting with them.
+            clearAttempt(exam.id);
+            sitting.current += 1;
+            finishedSent.current = false;
+            finishFailures.current = 0;
+            setFinishedAt(null);
+            setMondaiIndex(0);
+          }
           const done = completedFromSave(exam, remote.current);
           const remoteMode = modeFromSave(remote.current.mode);
           setMode(remoteMode);
@@ -175,18 +192,23 @@ export function MockExamSession({ exam }: { exam: MockExam }) {
           pausedAt: local.pausedAt,
         };
         if (local.phase === "done") {
+          const generation = sitting.current;
           finishedSent.current = true;
           try {
             await finishMockAttempt(exam.id, payload);
           } catch (error) {
             // Let the save effect below send it again once the sync settles.
-            finishedSent.current = false;
+            if (generation === sitting.current) finishedSent.current = false;
             throw error;
           }
           void queryClient.invalidateQueries({ queryKey: ["mock"] });
         } else {
           await saveMockAttempt(exam.id, payload);
         }
+      }, () => {
+        // Without the account's copy there is no telling whether a finished copy restored here
+        // is this sitting or one older than an open sitting elsewhere, so it is not sent this visit.
+        if (!cancel && restoredDone && snapshot.current.phase === "done") finishedSent.current = true;
       })
       .catch(() => undefined)
       .finally(() => {
@@ -212,12 +234,15 @@ export function MockExamSession({ exam }: { exam: MockExam }) {
       if (phase === "done") {
         if (finishedSent.current) return;
         finishedSent.current = true;
+        const generation = sitting.current;
         void finishMockAttempt(exam.id, payload)
           .then(() => {
-            finishFailures.current = 0;
+            if (generation === sitting.current) finishFailures.current = 0;
             return queryClient.invalidateQueries({ queryKey: ["mock"] });
           })
           .catch(() => {
+            // A new sitting began while this was in flight; its retries start from zero.
+            if (generation !== sitting.current) return;
             finishedSent.current = false;
             // Nothing else changes once a sitting is done, so schedule the retry explicitly.
             if (finishFailures.current < MAX_FINISH_RETRIES) {
@@ -240,10 +265,11 @@ export function MockExamSession({ exam }: { exam: MockExam }) {
       answers,
       completedSections: completed,
       finished: phase === "done",
+      finishedAt: phase === "done" ? finishedAt : null,
       mode,
       pausedAt,
     });
-  }, [ready, phase, sectionIndex, startedAt, answers, completed, mode, pausedAt, exam.id]);
+  }, [ready, phase, sectionIndex, startedAt, answers, completed, mode, pausedAt, finishedAt, exam.id]);
 
   // Practice pauses itself when the page is hidden or closed. The save is written here
   // directly because a state update would not render before the page goes away.
@@ -315,6 +341,7 @@ export function MockExamSession({ exam }: { exam: MockExam }) {
     setMondaiIndex(0);
     setPausedAt(null);
     setFocus(false);
+    if (isSittingComplete(exam, done)) setFinishedAt(Date.now());
     setPhase(isSittingComplete(exam, done) ? "done" : "menu");
   }, [exam, completed, section, answers, mode, user]);
 
@@ -366,8 +393,10 @@ export function MockExamSession({ exam }: { exam: MockExam }) {
     track("mock_exam_started", { ...mockProps(exam, mode), section: exam.sections[index].id });
     const stamp = Date.now();
     clearAttempt(exam.id);
+    sitting.current += 1;
     finishedSent.current = false;
     finishFailures.current = 0;
+    setFinishedAt(null);
     setAnswers({});
     setCompleted([]);
     setSectionIndex(index);
@@ -381,6 +410,7 @@ export function MockExamSession({ exam }: { exam: MockExam }) {
   };
 
   const endSitting = () => {
+    setFinishedAt(Date.now());
     setSectionIndex(AT_MENU);
     setFocus(false);
     setPhase("done");
@@ -471,8 +501,10 @@ export function MockExamSession({ exam }: { exam: MockExam }) {
           mode={mode}
           onAgain={() => {
             clearAttempt(exam.id);
+            sitting.current += 1;
             finishedSent.current = false;
             finishFailures.current = 0;
+            setFinishedAt(null);
             setPhase("brief");
             setAnswers({});
             setCompleted([]);

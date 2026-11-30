@@ -30,7 +30,7 @@ export default function GlobalError({
       >
         <main style={{ textAlign: "center", padding: 24 }}>
           <h1 style={{ fontSize: 22, marginBottom: 8 }}>Something went wrong</h1>
-          <p style={{ marginBottom: 20, opacity: 0.7 }}>The error has been reported. Please try again.</p>
+          <p style={{ marginBottom: 20, opacity: 0.7 }}>The app hit an error. Please try again.</p>
           <button
             type="button"
             onClick={reset}

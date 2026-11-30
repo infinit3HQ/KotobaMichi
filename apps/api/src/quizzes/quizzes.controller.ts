@@ -29,7 +29,8 @@ export class QuizzesController {
 
 	@Get()
 	findAllPublic(@Query('page') page?: string, @Query('limit') limit?: string) {
-		// The service clamps these, so a missing or non-numeric value falls back to its default.
+		// No page and no limit means the full list. Otherwise the service clamps
+		// these, so a non-numeric value falls back to its default.
 		return this.quizzesService.findAllPublic({
 			page: page === undefined ? undefined : Number(page),
 			limit: limit === undefined ? undefined : Number(limit),

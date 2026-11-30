@@ -27,12 +27,19 @@ describe('ListWordsQueryDto', () => {
 		});
 	});
 
+	it('accepts the 200-word page the quiz builders ask for', async () => {
+		await expect(parse({ page: '1', limit: '200' })).resolves.toMatchObject({
+			page: 1,
+			limit: 200,
+		});
+	});
+
 	it.each([
 		{ page: 'abc' },
 		{ page: '0' },
 		{ page: '1.5' },
 		{ limit: '0' },
-		{ limit: '101' },
+		{ limit: '201' },
 		{ limit: 'ten' },
 	])('rejects %p with 400', async query => {
 		await expect(parse(query)).rejects.toBeInstanceOf(BadRequestException);

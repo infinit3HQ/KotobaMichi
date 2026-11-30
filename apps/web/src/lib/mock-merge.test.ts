@@ -17,9 +17,32 @@ describe("newerSitting", () => {
   });
 
   it("never reverts a sitting finished here to running", () => {
-    const local = copy({ finished: true, completedSections: ["language"] });
+    const local = copy({ finished: true, completedSections: ["language"], finishedAt: 10_000 });
     const remote = copy({ completedSections: ["language", "reading"], sectionStartedAt: 9_000, answers: { a: 1, b: 2 } });
     expect(newerSitting(local, remote)).toBe("local");
+  });
+
+  it("keeps a sitting finished here over an older open copy of it", () => {
+    const local = copy({ finished: true, sectionStartedAt: 5_000, finishedAt: 8_000 });
+    expect(newerSitting(local, copy({ sectionStartedAt: 5_000, answers: { a: 1, b: 2 } }))).toBe("local");
+    expect(newerSitting(local, copy({ sectionStartedAt: 7_999 }))).toBe("local");
+    expect(newerSitting(local, copy({ sectionStartedAt: 8_000 }))).toBe("local");
+  });
+
+  it("prefers an open remote sitting started after the one here finished", () => {
+    const local = copy({ finished: true, completedSections: ["a", "b"], sectionStartedAt: 5_000, finishedAt: 8_000 });
+    expect(newerSitting(local, copy({ sectionStartedAt: 9_000 }))).toBe("remote");
+  });
+
+  it("falls back to the last section start when the finished copy has no finish time", () => {
+    const local = copy({ finished: true, sectionStartedAt: 5_000 });
+    expect(newerSitting(local, copy({ sectionStartedAt: 5_000 }))).toBe("local");
+    expect(newerSitting(local, copy({ sectionStartedAt: 6_000 }))).toBe("remote");
+  });
+
+  it("keeps the finished copy here when the remote one is finished too", () => {
+    const local = copy({ finished: true, finishedAt: 8_000 });
+    expect(newerSitting(local, copy({ finished: true, sectionStartedAt: 9_000 }))).toBe("local");
   });
 
   it("prefers a finished remote over an unfinished local", () => {

@@ -38,7 +38,7 @@ describe('QuizzesController', () => {
 		expect(service.submitQuiz).toHaveBeenCalledWith('q1', submitDto, 'u1');
 	});
 
-	it('lists public quizzes without a user', () => {
+	it('lists every public quiz when no paging is asked for', () => {
 		void controller.findAllPublic();
 		expect(service.findAllPublic).toHaveBeenCalledWith({
 			page: undefined,
@@ -49,5 +49,13 @@ describe('QuizzesController', () => {
 	it('passes page and limit from the query string', () => {
 		void controller.findAllPublic('2', '20');
 		expect(service.findAllPublic).toHaveBeenCalledWith({ page: 2, limit: 20 });
+	});
+
+	it('passes a lone page through so the service pages with its default limit', () => {
+		void controller.findAllPublic('3');
+		expect(service.findAllPublic).toHaveBeenCalledWith({
+			page: 3,
+			limit: undefined,
+		});
 	});
 });

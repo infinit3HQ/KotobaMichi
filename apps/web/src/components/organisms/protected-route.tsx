@@ -20,10 +20,11 @@ export function ProtectedRoute({
       router.replace("/auth/login");
       return;
     }
-    if (adminOnly && user.role !== "ADMIN") {
+    // The stored role may be stale, so only the role the server confirmed redirects.
+    if (adminOnly && sessionConfirmed && user.role !== "ADMIN") {
       router.replace("/");
     }
-  }, [hydrated, authChecked, user, adminOnly, router]);
+  }, [hydrated, authChecked, sessionConfirmed, user, adminOnly, router]);
 
   // Admin pages wait until the server confirms the stored session, so a stale role never shows them.
 

@@ -1,4 +1,4 @@
-import { ConflictException } from '@nestjs/common';
+import { ConflictException, NotFoundException } from '@nestjs/common';
 import type { DbService } from '@/db/drizzle.service';
 import { computeContentHash } from './content-hash.util';
 import { WordsService } from './words.service';
@@ -12,12 +12,22 @@ const stored = {
 	contentHash: computeContentHash('いぬ', '犬', 'dog'),
 };
 
-function fakeDb(updateError?: Error) {
+function fakeDb(updateError?: Error, row: typeof stored | null = stored) {
 	const sets: Record<string, unknown>[] = [];
+	const locks: string[] = [];
 	const db = {
-		query: {
-			words: { findFirst: jest.fn(() => Promise.resolve(stored)) },
-		},
+		select: jest.fn(() => ({
+			from: () => ({
+				where: () => ({
+					limit: () => ({
+						for: (mode: string) => {
+							locks.push(mode);
+							return Promise.resolve(row ? [row] : []);
+						},
+					}),
+				}),
+			}),
+		})),
 		update: jest.fn(() => ({
 			set: (values: Record<string, unknown>) => {
 				sets.push(values);
@@ -32,8 +42,11 @@ function fakeDb(updateError?: Error) {
 			},
 		})),
 	};
-	const service = new WordsService({ db } as unknown as DbService);
-	return { service, sets };
+	const withTx = Object.assign(db, {
+		transaction: jest.fn((fn: (tx: typeof db) => unknown) => fn(db)),
+	});
+	const service = new WordsService({ db: withTx } as unknown as DbService);
+	return { service, sets, locks, db: withTx };
 }
 
 describe('WordsService.update', () => {
@@ -76,5 +89,21 @@ describe('WordsService.update', () => {
 		await expect(
 			service.update('w-1', { english: 'cat' })
 		).rejects.toBeInstanceOf(ConflictException);
+	});
+
+	it('reads the word with a row lock and writes it in the same transaction', async () => {
+		const { service, locks, db, sets } = fakeDb();
+		await service.update('w-1', { english: 'Hound' });
+		expect(db.transaction).toHaveBeenCalledTimes(1);
+		expect(locks).toEqual(['update']);
+		expect(sets).toHaveLength(1);
+	});
+
+	it('returns 404 and writes nothing for a missing word', async () => {
+		const { service, sets } = fakeDb(undefined, null);
+		await expect(
+			service.update('missing', { english: 'cat' })
+		).rejects.toBeInstanceOf(NotFoundException);
+		expect(sets).toHaveLength(0);
 	});
 });

@@ -1,5 +1,5 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
-import { and, desc, eq, sql } from 'drizzle-orm';
+import { and, desc, eq, gte, sql } from 'drizzle-orm';
 import { v7 as uuidv7 } from 'uuid';
 import { DbService } from '@/db/drizzle.service';
 import { mockExamAttempts, type MockExamScore } from '@/db/schema';
@@ -14,6 +14,9 @@ import {
 } from './sections';
 
 type AttemptRow = typeof mockExamAttempts.$inferSelect;
+
+/** How long a finished sitting is matched against a repeated finish request. */
+const FINISH_REPLAY_WINDOW_MS = 10 * 60_000;
 
 @Injectable()
 export class MockExamsService {
@@ -131,6 +134,17 @@ export class MockExamsService {
 		return this.present(row);
 	}
 
+	/**
+	 * Finishes the open sitting, or records a finished one when none is open.
+	 *
+	 * Safe to retry: when there is no open sitting to finish (or the payload is
+	 * from an older sitting) and one with the same answers and mode was finished
+	 * in the last few minutes, that one is returned instead of a duplicate.
+	 *
+	 * A payload whose `sectionStartedAt` is older than the open sitting's comes
+	 * from a stale tab. It is stored as its own finished sitting so it can't
+	 * overwrite the newer sitting's progress.
+	 */
 	async finish(userId: string, examId: string, dto: SaveMockAttemptDto) {
 		const answers = this.cleanAnswers(examId, dto.answers);
 		const scores = this.score(examId, answers);
@@ -142,61 +156,69 @@ export class MockExamsService {
 			true,
 			this.sectionOrder(examId)
 		);
-		const existing = await this.openAttempt(userId, examId);
-		const finishedAt = new Date();
-		if (existing) {
-			const [row] = await this.drizzle.db
-				.update(mockExamAttempts)
-				.set({
-					status: 'finished',
-					sectionIndex: dto.sectionIndex,
-					sectionStartedAt: started,
-					...timing,
-					completedSections,
-					answers,
-					scores,
-					finishedAt,
-					updatedAt: finishedAt,
-				})
-				.where(eq(mockExamAttempts.id, existing.id))
+		const values = {
+			status: 'finished',
+			sectionIndex: dto.sectionIndex,
+			sectionStartedAt: started,
+			...timing,
+			completedSections,
+			answers,
+			scores,
+		};
+		return this.drizzle.db.transaction(async tx => {
+			// Finishes for one learner and exam run one at a time, so a retry that
+			// overlaps the first request sees its result instead of racing it.
+			await tx.execute(
+				sql`select pg_advisory_xact_lock(hashtext(${`mock-finish:${userId}:${examId}`}))`
+			);
+			const [open] = await tx
+				.select()
+				.from(mockExamAttempts)
+				.where(
+					and(
+						eq(mockExamAttempts.userId, userId),
+						eq(mockExamAttempts.examId, examId),
+						eq(mockExamAttempts.status, 'in_progress')
+					)
+				)
+				.limit(1)
+				.for('update');
+			const finishedAt = new Date();
+			if (open && started.getTime() >= open.sectionStartedAt.getTime()) {
+				const [row] = await tx
+					.update(mockExamAttempts)
+					.set({ ...values, finishedAt, updatedAt: finishedAt })
+					.where(eq(mockExamAttempts.id, open.id))
+					.returning();
+				if (!row) throw new BadRequestException('Could not save the sitting');
+				return this.present(row);
+			}
+			const [repeat] = await tx
+				.select()
+				.from(mockExamAttempts)
+				.where(
+					and(
+						eq(mockExamAttempts.userId, userId),
+						eq(mockExamAttempts.examId, examId),
+						eq(mockExamAttempts.status, 'finished'),
+						gte(
+							mockExamAttempts.finishedAt,
+							new Date(finishedAt.getTime() - FINISH_REPLAY_WINDOW_MS)
+						),
+						eq(mockExamAttempts.mode, timing.mode),
+						sql`${mockExamAttempts.answers} = ${JSON.stringify(answers)}::jsonb`
+					)
+				)
+				.orderBy(desc(mockExamAttempts.finishedAt))
+				.limit(1);
+			if (repeat) return this.present(repeat);
+			const [row] = await tx
+				.insert(mockExamAttempts)
+				.values({ id: uuidv7(), userId, examId, ...values, finishedAt })
 				.returning();
 			if (!row) throw new BadRequestException('Could not save the sitting');
 			return this.present(row);
-		}
-		const [row] = await this.drizzle.db
-			.insert(mockExamAttempts)
-			.values({
-				id: uuidv7(),
-				userId,
-				examId,
-				status: 'finished',
-				sectionIndex: dto.sectionIndex,
-				sectionStartedAt: started,
-				...timing,
-				completedSections,
-				answers,
-				scores,
-				finishedAt,
-			})
-			.returning();
-		if (!row) throw new BadRequestException('Could not save the sitting');
-		return this.present(row);
-	}
-
-	private async openAttempt(userId: string, examId: string) {
-		this.assertExam(examId);
-		const [row] = await this.drizzle.db
-			.select()
-			.from(mockExamAttempts)
-			.where(
-				and(
-					eq(mockExamAttempts.userId, userId),
-					eq(mockExamAttempts.examId, examId),
-					eq(mockExamAttempts.status, 'in_progress')
-				)
-			)
-			.limit(1);
-		return row ?? null;
+		});
 	}
 
 	/** Section ids in the order the answer key was written, which is paper order. */
