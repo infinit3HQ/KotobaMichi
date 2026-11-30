@@ -29,10 +29,10 @@ COPY --from=builder --chown=nestjs:nodejs /out/package.json ./package.json
 COPY --from=builder --chown=nestjs:nodejs /out/node_modules ./node_modules
 COPY --from=builder --chown=nestjs:nodejs /out/dist ./dist
 COPY --chown=nestjs:nodejs apps/api/drizzle ./drizzle
-COPY --chown=nestjs:nodejs apps/api/drizzle.config.ts ./drizzle.config.ts
 USER nestjs
 
 EXPOSE 3000
+# Shell form, so the check follows PORT when it is set (the local docker-compose.yml uses 3001)
 HEALTHCHECK --interval=30s --timeout=10s --start-period=5s --retries=3 \
-  CMD curl -f http://localhost:3000/v1/health || exit 1
+  CMD curl -f "http://localhost:${PORT:-3000}/v1/health" || exit 1
 CMD ["node", "dist/main"]

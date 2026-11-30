@@ -53,8 +53,18 @@ To run a task for one app and what it depends on: `pnpm turbo run test --filter=
 Workflows live in [`.github/workflows/`](./.github/workflows/):
 
 - **`ci.yml`**: lints, typechecks, tests and builds whichever app changed (a change in `packages/` checks both).
+  For API changes it also applies every migration to an empty pgvector database, fails if `schema.ts`
+  and the migrations are out of sync, and runs the e2e smoke test against that database.
+  On pull requests it builds the Docker images without pushing them. It also runs `pnpm audit` on production dependencies.
 - **`deploy-frontend.yml`**: builds `apps/web/Dockerfile`, publishes `ghcr.io/infinit3hq/kotobamichi-web`, and runs `deploy/web` on the server.
 - **`deploy-backend.yml`**: builds `apps/api/Dockerfile` and `Dockerfile.migration`, publishes `ghcr.io/infinit3hq/kotobamichi-api` and `kotobamichi-migration`, and runs `deploy/api` on the server.
+
+Both deploy workflows run lint, typecheck and test first and build nothing if they fail.
+Images are built for amd64 and arm64 on native runners and tagged `latest`, `main`, `sha-<short>` and `sha-<full commit sha>`.
+The server runs the `sha-<full commit sha>` image through `IMAGE_TAG`, so a deploy always runs the commit it was started for.
+If the new container is not healthy within three minutes, the job puts back the image that ran before and fails.
+Rollback covers the containers only: migrations stay applied, so they must be backward compatible (see [CONTRIBUTING.md](./CONTRIBUTING.md#database-changes)).
+The database image is not pulled on deploy, so the running database container is left alone.
 
 ### Production settings
 

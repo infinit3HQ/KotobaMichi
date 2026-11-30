@@ -55,10 +55,35 @@ pnpm check               # lint, typecheck, test, build
 
 ## Database changes
 
-Edit `apps/api/src/db/schema.ts`, then add a migration in
-`apps/api/drizzle/migrations/` and list it in `meta/_journal.json`.
-Migrations must be safe to run on a live database: add columns as nullable or
-with defaults, and don't drop data in the same release that stops using it.
+Edit `apps/api/src/db/schema.ts`, then generate the migration:
+
+```bash
+pnpm --filter @kotobamichi/api db:drizzle:generate
+```
+
+Commit the new SQL file and the files drizzle-kit wrote under `meta/`. Don't edit
+`meta/_journal.json` or the snapshots by hand; CI regenerates them and fails if
+they don't match `schema.ts`.
+
+Read the generated SQL before you commit it. Migrations must be safe to run on a
+live database: add columns as nullable or with defaults, and don't drop data in
+the same release that stops using it. A failed deploy rolls the API back to the
+previous image but never rolls back the database, so the previous release must
+keep working on the new schema.
+
+### End-to-end test
+
+`apps/api/test/` boots the whole API against a migrated database. It only reads
+`E2E_DATABASE_URL`, never the `DATABASE_URL` in `apps/api/.env`. Use a throwaway
+database, for example on a local PostgreSQL with pgvector (Postgres.app ships it):
+
+```bash
+createdb kotobamichi_e2e
+export E2E_DATABASE_URL=postgresql://$USER@localhost:5432/kotobamichi_e2e
+DATABASE_URL=$E2E_DATABASE_URL pnpm --filter @kotobamichi/api db:drizzle:migrate
+pnpm --filter @kotobamichi/api test:e2e
+dropdb kotobamichi_e2e
+```
 
 ## Shared code
 

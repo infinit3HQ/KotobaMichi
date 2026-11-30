@@ -2,11 +2,12 @@
 # The project name is pinned to the name it had when this file lived in KotobaMichi-Frontend/.
 # Changing it makes Compose treat the running containers as a different project.
 name: kotobamichi-frontend
+# The deploy workflow sets IMAGE_TAG to sha-<commit> (or "rollback"). Run by hand, it falls back to latest.
 
 services:
   web:
     container_name: kotobamichi-web
-    image: ghcr.io/infinit3hq/kotobamichi-web:latest
+    image: ghcr.io/infinit3hq/kotobamichi-web:${IMAGE_TAG:-latest}
     env_file:
       - .env
     environment:
