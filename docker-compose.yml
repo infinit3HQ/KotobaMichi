@@ -1,4 +1,5 @@
-# Local stack. For day-to-day work, `docker compose up -d db` plus `pnpm dev` is usually enough.
+# Local stack: `docker compose up -d` runs db, backend and frontend together.
+# For `pnpm dev`, use a Postgres installed on your machine instead (see CONTRIBUTING.md).
 # Production stacks live in deploy/.
 services:
   db:
@@ -11,8 +12,7 @@ services:
       POSTGRES_DB: ${POSTGRES_DB:-kotobamichi}
       POSTGRES_USER: ${POSTGRES_USER:-postgres}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
-    ports:
-      - "5432:5432"
+    # No published port: the backend reaches the database as db:5432 on kotobamichi-network.
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:

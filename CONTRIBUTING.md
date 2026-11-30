@@ -28,15 +28,20 @@ Copy `apps/web/example.env` to `apps/web/.env.local` and point
 
 ### Backend
 
-The API needs PostgreSQL with the pgvector extension. The root
-`docker-compose.yml` starts one.
+The API needs PostgreSQL with the pgvector extension, running on your machine
+([Postgres.app](https://postgresapp.com) on macOS includes pgvector). The database
+in the root `docker-compose.yml` publishes no port, so only the containers in that
+stack can reach it.
 
 ```bash
 cp apps/api/.env.example apps/api/.env
-docker compose up -d db
+createdb kotobamichi
+# in apps/api/.env: DATABASE_URL=postgresql://$USER@localhost:5432/kotobamichi
 pnpm --filter @kotobamichi/api db:drizzle:migrate
 pnpm dev:api
 ```
+
+Point `DATABASE_URL` at this local database, not at a shared or production one.
 
 ## Before you open a pull request
 
