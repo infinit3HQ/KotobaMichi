@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Check, Play } from "lucide-react";
 import { Badge } from "@/components/atoms/badge";
 import { Button } from "@/components/atoms/button";
@@ -150,12 +150,15 @@ export function MockExamBrief({
   mode,
   onModeChange,
   onBegin,
+  history,
 }: {
   exam: MockExam;
   signedIn: boolean;
   mode: MockMode;
   onModeChange: (mode: MockMode) => void;
   onBegin: (index: number) => void;
+  /** Past sittings of this exam, shown for signed-in learners. */
+  history?: ReactNode;
 }) {
   const first = exam.sections[0];
   return (
@@ -187,6 +190,7 @@ export function MockExamBrief({
           onOpen={onBegin}
         />
       </section>
+      {history}
       <section className="space-y-3">
         <SectionHeading title="How the sitting works" />
         <ul className="list-disc space-y-1.5 pl-5 text-sm text-muted-foreground marker:text-border">

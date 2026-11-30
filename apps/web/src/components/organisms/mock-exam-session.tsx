@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/atoms/button";
 import { Skeleton } from "@/components/atoms/skeleton";
@@ -12,7 +13,12 @@ import {
   loadAttempt,
   saveAttempt,
 } from "@/lib/mock-exam";
-import { fetchMockExamState, finishMockAttempt, saveMockAttempt } from "@/lib/mock-attempts";
+import {
+  fetchMockExamState,
+  finishMockAttempt,
+  saveMockAttempt,
+  type RemoteMockAttempt,
+} from "@/lib/mock-attempts";
 import {
   AT_MENU,
   canOpenSection,
@@ -24,6 +30,7 @@ import { MockExamBrief, MockSectionMenu } from "@/components/organisms/mock-exam
 import { ListeningTrack } from "@/components/organisms/mock/listening-track";
 import { PausedPanel } from "@/components/organisms/mock/paused-panel";
 import { MockResults } from "@/components/organisms/mock/mock-results";
+import { attemptCompleted, MockAttemptHistory } from "@/components/organisms/mock/attempt-history";
 import { MondaiNav, type MondaiNavItem } from "@/components/organisms/mock/mondai-nav";
 import { MondaiSheet } from "@/components/organisms/mock/mondai-sheet";
 import { SessionTopBar } from "@/components/organisms/mock/session-top-bar";
@@ -36,6 +43,7 @@ import {
   type MockMode,
 } from "@/lib/mock-clock";
 import { useAuthStore } from "@/stores/auth";
+import { useMockExamHistory } from "@/hooks/use-mock-exam-history";
 import { track } from "@/lib/analytics/posthog";
 type Phase = "brief" | "menu" | "running" | "done";
 
@@ -69,10 +77,13 @@ export function MockExamSession({ exam }: { exam: MockExam }) {
   const [ready, setReady] = useState(false);
   const [accountSynced, setAccountSynced] = useState(false);
   const [audioFailed, setAudioFailed] = useState(false);
+  const [reviewing, setReviewing] = useState<{ attempt: RemoteMockAttempt; userId: string } | null>(null);
+  const queryClient = useQueryClient();
   const locked = useRef(false);
   const finishedSent = useRef(false);
   const user = useAuthStore((state) => state.user);
   const authChecked = useAuthStore((state) => state.authChecked);
+  const examHistory = useMockExamHistory(exam.id);
   const snapshot = useRef({ phase, sectionIndex, startedAt, answers, completed, mode, pausedAt });
   snapshot.current = { phase, sectionIndex, startedAt, answers, completed, mode, pausedAt };
 
@@ -141,6 +152,7 @@ export function MockExamSession({ exam }: { exam: MockExam }) {
         if (local.phase === "done") {
           finishedSent.current = true;
           await finishMockAttempt(exam.id, payload);
+          void queryClient.invalidateQueries({ queryKey: ["mock"] });
         } else {
           await saveMockAttempt(exam.id, payload);
         }
@@ -152,7 +164,7 @@ export function MockExamSession({ exam }: { exam: MockExam }) {
     return () => {
       cancel = true;
     };
-  }, [ready, authChecked, user, exam]);
+  }, [ready, authChecked, user, exam, queryClient]);
 
   useEffect(() => {
     if (!accountSynced || !user || phase === "brief") return;
@@ -168,15 +180,17 @@ export function MockExamSession({ exam }: { exam: MockExam }) {
       if (phase === "done") {
         if (finishedSent.current) return;
         finishedSent.current = true;
-        void finishMockAttempt(exam.id, payload).catch(() => {
-          finishedSent.current = false;
-        });
+        void finishMockAttempt(exam.id, payload)
+          .then(() => queryClient.invalidateQueries({ queryKey: ["mock"] }))
+          .catch(() => {
+            finishedSent.current = false;
+          });
         return;
       }
       void saveMockAttempt(exam.id, payload).catch(() => undefined);
     }, 700);
     return () => window.clearTimeout(handle);
-  }, [accountSynced, user, phase, sectionIndex, startedAt, answers, completed, mode, pausedAt, exam.id]);
+  }, [accountSynced, user, phase, sectionIndex, startedAt, answers, completed, mode, pausedAt, exam.id, queryClient]);
 
   useEffect(() => {
     if (phase !== "running" || pausedAt != null) return;
@@ -361,6 +375,34 @@ export function MockExamSession({ exam }: { exam: MockExam }) {
     );
   }
 
+  const review = (attempt: RemoteMockAttempt) => {
+    if (!user) return;
+    setReviewing({ attempt, userId: user.id });
+    window.scrollTo({ top: 0 });
+  };
+
+  const history = user ? <MockAttemptHistory exam={exam} onReview={review} /> : null;
+
+  // Only the account that picked the attempt sees it, and "latest" follows the live history.
+  if (reviewing && user?.id === reviewing.userId && phase !== "running") {
+    const { attempt } = reviewing;
+    const latest = examHistory.data?.[0]?.id === attempt.id;
+    return (
+      <MockResults
+        exam={exam}
+        answers={attempt.answers ?? {}}
+        completed={attemptCompleted(exam, attempt)}
+        signedIn={Boolean(user)}
+        mode={modeFromSave(attempt.mode)}
+        past={{ finishedAt: attempt.finishedAt, latest }}
+        onAgain={() => {
+          setReviewing(null);
+          window.scrollTo({ top: 0 });
+        }}
+      />
+    );
+  }
+
   if (phase === "brief") {
     return (
       <MockExamBrief
@@ -369,6 +411,7 @@ export function MockExamSession({ exam }: { exam: MockExam }) {
         mode={mode}
         onModeChange={setMode}
         onBegin={begin}
+        history={history}
       />
     );
   }
@@ -379,20 +422,23 @@ export function MockExamSession({ exam }: { exam: MockExam }) {
 
   if (phase === "done") {
     return (
-      <MockResults
-        exam={exam}
-        answers={answers}
-        completed={completed}
-        signedIn={Boolean(user)}
-        mode={mode}
-        onAgain={() => {
-          clearAttempt(exam.id);
-          finishedSent.current = false;
-          setPhase("brief");
-          setAnswers({});
-          setCompleted([]);
-        }}
-      />
+      <div className="space-y-10">
+        <MockResults
+          exam={exam}
+          answers={answers}
+          completed={completed}
+          signedIn={Boolean(user)}
+          mode={mode}
+          onAgain={() => {
+            clearAttempt(exam.id);
+            finishedSent.current = false;
+            setPhase("brief");
+            setAnswers({});
+            setCompleted([]);
+          }}
+        />
+        {history}
+      </div>
     );
   }
 
