@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { and, asc, eq, lte } from 'drizzle-orm';
+import { and, asc, eq, inArray, isNull, lte, sql } from 'drizzle-orm';
 import { v7 as uuidv7 } from 'uuid';
 import { DbService } from '@/db/drizzle.service';
 import { learnerCards, learnerState, type LearnerBookmark } from '@/db/schema';
@@ -22,6 +22,11 @@ const SYNC_WINDOW_MS = 180 * 86_400_000;
 const CLOCK_SKEW_MS = 5 * 60_000;
 
 type StateRow = typeof learnerState.$inferSelect;
+type CardRow = typeof learnerCards.$inferSelect;
+
+type Db = DbService['db'];
+/** The client or an open transaction. Both expose the same query builders. */
+type Executor = Pick<Db, 'query' | 'select' | 'insert' | 'update'>;
 
 export type NewCard = { itemKey: string; level: Level; kind: CardKind };
 
@@ -136,9 +141,17 @@ export class LearningService {
 
 	async review(userId: string, dto: ReviewDto) {
 		const now = new Date();
-		const scheduled = await this.applyReview(userId, dto, now);
-		const streak = await this.touchStreak(userId, dto.day);
-		return { ...scheduled, streak };
+		return this.db.transaction(async tx => {
+			const existing = await tx.query.learnerCards.findFirst({
+				where: and(
+					eq(learnerCards.userId, userId),
+					eq(learnerCards.itemKey, dto.itemKey)
+				),
+			});
+			const applied = await this.applyReview(tx, userId, dto, now, existing);
+			const streak = await this.touchStreak(tx, userId, dto.day);
+			return { ...applied?.result, streak };
+		});
 	}
 
 	/**
@@ -151,34 +164,51 @@ export class LearningService {
 		const ordered = [...dto.reviews].sort(
 			(a, b) => a.reviewedAt - b.reviewedAt
 		);
+		const inWindow = ordered.filter(
+			review =>
+				review.reviewedAt <= now + CLOCK_SKEW_MS &&
+				review.reviewedAt >= now - SYNC_WINDOW_MS
+		);
 		let applied = 0;
-		let skipped = 0;
-		const days = new Set<string>();
-		for (const review of ordered) {
-			if (
-				review.reviewedAt > now + CLOCK_SKEW_MS ||
-				review.reviewedAt < now - SYNC_WINDOW_MS
-			) {
-				skipped += 1;
-				continue;
+		let skipped = ordered.length - inWindow.length;
+		if (inWindow.length === 0) return { applied, skipped, streak: null };
+
+		return this.db.transaction(async tx => {
+			const keys = [...new Set(inWindow.map(review => review.itemKey))];
+			const rows = await tx
+				.select()
+				.from(learnerCards)
+				.where(
+					and(
+						eq(learnerCards.userId, userId),
+						inArray(learnerCards.itemKey, keys)
+					)
+				);
+			// Kept current as the batch runs, so a card reviewed twice is scheduled from its first review.
+			const cards = new Map(rows.map(row => [row.itemKey, row]));
+			const days = new Set<string>();
+			for (const review of inWindow) {
+				const applyResult = await this.applyReview(
+					tx,
+					userId,
+					review,
+					new Date(Math.min(review.reviewedAt, now)),
+					cards.get(review.itemKey)
+				);
+				if (applyResult) {
+					applied += 1;
+					days.add(review.day);
+					cards.set(review.itemKey, applyResult.row);
+				} else {
+					skipped += 1;
+				}
 			}
-			const result = await this.applyReview(
-				userId,
-				review,
-				new Date(Math.min(review.reviewedAt, now))
-			);
-			if (result) {
-				applied += 1;
-				days.add(review.day);
-			} else {
-				skipped += 1;
+			let streak: number | null = null;
+			for (const day of [...days].sort()) {
+				streak = await this.touchStreak(tx, userId, day);
 			}
-		}
-		let streak: number | null = null;
-		for (const day of [...days].sort()) {
-			streak = await this.touchStreak(userId, day);
-		}
-		return { applied, skipped, streak };
+			return { applied, skipped, streak };
+		});
 	}
 
 	/**
@@ -227,14 +257,18 @@ export class LearningService {
 		return this.presentGoal(row ?? null);
 	}
 
-	/** Returns null when the card already has a later review than `at`. */
-	private async applyReview(userId: string, dto: ReviewDto, at: Date) {
-		const existing = await this.db.query.learnerCards.findFirst({
-			where: and(
-				eq(learnerCards.userId, userId),
-				eq(learnerCards.itemKey, dto.itemKey)
-			),
-		});
+	/**
+	 * Schedules one review from `existing` and upserts the card.
+	 * Returns null when the card already has a later review than `at`, including
+	 * one written by a concurrent request after `existing` was read.
+	 */
+	private async applyReview(
+		db: Executor,
+		userId: string,
+		dto: ReviewDto,
+		at: Date,
+		existing: CardRow | undefined
+	) {
 		if (existing?.lastSeenAt && existing.lastSeenAt.getTime() > at.getTime()) {
 			return null;
 		}
@@ -257,26 +291,34 @@ export class LearningService {
 			nextReviewAt: scheduled.nextReviewAt,
 		};
 
-		if (existing) {
-			await this.db
-				.update(learnerCards)
-				.set({ ...values, kind: dto.kind ?? existing.kind })
-				.where(eq(learnerCards.id, existing.id));
-		} else {
-			await this.db.insert(learnerCards).values({
+		// An upsert on (user_id, item_key), so two first reviews of the same card
+		// racing each other can't fail on the unique index. A row with a later
+		// review is left alone.
+		const [row] = await db
+			.insert(learnerCards)
+			.values({
 				...values,
 				id: uuidv7(),
 				userId,
 				itemKey: dto.itemKey,
 				kind: dto.kind ?? 'word',
-			});
-		}
+			})
+			.onConflictDoUpdate({
+				target: [learnerCards.userId, learnerCards.itemKey],
+				set: dto.kind ? { ...values, kind: dto.kind } : values,
+				setWhere: sql`(${isNull(learnerCards.lastSeenAt)} or ${lte(learnerCards.lastSeenAt, at)})`,
+			})
+			.returning();
+		if (!row) return null;
 
 		return {
-			mastery: scheduled.mastery,
-			intervalDays: scheduled.intervalDays,
-			nextReviewAt: scheduled.nextReviewAt,
-			learnedAt: scheduled.learnedAt,
+			row,
+			result: {
+				mastery: scheduled.mastery,
+				intervalDays: scheduled.intervalDays,
+				nextReviewAt: scheduled.nextReviewAt,
+				learnedAt: scheduled.learnedAt,
+			},
 		};
 	}
 
@@ -329,8 +371,10 @@ export class LearningService {
 		};
 	}
 
-	private async touchStreak(userId: string, day: string) {
-		const current = await this.findState(userId);
+	private async touchStreak(db: Executor, userId: string, day: string) {
+		const current = await db.query.learnerState.findFirst({
+			where: eq(learnerState.userId, userId),
+		});
 		// A day before the last active day can't extend or reset the streak.
 		if (current?.lastActiveOn && day < current.lastActiveOn) {
 			return current.streakDays;
@@ -354,13 +398,17 @@ export class LearningService {
 				current.streakDays !== next.streak ||
 				current.streakFreezes !== next.freezes
 			) {
-				await this.db
+				await db
 					.update(learnerState)
 					.set(values)
 					.where(eq(learnerState.userId, userId));
 			}
 		} else {
-			await this.db.insert(learnerState).values({ userId, ...values });
+			// Another request may create the row first; both computed it from no state.
+			await db
+				.insert(learnerState)
+				.values({ userId, ...values })
+				.onConflictDoUpdate({ target: learnerState.userId, set: values });
 		}
 		return next.streak;
 	}

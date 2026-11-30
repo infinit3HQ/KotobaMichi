@@ -8,7 +8,7 @@ import { v7 as uuidv7 } from 'uuid';
 import { DbService } from '@/db/drizzle.service';
 import { CreateQuizDto, SubmitQuizDto } from './dto';
 import { quizzes, quizWords, words, quizAttempts } from '@/db/schema';
-import { eq, sql } from 'drizzle-orm';
+import { asc, count, desc, eq, getTableColumns, inArray } from 'drizzle-orm';
 import { ProgressService } from '@/progress/progress.service';
 
 @Injectable()
@@ -53,31 +53,36 @@ export class QuizzesService {
 		return this.findOne(quizId, userId);
 	}
 
-	async findAllPublic() {
-		const rows = await this.db.query.quizzes.findMany({
-			where: eq(quizzes.isPublic, true),
-			orderBy: (q, { desc }) => [desc(q.createdAt)],
-		});
-		// counts
-		const result = [] as any[];
-		for (const q of rows) {
-			const [qwCount] = await this.db
-				.select({ v: sql<number>`count(*)` })
-				.from(quizWords)
-				.where(eq(quizWords.quizId, q.id));
-			const [attCount] = await this.db
-				.select({ v: sql<number>`count(*)` })
-				.from(quizAttempts)
-				.where(eq(quizAttempts.quizId, q.id));
-			result.push({
-				...q,
-				_count: {
-					quizWords: Number(qwCount?.v || 0),
-					attempts: Number(attCount?.v || 0),
-				},
-			});
-		}
-		return result;
+	/**
+	 * Public quizzes, newest first. Without options this returns the first 50.
+	 * The creator's id is left out because anyone can call this.
+	 */
+	async findAllPublic(
+		options: { page?: number | undefined; limit?: number | undefined } = {}
+	) {
+		const limit = clampInt(
+			options.limit,
+			DEFAULT_PUBLIC_LIMIT,
+			1,
+			MAX_PUBLIC_LIMIT
+		);
+		const page = clampInt(options.page, 1, 1, Number.MAX_SAFE_INTEGER);
+		const publicColumns = {
+			id: quizzes.id,
+			title: quizzes.title,
+			description: quizzes.description,
+			isPublic: quizzes.isPublic,
+			createdAt: quizzes.createdAt,
+			updatedAt: quizzes.updatedAt,
+		};
+		const rows = await this.db
+			.select(publicColumns)
+			.from(quizzes)
+			.where(eq(quizzes.isPublic, true))
+			.orderBy(desc(quizzes.createdAt))
+			.limit(limit)
+			.offset((page - 1) * limit);
+		return this.withCounts(rows);
 	}
 
 	async findMyQuizzes(userId: string) {
@@ -85,25 +90,7 @@ export class QuizzesService {
 			where: eq(quizzes.createdById, userId),
 			orderBy: (q, { desc }) => [desc(q.createdAt)],
 		});
-		const result = [] as any[];
-		for (const q of rows) {
-			const [qwCount] = await this.db
-				.select({ v: sql<number>`count(*)` })
-				.from(quizWords)
-				.where(eq(quizWords.quizId, q.id));
-			const [attCount] = await this.db
-				.select({ v: sql<number>`count(*)` })
-				.from(quizAttempts)
-				.where(eq(quizAttempts.quizId, q.id));
-			result.push({
-				...q,
-				_count: {
-					quizWords: Number(qwCount?.v || 0),
-					attempts: Number(attCount?.v || 0),
-				},
-			});
-		}
-		return result;
+		return this.withCounts(rows);
 	}
 
 	async findOne(id: string, userId?: string) {
@@ -119,24 +106,14 @@ export class QuizzesService {
 		if (!quiz.isPublic && quiz.createdById !== userId) {
 			throw new ForbiddenException('Access denied to this quiz');
 		}
-		const qWords = await this.db.query.quizWords.findMany({
-			where: eq(quizWords.quizId, quiz.id),
-		});
-		const wordsMap = [] as any[];
-		for (const qw of qWords) {
-			const w = await this.db.query.words.findFirst({
-				where: eq(words.id, qw.wordId),
-			});
-			if (w) wordsMap.push({ ...qw, word: w });
-		}
-		const [attCount] = await this.db
-			.select({ v: sql<number>`count(*)` })
-			.from(quizAttempts)
-			.where(eq(quizAttempts.quizId, quiz.id));
+		const [quizWordRows, attempts] = await Promise.all([
+			this.quizWordsWithWords(quiz.id),
+			this.countBy(quizAttempts, [quiz.id]),
+		]);
 		return {
 			...quiz,
-			quizWords: wordsMap,
-			_count: { attempts: Number(attCount?.v || 0) },
+			quizWords: quizWordRows,
+			_count: { attempts: attempts.get(quiz.id) ?? 0 },
 		};
 	}
 
@@ -175,16 +152,7 @@ export class QuizzesService {
 		}
 
 		const { answers } = submitQuizDto;
-		const qWords = await this.db.query.quizWords.findMany({
-			where: eq(quizWords.quizId, quiz.id),
-		});
-		const attached = [] as any[];
-		for (const qw of qWords) {
-			const w = await this.db.query.words.findFirst({
-				where: eq(words.id, qw.wordId),
-			});
-			if (w) attached.push({ ...qw, word: w });
-		}
+		const attached = await this.quizWordsWithWords(quiz.id);
 
 		// Validate that all quiz words have answers
 		const submittedWordIds = answers.map(a => a.wordId);
@@ -291,4 +259,63 @@ export class QuizzesService {
 			attemptId: attempt.id,
 		};
 	}
+
+	/** Quiz words with their word rows, in one join. Links to deleted words are dropped. */
+	private quizWordsWithWords(quizId: string) {
+		return this.db
+			.select({
+				id: quizWords.id,
+				quizId: quizWords.quizId,
+				wordId: quizWords.wordId,
+				word: getTableColumns(words),
+			})
+			.from(quizWords)
+			.innerJoin(words, eq(words.id, quizWords.wordId))
+			.where(eq(quizWords.quizId, quizId))
+			.orderBy(asc(quizWords.id));
+	}
+
+	/** Adds word and attempt counts with one grouped query per table. */
+	private async withCounts<T extends { id: string }>(rows: T[]) {
+		const ids = rows.map(row => row.id);
+		const [wordCounts, attemptCounts] = await Promise.all([
+			this.countBy(quizWords, ids),
+			this.countBy(quizAttempts, ids),
+		]);
+		return rows.map(row => ({
+			...row,
+			_count: {
+				quizWords: wordCounts.get(row.id) ?? 0,
+				attempts: attemptCounts.get(row.id) ?? 0,
+			},
+		}));
+	}
+
+	private async countBy(
+		table: typeof quizWords | typeof quizAttempts,
+		quizIds: string[]
+	) {
+		const counts = new Map<string, number>();
+		if (quizIds.length === 0) return counts;
+		const rows = await this.db
+			.select({ quizId: table.quizId, total: count() })
+			.from(table)
+			.where(inArray(table.quizId, quizIds))
+			.groupBy(table.quizId);
+		for (const row of rows) counts.set(row.quizId, Number(row.total));
+		return counts;
+	}
+}
+
+const DEFAULT_PUBLIC_LIMIT = 100;
+const MAX_PUBLIC_LIMIT = 100;
+
+function clampInt(
+	value: number | undefined,
+	fallback: number,
+	min: number,
+	max: number
+) {
+	if (value == null || !Number.isFinite(value)) return fallback;
+	return Math.min(max, Math.max(min, Math.trunc(value)));
 }

@@ -10,6 +10,7 @@ import {
 	UseGuards,
 	UploadedFile,
 	UseInterceptors,
+	BadRequestException,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { WordsService } from './words.service';
@@ -17,10 +18,30 @@ import { CreateWordDto } from './dto/create-word.dto';
 import { UpdateWordDto } from './dto/update-word.dto';
 import { CsvImportService } from './csv-import.service';
 import { BulkImportResultDto, ImportStatsDto } from './dto/bulk-import.dto';
+import { ListWordsQueryDto } from './dto/list-words-query.dto';
 import { JwtAuthGuard } from '@/auth/jwt-auth/jwt-auth.guard';
 import { RolesGuard } from '@/auth/roles/roles.guard';
 import { Roles } from '@/auth/decorators/roles.decorator';
 import { UserRole } from '@/auth/roles/roles.constants';
+
+const MAX_CSV_UPLOAD_BYTES = 10 * 1024 * 1024;
+// Browsers and OSes label CSV files inconsistently, so the extension must be .csv
+// and the reported type must be one of these.
+const CSV_MIME_TYPES = new Set([
+	'text/csv',
+	'application/csv',
+	'text/plain',
+	'application/vnd.ms-excel',
+	'application/octet-stream',
+]);
+
+/** The multer memory-storage fields this controller reads. */
+type UploadedCsv = { originalname: string; mimetype: string; buffer: Buffer };
+
+function isCsvUpload(file: UploadedCsv) {
+	const name = (file.originalname ?? '').toLowerCase();
+	return name.endsWith('.csv') && CSV_MIME_TYPES.has(file.mimetype);
+}
 
 @Controller('words')
 export class WordsController {
@@ -37,11 +58,8 @@ export class WordsController {
 	}
 
 	@Get()
-	findAll(@Query('page') page?: string, @Query('limit') limit?: string) {
-		const pageNum = page ? parseInt(page, 10) : 1;
-		const limitNum = limit ? parseInt(limit, 10) : 10;
-
-		return this.wordsService.findAll(pageNum, limitNum);
+	findAll(@Query() query: ListWordsQueryDto) {
+		return this.wordsService.findAll(query.page, query.limit);
 	}
 
 	@Get(':id')
@@ -77,12 +95,20 @@ export class WordsController {
 	@Post('import/upload')
 	@UseGuards(JwtAuthGuard, RolesGuard)
 	@Roles(UserRole.ADMIN)
-	@UseInterceptors(FileInterceptor('file'))
+	@UseInterceptors(
+		FileInterceptor('file', {
+			// Multer answers 413 Payload Too Large past this size.
+			limits: { fileSize: MAX_CSV_UPLOAD_BYTES, files: 1 },
+		})
+	)
 	async importFromUpload(
-		@UploadedFile() file: any
+		@UploadedFile() file?: UploadedCsv
 	): Promise<BulkImportResultDto> {
 		if (!file) {
-			throw new Error('CSV file is required (field name: file)');
+			throw new BadRequestException('CSV file is required (field name: file)');
+		}
+		if (!isCsvUpload(file)) {
+			throw new BadRequestException('Only .csv files can be imported');
 		}
 		// file.buffer is a Buffer when using memory storage
 		return this.csvImportService.importFromCsvContent(file.buffer);

@@ -1,4 +1,5 @@
 import { NestFactory } from '@nestjs/core';
+import type { NestExpressApplication } from '@nestjs/platform-express';
 import { ValidationPipe, Logger } from '@nestjs/common';
 import { AppModule } from './app.module';
 import cookieParser from 'cookie-parser';
@@ -16,9 +17,13 @@ async function bootstrap() {
 			);
 		}
 
-		const app = await NestFactory.create(AppModule, {
+		const app = await NestFactory.create<NestExpressApplication>(AppModule, {
 			logger: ['error', 'warn', 'log', 'debug', 'verbose'],
 		});
+
+		// Traefik is the one proxy in front of the API. Trusting one hop makes
+		// req.ip the client address, which the throttler keys on.
+		app.set('trust proxy', 1);
 
 		// Google's saved production redirect is /api/auth/google/callback.
 		// The API routes live under /v1, so this alias reaches the same handler.

@@ -1,5 +1,5 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
-import { and, desc, eq } from 'drizzle-orm';
+import { and, desc, eq, sql } from 'drizzle-orm';
 import { v7 as uuidv7 } from 'uuid';
 import { DbService } from '@/db/drizzle.service';
 import { mockExamAttempts, type MockExamScore } from '@/db/schema';
@@ -101,23 +101,16 @@ export class MockExamsService {
 			false,
 			this.sectionOrder(examId)
 		);
-		const existing = await this.openAttempt(userId, examId);
-		if (existing) {
-			const [row] = await this.drizzle.db
-				.update(mockExamAttempts)
-				.set({
-					sectionIndex: dto.sectionIndex,
-					sectionStartedAt: started,
-					...timing,
-					completedSections,
-					answers,
-					updatedAt: new Date(),
-				})
-				.where(eq(mockExamAttempts.id, existing.id))
-				.returning();
-			if (!row) throw new BadRequestException('Could not save the sitting');
-			return this.present(row);
-		}
+		const now = new Date();
+		const progress = {
+			sectionIndex: dto.sectionIndex,
+			sectionStartedAt: started,
+			...timing,
+			completedSections,
+			answers,
+		};
+		// One statement against the partial unique index on open sittings, so two
+		// saves racing to open the same exam update one row instead of failing.
 		const [row] = await this.drizzle.db
 			.insert(mockExamAttempts)
 			.values({
@@ -125,11 +118,13 @@ export class MockExamsService {
 				userId,
 				examId,
 				status: 'in_progress',
-				sectionIndex: dto.sectionIndex,
-				sectionStartedAt: started,
-				...timing,
-				completedSections,
-				answers,
+				...progress,
+			})
+			.onConflictDoUpdate({
+				target: [mockExamAttempts.userId, mockExamAttempts.examId],
+				// Must match the index predicate literally for Postgres to pick the index.
+				targetWhere: sql`${mockExamAttempts.status} = 'in_progress'`,
+				set: { ...progress, updatedAt: now },
 			})
 			.returning();
 		if (!row) throw new BadRequestException('Could not save the sitting');

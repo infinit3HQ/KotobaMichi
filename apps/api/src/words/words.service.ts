@@ -59,8 +59,7 @@ export class WordsService {
 				.returning();
 			return inserted;
 		} catch (err: any) {
-			// Postgres unique violation code
-			if (err?.code === '23505') {
+			if (isUniqueViolation(err)) {
 				throw new ConflictException(
 					'A word with similar content already exists'
 				);
@@ -119,9 +118,10 @@ export class WordsService {
 	}
 
 	async update(id: string, updateWordDto: UpdateWordDto) {
-		// Check if word exists
-		await this.findOne(id);
-		const updateData: any = { updatedAt: new Date() };
+		const existing = await this.findOne(id);
+		const updateData: Partial<typeof words.$inferInsert> = {
+			updatedAt: new Date(),
+		};
 		if (updateWordDto.hiragana !== undefined)
 			updateData.hiragana = updateWordDto.hiragana;
 		if (updateWordDto.kanji !== undefined)
@@ -141,13 +141,30 @@ export class WordsService {
 		if (updateWordDto.vectorText !== undefined)
 			updateData.vectorText = updateWordDto.vectorText;
 		if (updateWordDto.vector !== undefined)
-			updateData.vector = updateWordDto.vector as any;
-		const [updated] = await this.db
-			.update(words)
-			.set(updateData)
-			.where(eq(words.id, id))
-			.returning();
-		return updated;
+			updateData.vector = updateWordDto.vector;
+		// The hash covers hiragana, kanji and english, so it follows them on every update.
+		const kanji =
+			'kanji' in updateData ? (updateData.kanji ?? null) : existing.kanji;
+		updateData.contentHash = computeContentHash(
+			updateData.hiragana ?? existing.hiragana,
+			kanji,
+			updateData.english ?? existing.english
+		);
+		try {
+			const [updated] = await this.db
+				.update(words)
+				.set(updateData)
+				.where(eq(words.id, id))
+				.returning();
+			return updated;
+		} catch (err: unknown) {
+			if (isUniqueViolation(err)) {
+				throw new ConflictException(
+					'A word with similar content already exists'
+				);
+			}
+			throw err;
+		}
 	}
 
 	async remove(id: string) {
@@ -159,4 +176,10 @@ export class WordsService {
 			.returning();
 		return deleted;
 	}
+}
+
+/** Postgres unique violation. Drizzle wraps driver errors, so check the cause too. */
+function isUniqueViolation(err: unknown): boolean {
+	const e = err as { code?: unknown; cause?: { code?: unknown } } | null;
+	return e?.code === '23505' || e?.cause?.code === '23505';
 }
