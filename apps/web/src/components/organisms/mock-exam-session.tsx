@@ -26,6 +26,7 @@ import {
   completedFromSave,
   isSittingComplete,
 } from "@/lib/mock-sitting";
+import { newerSitting, type SittingCopy } from "@/lib/mock-merge";
 import { MockExamBrief, MockSectionMenu } from "@/components/organisms/mock-exam-menu";
 import { ListeningTrack } from "@/components/organisms/mock/listening-track";
 import { PausedPanel } from "@/components/organisms/mock/paused-panel";
@@ -46,6 +47,10 @@ import { useAuthStore } from "@/stores/auth";
 import { useMockExamHistory } from "@/hooks/use-mock-exam-history";
 import { track } from "@/lib/analytics/posthog";
 type Phase = "brief" | "menu" | "running" | "done";
+
+/** Retries after a failed finish, on top of the first try, with the delay doubling each time. */
+const MAX_FINISH_RETRIES = 3;
+const SAVE_DELAY_MS = 700;
 
 /**
  * A restored practice section comes back paused, so time spent away from the
@@ -72,7 +77,6 @@ export function MockExamSession({ exam }: { exam: MockExam }) {
   const [mode, setMode] = useState<MockMode>(DEFAULT_MODE);
   const [pausedAt, setPausedAt] = useState<number | null>(null);
   const [answers, setAnswers] = useState<Record<string, number>>({});
-  const [now, setNow] = useState(() => Date.now());
   const [confirmEnd, setConfirmEnd] = useState(false);
   const [ready, setReady] = useState(false);
   const [accountSynced, setAccountSynced] = useState(false);
@@ -81,6 +85,8 @@ export function MockExamSession({ exam }: { exam: MockExam }) {
   const queryClient = useQueryClient();
   const locked = useRef(false);
   const finishedSent = useRef(false);
+  const finishFailures = useRef(0);
+  const [finishRetry, setFinishRetry] = useState(0);
   const user = useAuthStore((state) => state.user);
   const authChecked = useAuthStore((state) => state.authChecked);
   const examHistory = useMockExamHistory(exam.id);
@@ -118,11 +124,30 @@ export function MockExamSession({ exam }: { exam: MockExam }) {
       return;
     }
     let cancel = false;
-    const local = snapshot.current;
     fetchMockExamState(exam.id)
       .then(async (remote) => {
         if (cancel) return;
-        if (remote.current) {
+        // Compare against this tab's latest state, not the one from before the request.
+        const local = snapshot.current;
+        const localCopy: SittingCopy | null =
+          local.phase === "brief"
+            ? null
+            : {
+                finished: local.phase === "done",
+                completedSections: local.completed,
+                sectionStartedAt: local.startedAt,
+                answers: local.answers,
+              };
+        const remoteCopy: SittingCopy | null = remote.current
+          ? {
+              finished: remote.current.status === "finished",
+              completedSections: completedFromSave(exam, remote.current),
+              sectionStartedAt: remote.current.sectionStartedAt,
+              answers: remote.current.answers ?? {},
+            }
+          : null;
+        const keep = newerSitting(localCopy, remoteCopy);
+        if (keep === "remote" && remote.current) {
           const done = completedFromSave(exam, remote.current);
           const remoteMode = modeFromSave(remote.current.mode);
           setMode(remoteMode);
@@ -140,7 +165,7 @@ export function MockExamSession({ exam }: { exam: MockExam }) {
           }
           return;
         }
-        if (local.phase === "brief") return;
+        if (keep !== "local") return;
         const payload = {
           sectionIndex: local.sectionIndex,
           sectionStartedAt: local.startedAt || Date.now(),
@@ -151,7 +176,13 @@ export function MockExamSession({ exam }: { exam: MockExam }) {
         };
         if (local.phase === "done") {
           finishedSent.current = true;
-          await finishMockAttempt(exam.id, payload);
+          try {
+            await finishMockAttempt(exam.id, payload);
+          } catch (error) {
+            // Let the save effect below send it again once the sync settles.
+            finishedSent.current = false;
+            throw error;
+          }
           void queryClient.invalidateQueries({ queryKey: ["mock"] });
         } else {
           await saveMockAttempt(exam.id, payload);
@@ -176,27 +207,30 @@ export function MockExamSession({ exam }: { exam: MockExam }) {
       mode,
       pausedAt,
     };
+    const delay = phase === "done" ? SAVE_DELAY_MS * 2 ** finishFailures.current : SAVE_DELAY_MS;
     const handle = window.setTimeout(() => {
       if (phase === "done") {
         if (finishedSent.current) return;
         finishedSent.current = true;
         void finishMockAttempt(exam.id, payload)
-          .then(() => queryClient.invalidateQueries({ queryKey: ["mock"] }))
+          .then(() => {
+            finishFailures.current = 0;
+            return queryClient.invalidateQueries({ queryKey: ["mock"] });
+          })
           .catch(() => {
             finishedSent.current = false;
+            // Nothing else changes once a sitting is done, so schedule the retry explicitly.
+            if (finishFailures.current < MAX_FINISH_RETRIES) {
+              finishFailures.current += 1;
+              setFinishRetry((count) => count + 1);
+            }
           });
         return;
       }
       void saveMockAttempt(exam.id, payload).catch(() => undefined);
-    }, 700);
+    }, delay);
     return () => window.clearTimeout(handle);
-  }, [accountSynced, user, phase, sectionIndex, startedAt, answers, completed, mode, pausedAt, exam.id, queryClient]);
-
-  useEffect(() => {
-    if (phase !== "running" || pausedAt != null) return;
-    const id = window.setInterval(() => setNow(Date.now()), 250);
-    return () => window.clearInterval(id);
-  }, [phase, pausedAt]);
+  }, [accountSynced, user, phase, sectionIndex, startedAt, answers, completed, mode, pausedAt, exam.id, queryClient, finishRetry]);
 
   useEffect(() => {
     if (!ready || phase === "brief") return;
@@ -229,7 +263,6 @@ export function MockExamSession({ exam }: { exam: MockExam }) {
         pausedAt: stamp,
       });
       setPausedAt(stamp);
-      setNow(stamp);
     };
     const onVisibility = () => {
       if (document.visibilityState === "hidden") pauseNow();
@@ -255,21 +288,16 @@ export function MockExamSession({ exam }: { exam: MockExam }) {
   const sheets = useMemo(() => (section ? mondaiOf(section) : []), [section]);
   const current = sheets[mondaiIndex];
   const paused = pausedAt != null;
-  const remaining = section ? remainingMs(section.minutes, { startedAt, pausedAt }, now) : 0;
 
   const pause = () => {
     if (!canPause(mode) || paused) return;
-    const stamp = Date.now();
-    setPausedAt(stamp);
-    setNow(stamp);
+    setPausedAt(Date.now());
   };
 
   const resume = () => {
-    const stamp = Date.now();
-    const next = resumeClock({ startedAt, pausedAt }, stamp);
+    const next = resumeClock({ startedAt, pausedAt }, Date.now());
     setStartedAt(next.startedAt);
     setPausedAt(next.pausedAt);
-    setNow(stamp);
   };
 
   const finishSection = useCallback(() => {
@@ -294,11 +322,21 @@ export function MockExamSession({ exam }: { exam: MockExam }) {
     locked.current = false;
   }, [sectionIndex, phase]);
 
+  // Closes the section when its time runs out. The ticking clock lives in the top bar,
+  // so the whole session does not re-render every tick.
   useEffect(() => {
     if (phase !== "running" || !section) return;
-    if (remaining > 0) return;
-    finishSection();
-  }, [phase, remaining, section, finishSection]);
+    // Polls the wall clock rather than waiting on one long timeout, which can fire late after the
+    // device sleeps. The check sets no state until time is up, so it causes no re-renders.
+    const check = () => {
+      if (remainingMs(section.minutes, { startedAt, pausedAt }, Date.now()) <= 0) finishSection();
+    };
+    check();
+    // A paused clock cannot run out; resuming re-runs this effect.
+    if (pausedAt != null) return;
+    const id = window.setInterval(check, 250);
+    return () => window.clearInterval(id);
+  }, [phase, section, startedAt, pausedAt, finishSection]);
 
   useEffect(() => {
     if (!focus || phase !== "running") return;
@@ -317,7 +355,6 @@ export function MockExamSession({ exam }: { exam: MockExam }) {
     setMondaiIndex(0);
     setStartedAt(stamp);
     setPausedAt(null);
-    setNow(stamp);
     setPhase("running");
     setFocus(true);
     setAudioFailed(false);
@@ -330,13 +367,13 @@ export function MockExamSession({ exam }: { exam: MockExam }) {
     const stamp = Date.now();
     clearAttempt(exam.id);
     finishedSent.current = false;
+    finishFailures.current = 0;
     setAnswers({});
     setCompleted([]);
     setSectionIndex(index);
     setMondaiIndex(0);
     setStartedAt(stamp);
     setPausedAt(null);
-    setNow(stamp);
     setPhase("running");
     setFocus(true);
     setAudioFailed(false);
@@ -349,13 +386,16 @@ export function MockExamSession({ exam }: { exam: MockExam }) {
     setPhase("done");
   };
 
-  const choose = (partId: string, mondai: number, item: number, option: number) => {
-    if (phase !== "running" || !section || paused) return;
-    setAnswers((prev) => ({
-      ...prev,
-      [answerKey(section.id, partId, mondai, item)]: option,
-    }));
-  };
+  const choose = useCallback(
+    (partId: string, mondai: number, item: number, option: number) => {
+      if (phase !== "running" || !section || paused) return;
+      setAnswers((prev) => ({
+        ...prev,
+        [answerKey(section.id, partId, mondai, item)]: option,
+      }));
+    },
+    [phase, section, paused]
+  );
 
 
   if (!ready) {
@@ -432,6 +472,7 @@ export function MockExamSession({ exam }: { exam: MockExam }) {
           onAgain={() => {
             clearAttempt(exam.id);
             finishedSent.current = false;
+            finishFailures.current = 0;
             setPhase("brief");
             setAnswers({});
             setCompleted([]);
@@ -465,7 +506,9 @@ export function MockExamSession({ exam }: { exam: MockExam }) {
         sectionNumber={sectionIndex + 1}
         sectionCount={exam.sections.length}
         mondaiNumber={current ? current.mondai.number : null}
-        remaining={remaining}
+        minutes={section.minutes}
+        startedAt={startedAt}
+        pausedAt={pausedAt}
         mode={mode}
         paused={paused}
         onPause={pause}
@@ -498,7 +541,10 @@ export function MockExamSession({ exam }: { exam: MockExam }) {
             )}
 
             {paused ? (
-              <PausedPanel remaining={remaining} onResume={resume} />
+              <PausedPanel
+                remaining={remainingMs(section.minutes, { startedAt, pausedAt }, Date.now())}
+                onResume={resume}
+              />
             ) : current && (
               <MondaiSheet
                 examId={exam.id}

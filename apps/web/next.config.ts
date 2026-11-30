@@ -25,6 +25,19 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       {
+        // Baseline hardening for every route. The CSP only forbids framing; a full script/connect
+        // policy would need care for PostHog, S3 and Google sign-in.
+        source: "/:path*",
+        headers: [
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          { key: "X-Frame-Options", value: "DENY" },
+          { key: "Content-Security-Policy", value: "frame-ancestors 'none'" },
+          // No feature uses the camera, microphone or location.
+          { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+        ],
+      },
+      {
         // Browsers must re-check the worker on every visit so updates roll out.
         source: "/sw.js",
         headers: [

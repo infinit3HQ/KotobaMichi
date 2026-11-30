@@ -26,6 +26,7 @@ import {
 } from "@/components/atoms/sheet";
 import { LocaleSwitch, useLocale } from "@/components/organisms/locale-provider";
 import { useAuth } from "@/hooks/use-auth";
+import { useAuthStore } from "@/stores/auth";
 import { api } from "@/lib/api";
 import { cn } from "@/lib/utils";
 import { track } from "@/lib/analytics/posthog";
@@ -92,6 +93,8 @@ export function Navbar() {
   const pathname = usePathname();
   const router = useRouter();
   const { user, logout } = useAuth();
+  // A role restored from localStorage alone is not trusted for admin links.
+  const sessionConfirmed = useAuthStore((state) => state.sessionConfirmed);
   const { t } = useLocale();
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -120,7 +123,7 @@ export function Navbar() {
 
   const accountLinks = [
     ...(user ? [{ href: "/profile", label: t.nav.profile, icon: User }] : []),
-    ...(user?.role === "ADMIN" ? [{ href: "/dashboard", label: t.nav.admin, icon: Shield }] : []),
+    ...(user?.role === "ADMIN" && sessionConfirmed ? [{ href: "/dashboard", label: t.nav.admin, icon: Shield }] : []),
   ];
 
   return (

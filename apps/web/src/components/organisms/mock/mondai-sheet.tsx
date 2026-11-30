@@ -1,8 +1,11 @@
 "use client";
 
+import { memo, useId, type KeyboardEvent } from "react";
+import { CircleCheck, CircleX } from "lucide-react";
 import { Button } from "@/components/atoms/button";
 import { ExamText } from "@/components/atoms/exam-text";
 import { type MockMondai, answerKey, examAsset } from "@/lib/mock-exam";
+import { mondaiImageAlt, passageImageAlt, questionImageAlt } from "@/lib/mock-alt";
 import { groupItemsByPassage } from "@/lib/mock-passages";
 import { cn } from "@/lib/utils";
 
@@ -26,6 +29,44 @@ export function optionTone({ selected, correct, wrong }: { selected: boolean; co
   if (wrong) return "border-destructive/50 bg-destructive/10 disabled:opacity-100 dark:border-destructive/50 dark:bg-destructive/10";
   if (selected) return "border-primary bg-primary/10 hover:bg-primary/15 disabled:opacity-100 dark:border-primary dark:bg-primary/15 dark:hover:bg-primary/20";
   return "disabled:opacity-70";
+}
+
+/** Says in words and with an icon what `optionTone` says with colour, once answers are shown. */
+export function OptionMark({ selected, correct, wrong }: { selected: boolean; correct: boolean; wrong: boolean }) {
+  if (correct) {
+    return (
+      <span className="ml-auto flex shrink-0 items-center self-center text-chart-3">
+        <CircleCheck className="size-4" aria-hidden />
+        <span className="sr-only">{selected ? "Correct answer, your answer" : "Correct answer"}</span>
+      </span>
+    );
+  }
+  if (wrong) {
+    return (
+      <span className="ml-auto flex shrink-0 items-center self-center text-destructive">
+        <CircleX className="size-4" aria-hidden />
+        <span className="sr-only">Your answer, incorrect</span>
+      </span>
+    );
+  }
+  return null;
+}
+
+const ARROW_STEPS: Record<string, number> = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 };
+
+/** Arrow keys move between the choices of one question and pick the one they land on, like native radios. */
+function moveInRadioGroup(event: KeyboardEvent<HTMLDivElement>) {
+  const step = ARROW_STEPS[event.key];
+  if (!step) return;
+  const radios = Array.from(
+    event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="radio"]:not([disabled])')
+  );
+  if (radios.length === 0) return;
+  event.preventDefault();
+  const from = radios.indexOf(document.activeElement as HTMLButtonElement);
+  const next = from === -1 ? radios[0] : radios[(from + step + radios.length) % radios.length];
+  next.focus();
+  next.click();
 }
 
 function QuestionBlock({
@@ -56,9 +97,12 @@ function QuestionBlock({
       ? item.options
       : Array.from({ length: blankChoices }, (_, index) => ({ number: index + 1, text: "" }));
   const numbersOnly = item.options.length === 0;
+  const promptId = useId();
+  // One tab stop per question: the picked choice, or the first while none is picked.
+  const tabStop = choices.some((option) => option.number === chosen) ? chosen : choices[0]?.number;
   return (
     <li className="space-y-3">
-      <p className="font-jp text-[15px] leading-9 break-words">
+      <p id={promptId} className="font-jp text-[15px] leading-9 break-words">
         <span className="mr-2 font-semibold">{item.number}.</span>
         <ExamText text={item.prompt} />
       </p>
@@ -71,12 +115,20 @@ function QuestionBlock({
         // eslint-disable-next-line @next/next/no-img-element
         <img
           src={examAsset(examId, item.image) ?? ""}
-          alt=""
+          alt={questionImageAlt(item.number, item.prompt)}
+          loading="lazy"
+          decoding="async"
           className="w-full max-w-md rounded-lg border border-border bg-white"
         />
       )}
       {choices.length > 0 && (
-        <div className={numbersOnly ? "flex flex-wrap gap-2" : "flex flex-col gap-2"}>
+        <div
+          role="radiogroup"
+          aria-labelledby={promptId}
+          aria-disabled={reveal || undefined}
+          onKeyDown={moveInRadioGroup}
+          className={numbersOnly ? "flex flex-wrap gap-2" : "flex flex-col gap-2"}
+        >
           {choices.map((option) => {
             const selected = chosen === option.number;
             const correct = reveal && option.number === item.answer;
@@ -87,7 +139,9 @@ function QuestionBlock({
                 type="button"
                 variant="outline"
                 disabled={reveal}
-                aria-pressed={selected}
+                role="radio"
+                aria-checked={selected}
+                tabIndex={option.number === tabStop ? 0 : -1}
                 onClick={() => onChoose(partId, mondaiNumber, item.number, option.number)}
                 className={cn(
                   "font-jp h-auto min-h-9 py-2 font-normal leading-7",
@@ -103,6 +157,7 @@ function QuestionBlock({
                     <ExamText text={option.text} />
                   </span>
                 ) : null}
+                <OptionMark selected={selected} correct={correct} wrong={wrong} />
               </Button>
             );
           })}
@@ -112,8 +167,11 @@ function QuestionBlock({
   );
 }
 
-/** One 問題: its instruction, any passages or pictures, and the questions with their choices. */
-export function MondaiSheet({
+/**
+ * One 問題: its instruction, any passages or pictures, and the questions with their choices.
+ * Memoized so a re-render of the session around it (for example the top bar's clock) skips it.
+ */
+export const MondaiSheet = memo(function MondaiSheet({
   examId,
   mondai,
   partId,
@@ -163,7 +221,9 @@ export function MondaiSheet({
         // eslint-disable-next-line @next/next/no-img-element
         <img
           src={examAsset(examId, mondai.image) ?? ""}
-          alt=""
+          alt={mondaiImageAlt(mondai.number)}
+          loading="lazy"
+          decoding="async"
           className="w-full rounded-lg border border-border bg-white"
         />
       )}
@@ -182,9 +242,17 @@ export function MondaiSheet({
               // eslint-disable-next-line @next/next/no-img-element
               <img
                 src={examAsset(examId, passage.image) ?? ""}
-                alt=""
+                alt={passageImageAlt(passage.label, Boolean(body))}
+                loading="lazy"
+                decoding="async"
                 className="w-full rounded-lg border border-border bg-white"
               />
+            )}
+            {/* The picture shows the printed passage; its text stays available to screen readers. */}
+            {passage.image && body && (
+              <div className="sr-only">
+                <ExamText text={body} />
+              </div>
             )}
             {!passage.image && body && (
               <div className="font-jp whitespace-pre-wrap break-words rounded-lg bg-muted/40 p-4 text-[15px] leading-9">
@@ -198,4 +266,4 @@ export function MondaiSheet({
       {rest.length > 0 && <ol className="space-y-8">{rest.map(renderItem)}</ol>}
     </article>
   );
-}
+});

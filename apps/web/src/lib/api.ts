@@ -1,6 +1,7 @@
 // src/lib/api.ts
 import axios, { type AxiosRequestConfig } from "axios";
 import { getRetryAfterFromHeaders } from "./rate-limit";
+import { normalizeApiBaseUrl } from "./api-url";
 import type { ApiUser } from "@/types/api";
 
 // Prefer runtime-injected env (window.__ENV__), then Next public env (process.env.*), then default
@@ -26,10 +27,8 @@ function resolveBaseURL() {
     serverApiUrl ??
   process.env.NEXT_PUBLIC_API_URL ??
   "http://localhost:3001";
-  // normalize: remove trailing slashes
-  const trimmed = rawBase.replace(/\/+$/, "");
-  // ensure we only have a single /v1 suffix regardless of env formatting
-  return trimmed.endsWith("/v1") ? trimmed : `${trimmed}/v1`;
+  // Trailing slashes off, exactly one /v1 suffix regardless of env formatting.
+  return normalizeApiBaseUrl(rawBase);
 }
 
 export const api = axios.create({

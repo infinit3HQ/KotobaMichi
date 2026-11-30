@@ -1,14 +1,20 @@
 /* KotobaMichi service worker.
- * - Hashed build assets, icons, and exam figures: cache first (they never change at a URL).
+ * - Hashed build assets and icons: cache first (they never change at a URL).
+ * - Exam figures: cache first in their own cache, capped at MAX_EXAM_IMAGES (oldest out first).
  * - Pages and RSC payloads: network first, cached copy when offline, then /offline.html.
  * - The API lives on another origin and is never intercepted, so account data is never cached.
  * Bump VERSION to drop every cache on the next visit.
  */
-const VERSION = "v2";
+// v3 moved exam images out of the static cache, so v2 (which still holds them) is dropped.
+const VERSION = "v3";
 const STATIC_CACHE = `kotoba-static-${VERSION}`;
 const PAGE_CACHE = `kotoba-pages-${VERSION}`;
+// Exam images get their own capped cache so they cannot grow the static cache without bound.
+const EXAM_CACHE = `kotoba-exams-${VERSION}`;
+const CURRENT_CACHES = [STATIC_CACHE, PAGE_CACHE, EXAM_CACHE];
 const OFFLINE_URL = "/offline.html";
 const MAX_PAGES = 60;
+const MAX_EXAM_IMAGES = 300;
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -26,7 +32,7 @@ self.addEventListener("activate", (event) => {
       .then((keys) =>
         Promise.all(
           keys
-            .filter((key) => key.startsWith("kotoba-") && key !== STATIC_CACHE && key !== PAGE_CACHE)
+            .filter((key) => key.startsWith("kotoba-") && !CURRENT_CACHES.includes(key))
             .map((key) => caches.delete(key))
         )
       )
@@ -35,26 +41,29 @@ self.addEventListener("activate", (event) => {
 });
 
 function isStaticAsset(url) {
-  return (
-    url.pathname.startsWith("/_next/static/") ||
-    url.pathname.startsWith("/icons/") ||
-    url.pathname.startsWith("/exams/")
-  );
+  return url.pathname.startsWith("/_next/static/") || url.pathname.startsWith("/icons/");
 }
 
+function isExamImage(url) {
+  return url.pathname.startsWith("/exams/");
+}
+
+// Cache keys come back in insertion order, so the first ones are the oldest.
 async function trim(cacheName, max) {
   const cache = await caches.open(cacheName);
   const keys = await cache.keys();
   for (let i = 0; i < keys.length - max; i += 1) await cache.delete(keys[i]);
 }
 
-async function cacheFirst(request) {
+async function cacheFirst(request, cacheName, max) {
   const cached = await caches.match(request);
   if (cached) return cached;
   const response = await fetch(request);
-  if (response.ok) {
-    const cache = await caches.open(STATIC_CACHE);
+  // Only whole responses: a 206 (range request) cannot be stored.
+  if (response.ok && response.status === 200) {
+    const cache = await caches.open(cacheName);
     await cache.put(request, response.clone());
+    if (max) void trim(cacheName, max);
   }
   return response;
 }
@@ -87,8 +96,12 @@ self.addEventListener("fetch", (event) => {
   // Runtime config and the worker itself must always come from the network.
   if (url.pathname === "/env.js" || url.pathname === "/sw.js") return;
 
+  if (isExamImage(url)) {
+    event.respondWith(cacheFirst(request, EXAM_CACHE, MAX_EXAM_IMAGES));
+    return;
+  }
   if (isStaticAsset(url)) {
-    event.respondWith(cacheFirst(request));
+    event.respondWith(cacheFirst(request, STATIC_CACHE));
     return;
   }
   const isNavigation = request.mode === "navigate";

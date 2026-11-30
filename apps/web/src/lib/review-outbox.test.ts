@@ -32,7 +32,8 @@ describe("review outbox", () => {
     expect(readOutbox(store)).toEqual([review("w-1", 1)]);
   });
 
-  it("keeps only the newest entries past the limit", () => {
+  // Thousands of store round trips: about 2s alone, and past the 5s default on a busy machine.
+  it("keeps only the newest entries past the limit", { timeout: 30_000 }, () => {
     const store = memoryStore();
     for (let i = 0; i < OUTBOX_LIMIT + 5; i += 1) enqueueReview(review(`w-${i}`, i), store);
     const rows = readOutbox(store);

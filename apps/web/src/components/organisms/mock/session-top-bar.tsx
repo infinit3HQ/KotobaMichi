@@ -1,11 +1,13 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { Maximize2, Minimize2, Pause, Play } from "lucide-react";
 import { Badge } from "@/components/atoms/badge";
 import { Button } from "@/components/atoms/button";
 import { Progress } from "@/components/atoms/progress";
-import { canPause, type MockMode } from "@/lib/mock-clock";
+import { canPause, remainingMs, type MockMode } from "@/lib/mock-clock";
 import { formatClock } from "@/lib/mock-exam";
+import { timeLeftAnnouncement } from "@/lib/mock-timer";
 import { cn } from "@/lib/utils";
 
 type SessionTopBarProps = {
@@ -13,7 +15,10 @@ type SessionTopBarProps = {
   sectionNumber: number;
   sectionCount: number;
   mondaiNumber: number | null;
-  remaining: number;
+  /** Section length; with `startedAt` and `pausedAt` the bar runs its own clock. */
+  minutes: number;
+  startedAt: number;
+  pausedAt: number | null;
   mode: MockMode;
   paused: boolean;
   answered: number;
@@ -37,13 +42,30 @@ function clockTone(remaining: number, paused: boolean) {
   return "bg-muted text-foreground";
 }
 
+/**
+ * Time left in the section, re-read every 250ms. Kept in the top bar so only the bar
+ * re-renders on each tick, not the question sheet.
+ */
+function useRemaining(minutes: number, startedAt: number, pausedAt: number | null) {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    setNow(Date.now());
+    if (pausedAt != null) return;
+    const id = window.setInterval(() => setNow(Date.now()), 250);
+    return () => window.clearInterval(id);
+  }, [startedAt, pausedAt]);
+  return remainingMs(minutes, { startedAt, pausedAt }, now);
+}
+
 /** Timer, progress and the finish control for a running section. Stays in view while scrolling. */
 export function SessionTopBar({
   sectionTitle,
   sectionNumber,
   sectionCount,
   mondaiNumber,
-  remaining,
+  minutes,
+  startedAt,
+  pausedAt,
   mode,
   paused,
   answered,
@@ -58,6 +80,10 @@ export function SessionTopBar({
   onCancelFinish,
   onConfirmFinish,
 }: SessionTopBarProps) {
+  const remaining = useRemaining(minutes, startedAt, pausedAt);
+  // Read out only when a threshold is crossed during the section, not on every tick.
+  const [startAnnouncement] = useState(() => timeLeftAnnouncement(remaining));
+  const announcement = timeLeftAnnouncement(remaining);
   const percent = totalItems > 0 ? Math.round((answered / totalItems) * 100) : 0;
   return (
     <header
@@ -86,11 +112,15 @@ export function SessionTopBar({
             "flex h-9 items-center rounded-md px-2.5 font-mono text-base font-semibold tabular-nums sm:text-lg",
             clockTone(remaining, paused)
           )}
-          aria-live="polite"
+          role="timer"
+          aria-live="off"
           aria-label={`Time left ${formatClock(remaining)}${paused ? ", paused" : ""}`}
         >
           {formatClock(remaining)}
         </div>
+        <span className="sr-only" role="status" aria-live="polite" aria-atomic="true">
+          {announcement !== startAnnouncement ? announcement : ""}
+        </span>
         {canPause(mode) ? (
           <Button
             type="button"
