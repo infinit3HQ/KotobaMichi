@@ -91,6 +91,21 @@ export function MockAttemptHistory({
       </section>
     );
   }
+  if (history.isError && !history.data) {
+    return (
+      <section className="space-y-3">
+        <SectionHeading title="Past attempts" />
+        <Card className="gap-0 py-0">
+          <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-5">
+            <p className="text-sm text-muted-foreground">Could not load your past attempts.</p>
+            <Button type="button" variant="outline" size="sm" onClick={() => void history.refetch()} disabled={history.isFetching}>
+              Try again
+            </Button>
+          </div>
+        </Card>
+      </section>
+    );
+  }
   const attempts = history.data ?? [];
   if (attempts.length === 0) return null;
   return (

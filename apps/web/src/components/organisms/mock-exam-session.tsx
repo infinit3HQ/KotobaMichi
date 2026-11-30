@@ -43,7 +43,7 @@ import {
   type MockMode,
 } from "@/lib/mock-clock";
 import { useAuthStore } from "@/stores/auth";
-import { mockExamHistoryKey } from "@/hooks/use-mock-exam-history";
+import { useMockExamHistory } from "@/hooks/use-mock-exam-history";
 import { track } from "@/lib/analytics/posthog";
 type Phase = "brief" | "menu" | "running" | "done";
 
@@ -77,12 +77,13 @@ export function MockExamSession({ exam }: { exam: MockExam }) {
   const [ready, setReady] = useState(false);
   const [accountSynced, setAccountSynced] = useState(false);
   const [audioFailed, setAudioFailed] = useState(false);
-  const [reviewing, setReviewing] = useState<{ attempt: RemoteMockAttempt; latest: boolean } | null>(null);
+  const [reviewing, setReviewing] = useState<{ attempt: RemoteMockAttempt; userId: string } | null>(null);
   const queryClient = useQueryClient();
   const locked = useRef(false);
   const finishedSent = useRef(false);
   const user = useAuthStore((state) => state.user);
   const authChecked = useAuthStore((state) => state.authChecked);
+  const examHistory = useMockExamHistory(exam.id);
   const snapshot = useRef({ phase, sectionIndex, startedAt, answers, completed, mode, pausedAt });
   snapshot.current = { phase, sectionIndex, startedAt, answers, completed, mode, pausedAt };
 
@@ -375,15 +376,17 @@ export function MockExamSession({ exam }: { exam: MockExam }) {
   }
 
   const review = (attempt: RemoteMockAttempt) => {
-    const latest = queryClient.getQueryData<RemoteMockAttempt[]>(mockExamHistoryKey(exam.id))?.[0]?.id === attempt.id;
-    setReviewing({ attempt, latest });
+    if (!user) return;
+    setReviewing({ attempt, userId: user.id });
     window.scrollTo({ top: 0 });
   };
 
   const history = user ? <MockAttemptHistory exam={exam} onReview={review} /> : null;
 
-  if (reviewing && phase !== "running") {
-    const { attempt, latest } = reviewing;
+  // Only the account that picked the attempt sees it, and "latest" follows the live history.
+  if (reviewing && user?.id === reviewing.userId && phase !== "running") {
+    const { attempt } = reviewing;
+    const latest = examHistory.data?.[0]?.id === attempt.id;
     return (
       <MockResults
         exam={exam}
