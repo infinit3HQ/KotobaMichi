@@ -12,9 +12,9 @@ export function ProfileProgress() {
   if (!summary) return null;
   const attempts = history.data ?? [];
   return (
-    <div className="space-y-6">
-      {summary.goal?.targetLevel ? <ExamCountdown summary={summary} attempts={attempts} /> : null}
+    <>
       <MilestonesCard summary={summary} attempts={attempts} />
-    </div>
+      {summary.goal?.targetLevel ? <ExamCountdown summary={summary} attempts={attempts} /> : null}
+    </>
   );
 }

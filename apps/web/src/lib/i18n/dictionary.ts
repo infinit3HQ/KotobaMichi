@@ -22,6 +22,13 @@ export type Dictionary = {
     menuHint: string;
     tagline: string;
   };
+  profile: {
+    progress: string;
+    goals: string;
+    results: string;
+    account: string;
+    allMilestones: string;
+  };
   home: {
     eyebrow: string;
     headline: string;
@@ -58,16 +65,13 @@ export type Dictionary = {
   };
   practice: {
     title: string;
-    subtitle: string;
     speed: string;
     speedHint: string;
     soundOn: string;
     soundOff: string;
     levelLabel: string;
-    drillsTitle: string;
-    drillCount: (count: number) => string;
+    changeDrill: string;
     loading: string;
-    levels: Record<"N5" | "N4" | "N3" | "N2" | "N1", string>;
     drills: Record<
       | "sprint"
       | "walk"
@@ -80,6 +84,7 @@ export type Dictionary = {
       { title: string; subtitle: string }
     >;
   };
+  catalog: { options: string };
   words: {
     title: string;
     description: (count: string) => string;
@@ -331,6 +336,13 @@ const en: Dictionary = {
     menuHint: "Practice Japanese from your phone.",
     tagline: "Japanese Lexicon Dojo",
   },
+  profile: {
+    progress: "Progress",
+    goals: "Goals",
+    results: "Results",
+    account: "Account",
+    allMilestones: "All milestones",
+  },
   home: {
     eyebrow: "JLPT N5 to N1 · free to use",
     headline: "The path of words,",
@@ -409,23 +421,13 @@ const en: Dictionary = {
   },
   practice: {
     title: "Practice dojo",
-    subtitle:
-      "Short drills for vocabulary, kanji, grammar, listening, reading and kana. Pick a JLPT level, then a drill.",
     speed: "Voice",
     speedHint: "Switch between normal and slower Japanese audio",
     soundOn: "Mute sound effects",
     soundOff: "Turn on sound effects",
     levelLabel: "JLPT level",
-    drillsTitle: "Drills",
-    drillCount: (count) => `${count} drills`,
+    changeDrill: "Change drill",
     loading: "Loading drill",
-    levels: {
-      N5: "Beginner: kana, basic words and the most common particles.",
-      N4: "Elementary: everyday expressions, polite and plain forms, longer sentences.",
-      N3: "Intermediate: everyday conversation and the step towards advanced Japanese.",
-      N2: "Upper intermediate: news, work topics and more complex kanji.",
-      N1: "Advanced: abstract topics, idioms and fine shades of meaning.",
-    },
     drills: {
       sprint: { title: "Speed Sprint", subtitle: "60-second word quiz" },
       walk: { title: "Word Walk", subtitle: "Pick the meaning, no timer" },
@@ -437,6 +439,7 @@ const en: Dictionary = {
       kana: { title: "Kana Chart", subtitle: "Hiragana and katakana" },
     },
   },
+  catalog: { options: "Display and audio options" },
   words: {
     title: "Vocabulary",
     description: (count) =>
@@ -704,6 +707,13 @@ const si: Dictionary = {
     menuHint: "ජපන් භාෂාව දුරකථනයෙන්ම පුහුණු වන්න.",
     tagline: "ජපන් වචන මාවත",
   },
+  profile: {
+    progress: "ප්‍රගතිය",
+    goals: "ඉලක්ක",
+    results: "ප්‍රතිඵල",
+    account: "ගිණුම",
+    allMilestones: "සියලු සන්ධිස්ථාන",
+  },
   home: {
     eyebrow: "JLPT N5 සිට N1 දක්වා · නොමිලේ",
     headline: "වචනවල මාවත,",
@@ -782,23 +792,13 @@ const si: Dictionary = {
   },
   practice: {
     title: "පුහුණු ශාලාව",
-    subtitle:
-      "වචන, කන්ජි, ව්‍යාකරණ, සවන්දීම, කියවීම සහ කානා සඳහා කෙටි අභ්‍යාස. JLPT මට්ටමක් තෝරා, ඉන්පසු අභ්‍යාසයක් තෝරන්න.",
     speed: "හඬ",
     speedHint: "සාමාන්‍ය සහ සෙමින් ජපන් හඬ අතර මාරු කරන්න",
     soundOn: "ශබ්ද ප්‍රයෝග නිහඬ කරන්න",
     soundOff: "ශබ්ද ප්‍රයෝග සක්‍රිය කරන්න",
     levelLabel: "JLPT මට්ටම",
-    drillsTitle: "අභ්‍යාස",
-    drillCount: (count) => `අභ්‍යාස ${count}`,
+    changeDrill: "අභ්‍යාසය මාරු කරන්න",
     loading: "අභ්‍යාසය පූරණය වෙමින්",
-    levels: {
-      N5: "ආරම්භය: කානා, මූලික වචන සහ බහුලව යෙදෙන නිපාත.",
-      N4: "මූලික: දෛනික යෙදුම්, ආචාරශීලී සහ සාමාන්‍ය රූප, දිගු වාක්‍ය.",
-      N3: "මධ්‍යම: එදිනෙදා කතාබහ සහ උසස් මට්ටමට පියවර.",
-      N2: "ඉහළ මධ්‍යම: පුවත්, රැකියා මාතෘකා සහ සංකීර්ණ කන්ජි.",
-      N1: "උසස්: වියුක්ත මාතෘකා, යෙදුම් සහ සියුම් අර්ථ භේද.",
-    },
     drills: {
       sprint: { title: "වේග පුහුණුව", subtitle: "තත්පර 60 වචන ප්‍රශ්නාවලිය" },
       walk: { title: "වචන ගමන", subtitle: "තේරුම තෝරන්න, කාල සීමාවක් නැත" },
@@ -810,6 +810,7 @@ const si: Dictionary = {
       kana: { title: "කානා සටහන", subtitle: "හිරගනා සහ කතකනා" },
     },
   },
+  catalog: { options: "දසුන සහ හඬ සැකසුම්" },
   words: {
     title: "වචන මාලාව",
     description: (count) =>

@@ -153,7 +153,7 @@ export function TodayPlan({ summary, weakDrill }: { summary: LearningSummary; we
           {summary.goal?.targetLevel ? (
             <span />
           ) : (
-            <Link href="/profile#goal" className="inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline">
+            <Link href="/profile/goals" className="inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline">
               <Target className="size-4" />
               {text.today.setGoal}
             </Link>

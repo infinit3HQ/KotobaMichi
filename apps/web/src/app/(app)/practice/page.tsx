@@ -1,12 +1,13 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { Play } from "lucide-react";
 import type { JLPTLevel } from "@/data/grammar";
 import { speakJapanese } from "@/lib/audio";
 import { PageHeader, SectionHeading } from "@/components/molecules/page-header";
+import { Button } from "@/components/atoms/button";
 import { SegmentedControl } from "@/components/molecules/segmented-control";
 import { useLocale } from "@/components/organisms/locale-provider";
-import { LearningPath } from "@/components/organisms/learning-path";
 import { ActiveDrill } from "@/components/organisms/practice/active-drill";
 import { DrillPicker } from "@/components/organisms/practice/drill-picker";
 import {
@@ -17,17 +18,19 @@ import {
 } from "@/components/organisms/practice/drills";
 import { NORMAL_RATE, SLOW_RATE, VoiceControls } from "@/components/organisms/practice/voice-controls";
 import { track } from "@/lib/analytics/posthog";
-
-const PHONE_QUERY = "(max-width: 639px)";
+import { useLearning } from "@/hooks/use-learning";
 
 export default function PracticeDojoPage() {
   const { t } = useLocale();
+  const { summary } = useLearning();
   const [mode, setMode] = useState<PracticeMode>("sprint");
   const [selectedLevel, setSelectedLevel] = useState<JLPTLevel>("N5");
   const [selectedTopic, setSelectedTopic] = useState<string>("All");
   const [soundEnabled, setSoundEnabled] = useState(true);
   const [speechRate, setSpeechRate] = useState<number>(NORMAL_RATE);
-  const drillRef = useRef<HTMLElement>(null);
+  const savedLevel = summary?.place?.level;
+  const savedMode = summary?.place?.mode;
+  const drillHeading = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -37,18 +40,9 @@ export default function PracticeDojoPage() {
     if (isPracticeMode(nextMode)) setMode(nextMode);
   }, []);
 
-  /** On phones the drill sits below the fold, so bring it into view after a pick. */
-  const revealDrill = useCallback(() => {
-    if (typeof window === "undefined" || !window.matchMedia(PHONE_QUERY).matches) return;
-    window.requestAnimationFrame(() => {
-      drillRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-    });
-  }, []);
-
   const selectDrill = (next: PracticeMode) => {
     track("practice_drill_selected", { drill: next, level: selectedLevel });
     setMode(next);
-    revealDrill();
   };
 
   const selectLevel = (level: JLPTLevel) => {
@@ -70,27 +64,27 @@ export default function PracticeDojoPage() {
       <PageHeader
         eyebrow="道場"
         title={t.practice.title}
-        description={t.practice.subtitle}
+        className="pb-4"
         actions={
-          <VoiceControls
-            speechRate={speechRate}
-            soundEnabled={soundEnabled}
-            onToggleSpeed={toggleSpeed}
-            onToggleSound={() => setSoundEnabled((enabled) => !enabled)}
-          />
+          isPracticeLevel(savedLevel) &&
+          isPracticeMode(savedMode) &&
+          (savedLevel !== selectedLevel || savedMode !== mode) ? (
+            <Button
+              variant="outline"
+              onClick={() => {
+                selectLevel(savedLevel);
+                setMode(savedMode);
+                drillHeading.current?.focus();
+              }}
+            >
+              <Play />
+              {t.path.continue} {savedLevel} · {t.practice.drills[savedMode].title}
+            </Button>
+          ) : null
         }
       />
 
-      <LearningPath
-        onContinue={(level, nextMode) => {
-          selectLevel(level);
-          if (isPracticeMode(nextMode)) setMode(nextMode);
-          revealDrill();
-        }}
-      />
-
-      <section className="space-y-3" aria-labelledby="level-heading">
-        <SectionHeading title={<span id="level-heading">{t.practice.levelLabel}</span>} />
+      <div className="flex flex-wrap items-center gap-2">
         <SegmentedControl
           value={selectedLevel}
           onValueChange={selectLevel}
@@ -99,14 +93,18 @@ export default function PracticeDojoPage() {
           className="w-full sm:w-fit"
           fullWidth
         />
-        <p className="text-sm text-muted-foreground">{t.practice.levels[selectedLevel]}</p>
-      </section>
+        <DrillPicker value={mode} onSelect={selectDrill} />
+        <VoiceControls
+          speechRate={speechRate}
+          soundEnabled={soundEnabled}
+          onToggleSpeed={toggleSpeed}
+          onToggleSound={() => setSoundEnabled((enabled) => !enabled)}
+        />
+      </div>
 
-      <DrillPicker value={mode} onSelect={selectDrill} />
-
-      <section ref={drillRef} className="scroll-mt-20 space-y-3" aria-labelledby="active-drill-heading">
+      <section className="space-y-3" aria-labelledby="active-drill-heading">
         <SectionHeading
-          title={<span id="active-drill-heading">{t.practice.drills[mode].title}</span>}
+          title={<span ref={drillHeading} id="active-drill-heading" tabIndex={-1}>{t.practice.drills[mode].title}</span>}
           meta={mode === "kana" ? undefined : selectedLevel}
         />
         <ActiveDrill

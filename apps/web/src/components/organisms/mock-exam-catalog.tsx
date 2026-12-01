@@ -1,8 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useMemo } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { SearchX, Timer } from "lucide-react";
+import { ChevronDown, SearchX, Timer } from "lucide-react";
 import { Button } from "@/components/atoms/button";
 import { Card } from "@/components/atoms/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/atoms/select";
@@ -21,8 +21,10 @@ import {
   parseCatalogParams,
   type CatalogFilters,
   type CatalogStatus,
+  type ExamAttempts,
 } from "@/lib/mock-catalog-view";
-import { listMockAttempts, type RemoteMockAttempt } from "@/lib/mock-attempts";
+import type { RemoteMockAttempt } from "@/lib/mock-attempts";
+import { useMockHistory } from "@/hooks/use-mock-history";
 import { useAuthStore } from "@/stores/auth";
 
 const STATUS_LABELS: Record<CatalogStatus, string> = {
@@ -31,31 +33,6 @@ const STATUS_LABELS: Record<CatalogStatus, string> = {
   open: "In progress",
   done: "Done",
 };
-
-function useMyAttempts() {
-  const user = useAuthStore((state) => state.user);
-  const [attempts, setAttempts] = useState<RemoteMockAttempt[]>([]);
-
-  useEffect(() => {
-    if (!user) {
-      setAttempts([]);
-      return;
-    }
-    let cancel = false;
-    listMockAttempts()
-      .then((rows) => {
-        if (!cancel) setAttempts(rows);
-      })
-      .catch(() => {
-        if (!cancel) setAttempts([]);
-      });
-    return () => {
-      cancel = true;
-    };
-  }, [user]);
-
-  return { signedIn: Boolean(user), attempts };
-}
 
 /** Filters live in the URL, so back, refresh and shared links keep them. */
 function useCatalogFilters(levels: readonly string[], years: readonly string[]) {
@@ -135,11 +112,12 @@ function SittingFilters({
 }
 
 export function MockExamCatalog({ exams }: { exams: MockExamSummary[] }) {
-  const { signedIn, attempts } = useMyAttempts();
+  const signedIn = useAuthStore((state) => Boolean(state.user));
+  const { data: attempts } = useMockHistory();
   const levels = useMemo(() => catalogLevels(exams), [exams]);
   const years = useMemo(() => catalogYears(exams), [exams]);
   const [filters, setFilters] = useCatalogFilters(levels, years);
-  const byExam = useMemo(() => attemptsByExam(attempts), [attempts]);
+  const byExam = useMemo(() => attemptsByExam(attempts ?? []), [attempts]);
   // Signed-out visitors have no statuses, so a status from a shared link is ignored.
   const status = signedIn ? filters.status : ALL_STATUSES;
   const groups = useMemo(() => {
@@ -158,6 +136,8 @@ export function MockExamCatalog({ exams }: { exams: MockExamSummary[] }) {
   }
 
   const shownCount = groups.reduce((sum, group) => sum + group.exams.length, 0);
+  const [latest, ...older] = groups;
+  const archivedCount = shownCount - (latest?.exams.length ?? 0);
   const clearFilters = () => setFilters({ level: ALL_LEVELS, year: ALL_YEARS, status: ALL_STATUSES });
 
   return (
@@ -175,7 +155,7 @@ export function MockExamCatalog({ exams }: { exams: MockExamSummary[] }) {
           {sittingCount(shownCount, exams.length)}
         </p>
       </div>
-      {shownCount === 0 ? (
+      {!latest ? (
         <EmptyState
           icon={SearchX}
           title="No sittings match"
@@ -187,31 +167,52 @@ export function MockExamCatalog({ exams }: { exams: MockExamSummary[] }) {
           }
         />
       ) : (
-        <div className="space-y-6">
-          {groups.map((group) => (
-            <section key={group.year} className="space-y-2" aria-labelledby={`mock-year-${group.year}`}>
-              <h2
-                id={`mock-year-${group.year}`}
-                className="flex items-baseline justify-between text-sm font-semibold tracking-tight"
-              >
-                {group.year}
-                <span className="text-xs font-normal text-muted-foreground tabular-nums">
-                  {group.exams.length} {group.exams.length === 1 ? "paper" : "papers"}
-                </span>
-              </h2>
-              <Card className="gap-0 overflow-hidden py-0">
-                <ul className="divide-y divide-border">
-                  {group.exams.map((exam) => (
-                    <li key={exam.id}>
-                      <CatalogRow exam={exam} entry={byExam.get(exam.id)} />
-                    </li>
-                  ))}
-                </ul>
-              </Card>
-            </section>
-          ))}
-        </div>
+        <>
+          <YearGroup {...latest} attempts={byExam} />
+          {older.length > 0 ? (
+            <details key={catalogQuery({ ...filters, status })} className="group rounded-xl border bg-card p-1">
+              <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-lg px-3 text-sm font-medium focus-visible:outline-2 focus-visible:outline-ring [&::-webkit-details-marker]:hidden">
+                <span className="flex-1">Older papers</span>
+                <span className="text-xs text-muted-foreground tabular-nums">{archivedCount}</span>
+                <ChevronDown aria-hidden className="size-4 text-muted-foreground group-open:rotate-180" />
+              </summary>
+              <div className="space-y-5 px-2 pt-2 pb-3 sm:px-3">
+                {older.map((group) => <YearGroup key={group.year} {...group} attempts={byExam} />)}
+              </div>
+            </details>
+          ) : null}
+        </>
       )}
     </div>
+  );
+}
+
+function YearGroup({
+  year,
+  exams,
+  attempts,
+}: {
+  year: string;
+  exams: MockExamSummary[];
+  attempts: ReadonlyMap<string, ExamAttempts<RemoteMockAttempt>>;
+}) {
+  return (
+    <section className="space-y-2" aria-labelledby={`mock-year-${year}`}>
+      <h2 id={`mock-year-${year}`} className="flex items-baseline justify-between gap-2 text-sm font-semibold">
+        {year}
+        <span className="text-xs font-normal text-muted-foreground tabular-nums">
+          {exams.length} {exams.length === 1 ? "paper" : "papers"}
+        </span>
+      </h2>
+      <Card className="gap-0 overflow-hidden py-0">
+        <ul className="divide-y divide-border">
+          {exams.map((exam) => (
+            <li key={exam.id}>
+              <CatalogRow exam={exam} entry={attempts.get(exam.id)} />
+            </li>
+          ))}
+        </ul>
+      </Card>
+    </section>
   );
 }

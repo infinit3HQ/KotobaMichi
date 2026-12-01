@@ -23,7 +23,7 @@ function drillTitle(t: Dictionary, mode: string | undefined) {
   return t.practice.drills[mode as DrillKey].title;
 }
 
-function LearningPathSkeleton({ compact }: { compact: boolean }) {
+function LearningPathSkeleton({ gridClassName }: { gridClassName: string }) {
   return (
     <Card className="gap-0 py-0">
       <CardContent className="space-y-4 p-4 sm:p-5">
@@ -34,7 +34,7 @@ function LearningPathSkeleton({ compact }: { compact: boolean }) {
           </div>
           <Skeleton className="h-8 w-32" />
         </div>
-        <div className={cn("grid gap-3", compact ? "grid-cols-2 sm:grid-cols-5" : "sm:grid-cols-2 lg:grid-cols-5")}>
+        <div className={cn("grid gap-3", gridClassName)}>
           {JLPT_LEVELS.map((level) => (
             <div key={level} className="space-y-1.5">
               <Skeleton className="h-3 w-full" />
@@ -50,14 +50,16 @@ function LearningPathSkeleton({ compact }: { compact: boolean }) {
 function LevelProgressGrid({
   summary,
   compact,
+  gridClassName,
   t,
 }: {
   summary: LearningSummary;
   compact: boolean;
+  gridClassName: string;
   t: Dictionary;
 }) {
   return (
-    <div className={cn("grid gap-x-4 gap-y-3", compact ? "grid-cols-2 sm:grid-cols-5" : "sm:grid-cols-2 lg:grid-cols-5")}>
+    <div className={cn("grid gap-x-4 gap-y-3", gridClassName)}>
       {summary.levels.map((row) => {
         const total = WORD_TOTALS[row.level] ?? 1;
         const percent = Math.min(100, Math.round((row.learned / total) * 100));
@@ -79,18 +81,22 @@ function LevelProgressGrid({
 /** Streak, today's count and per-level progress. `compact` is the home-page version. */
 export function LearningPath({
   compact = false,
-  onContinue,
+  levelGridClassName,
 }: {
   compact?: boolean;
-  onContinue?: (level: JLPTLevel, mode: string) => void;
+  levelGridClassName?: string;
 }) {
   const { t } = useLocale();
   const authChecked = useAuthStore((state) => state.authChecked);
   const { user, summary, ready } = useLearning();
+  const gridClassName = cn(
+    compact ? "grid-cols-2 sm:grid-cols-5" : "sm:grid-cols-2 lg:grid-cols-5",
+    levelGridClassName,
+  );
 
   if (!user) {
     if (compact) return null;
-    if (!authChecked) return <LearningPathSkeleton compact={compact} />;
+    if (!authChecked) return <LearningPathSkeleton gridClassName={gridClassName} />;
     return (
       <EmptyState
         icon={Route}
@@ -114,7 +120,7 @@ export function LearningPath({
         </Alert>
       );
     }
-    return ready ? null : <LearningPathSkeleton compact={compact} />;
+    return ready ? null : <LearningPathSkeleton gridClassName={gridClassName} />;
   }
 
   const place = summary.place;
@@ -142,22 +148,15 @@ export function LearningPath({
               {t.path.due(summary.dueNow)}
             </p>
           </div>
-          {onContinue ? (
-            <Button size="sm" onClick={() => onContinue(level, mode)}>
+          <Button asChild size="sm">
+            <Link href={continueHref}>
               {t.path.continue} {continueLabel}
               <ArrowRight />
-            </Button>
-          ) : (
-            <Button asChild size="sm">
-              <Link href={continueHref}>
-                {t.path.continue} {continueLabel}
-                <ArrowRight />
-              </Link>
-            </Button>
-          )}
+            </Link>
+          </Button>
         </div>
 
-        <LevelProgressGrid summary={summary} compact={compact} t={t} />
+        <LevelProgressGrid summary={summary} compact={compact} gridClassName={gridClassName} t={t} />
 
         {!compact ? <p className="text-xs text-muted-foreground">{t.path.newWords}</p> : null}
       </CardContent>

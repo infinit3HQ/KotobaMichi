@@ -40,7 +40,7 @@ export default function MockExamIndexPage() {
       <PageHeader
         eyebrow="模擬試験"
         title="Mock exams"
-        description="Timed N1, N2 and N3 papers with the real section clocks. Sit the full paper in order, or take any single section on its own. Strict mode runs like exam day; practice mode lets you pause and replay the listening."
+        description="Choose an N1, N2 or N3 paper to take a full mock exam or practise a single section."
       />
       <Suspense fallback={<CatalogFallback />}>
         <MockExamCatalog exams={mockExamSummaries()} />
