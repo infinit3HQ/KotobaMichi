@@ -11,18 +11,18 @@ import { Input } from "@/components/atoms/input";
 import { SectionCard } from "@/components/molecules/section-card";
 import { api } from "@/lib/api";
 
-const changePwSchema = (ui: (message: string) => string) => z
+const changePwSchema = z
   .object({
-    currentPassword: z.string().min(6, ui("Use at least six characters.")),
-    newPassword: z.string().min(6, ui("Use at least six characters.")),
-    confirmNewPassword: z.string().min(6, ui("Use at least six characters.")),
+    currentPassword: z.string().min(6, "Use at least six characters."),
+    newPassword: z.string().min(6, "Use at least six characters."),
+    confirmNewPassword: z.string().min(6, "Use at least six characters."),
   })
   .refine((v) => v.newPassword === v.confirmNewPassword, {
     path: ["confirmNewPassword"],
-    message: ui("Passwords do not match"),
+    message: "Passwords do not match",
   });
 
-type ChangePwVals = z.infer<ReturnType<typeof changePwSchema>>;
+type ChangePwVals = z.infer<typeof changePwSchema>;
 
 const FIELDS: { name: keyof ChangePwVals; label: string; autoComplete: string }[] = [
   { name: "currentPassword", label: "Current password", autoComplete: "current-password" },
@@ -33,7 +33,7 @@ const FIELDS: { name: keyof ChangePwVals; label: string; autoComplete: string }[
 export function ChangePasswordCard() {
   const { ui } = useLocale();
   const form = useForm<ChangePwVals>({
-    resolver: zodResolver(changePwSchema(ui)),
+    resolver: zodResolver(changePwSchema),
     defaultValues: { currentPassword: "", newPassword: "", confirmNewPassword: "" },
   });
 

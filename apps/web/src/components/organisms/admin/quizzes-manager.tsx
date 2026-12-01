@@ -31,7 +31,7 @@ import {
 import { TableSkeleton } from "@/components/organisms/admin/data-table";
 import { QueryError } from "@/components/organisms/quizzes/query-error";
 import { WordPicker } from "@/components/organisms/quizzes/word-picker";
-import { api, getApiError } from "@/lib/api";
+import { api, apiErrorText } from "@/lib/api";
 import type { CreateQuizPayload, QuizDetail, QuizSummary, WordsListResponse } from "@/types/api";
 
 export function QuizzesManager() {
@@ -48,7 +48,7 @@ export function QuizzesManager() {
       toast.success(ui("Quiz deleted"));
       qc.invalidateQueries({ queryKey: ["admin", "quizzes"] });
     },
-    onError: (e) => toast.error(getApiError(e).message ?? ui("Failed to delete")),
+    onError: (e) => toast.error(apiErrorText(e, ui("Failed to delete"))),
   });
 
   return (
@@ -135,7 +135,7 @@ function CreateQuizDialog({ onCreated }: { onCreated: () => void }) {
       setOpen(false);
       reset();
     },
-    onError: (e) => toast.error(getApiError(e).message ?? ui("Failed to create quiz")),
+    onError: (e) => toast.error(apiErrorText(e, ui("Failed to create quiz"))),
   });
 
   const wordIds = Object.entries(selected)

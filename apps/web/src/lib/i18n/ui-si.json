@@ -123,6 +123,7 @@
   "Daily limit for password reset emails reached. Try again later.": "මුරපදය යළි සැකසීමේ ලිපි සඳහා දෛනික සීමාවට ළඟා වී ඇත. පසුව උත්සාහ කරන්න.",
   "Daily limit for verification emails reached. Try again later.": "තහවුරු කිරීමේ ලිපි සඳහා දෛනික සීමාවට ළඟා වී ඇත. පසුව උත්සාහ කරන්න.",
   "December": "දෙසැම්බර්",
+  "Delete": "මකන්න",
   "Delete quiz": "ප්‍රශ්නාවලිය මකන්න",
   "Delete this quiz?": "මෙම ප්‍රශ්නාවලිය මකන්නද?",
   "Delete this word?": "මෙම වචනය මකන්නද?",
@@ -609,6 +610,7 @@
   "{0} · {1} puzzles": "{0} · ප්‍රහේලිකා {1}",
   "{0} · {1} questions": "{0} · ප්‍රශ්න {1}",
   "{0} · {1} words": "{0} · වචන {1}",
+  "{0}/{1} correct": "{1}න් {0}ක් නිවැරදියි",
   "· Duplicates": "· අනුපිටපත්",
   "· Errors": "· දෝෂ"
 }

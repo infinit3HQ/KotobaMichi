@@ -15,7 +15,7 @@ import { SectionCard } from "@/components/molecules/section-card";
 import { ConfirmDeleteButton } from "@/components/organisms/admin/confirm-delete-button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/atoms/table";
 import { QueryError } from "@/components/organisms/quizzes/query-error";
-import { clearAllWords, fetchImportStats, getApiError, uploadCsv } from "@/lib/api";
+import { apiErrorText, clearAllWords, fetchImportStats, uploadCsv } from "@/lib/api";
 import { cn } from "@/lib/utils";
 import type { CsvImportResponse, ImportStats } from "@/types/api";
 
@@ -66,7 +66,7 @@ export function CsvImportManager() {
       qc.invalidateQueries({ queryKey: ["admin", "words"] });
       setAutoRefreshActive(true);
     },
-    onError: (e) => toast.error(getApiError(e).message ?? ui("Upload failed")),
+    onError: (e) => toast.error(apiErrorText(e, ui("Upload failed"))),
     onSettled: () => setProgress(0),
   });
 
@@ -77,7 +77,7 @@ export function CsvImportManager() {
       refetchStats();
       qc.invalidateQueries({ queryKey: ["admin", "words"] });
     },
-    onError: (e) => toast.error(getApiError(e).message ?? ui("Clear failed")),
+    onError: (e) => toast.error(apiErrorText(e, ui("Clear failed"))),
   });
 
   const stopEvent = (e: DragEvent<HTMLDivElement>) => {

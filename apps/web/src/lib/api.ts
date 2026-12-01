@@ -127,6 +127,8 @@ export type ApiError = {
   status?: number;
 };
 
+const UNKNOWN_API_ERROR = "Unknown error";
+
 export function getApiError(err: unknown): ApiError {
   if (axios.isAxiosError(err)) {
     const status = err.response?.status;
@@ -134,7 +136,14 @@ export function getApiError(err: unknown): ApiError {
     const message = data?.message ?? err.message;
     return { status, message };
   }
-  return { message: "Unknown error" };
+  return { message: UNKNOWN_API_ERROR };
+}
+
+/** Keeps a server diagnostic. Replaces the synthetic fallback with the caller's own message. */
+export function apiErrorText(err: unknown, fallback: string): string {
+  const message = getApiError(err).message;
+  if (!message || message === UNKNOWN_API_ERROR) return fallback;
+  return message;
 }
 
 // CSV Import helpers

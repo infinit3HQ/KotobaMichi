@@ -20,7 +20,7 @@ export function ConfirmDeleteButton({
   label,
   title,
   description,
-  confirmLabel = "Delete",
+  confirmLabel,
   onConfirm,
   disabled,
   size = "sm",
@@ -58,7 +58,7 @@ export function ConfirmDeleteButton({
         <AlertDialogFooter>
           <AlertDialogCancel>{ui("Cancel")}</AlertDialogCancel>
           <AlertDialogAction className={buttonVariants({ variant: "destructive" })} onClick={onConfirm}>
-            {confirmLabel}
+            {confirmLabel ?? ui("Delete")}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

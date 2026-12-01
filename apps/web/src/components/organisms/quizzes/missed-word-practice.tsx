@@ -1,24 +1,39 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/atoms/button";
 import { Card } from "@/components/atoms/card";
 import { useLocale } from "@/components/organisms/locale-provider";
 import { lessonText, sinhalaWordGloss } from "@/lib/i18n/content-si";
 import type { SubmitResultItem } from "@/types/api";
 
+type RecallFocus = "reveal" | "remembered" | "start";
+
 export function MissedWordPractice({ items }: { items: SubmitResultItem[] }) {
   const { locale, t, ui } = useLocale();
   const missed = items.filter((item) => !item.isCorrect);
   const [queue, setQueue] = useState<SubmitResultItem[] | null>(null);
   const [revealed, setRevealed] = useState(false);
+  const revealRef = useRef<HTMLButtonElement>(null);
+  const rememberedRef = useRef<HTMLButtonElement>(null);
+  const startRef = useRef<HTMLButtonElement>(null);
+  const [pendingFocus, setPendingFocus] = useState<RecallFocus | null>(null);
   const current = queue?.[0];
+
+  useEffect(() => {
+    if (!pendingFocus) return;
+    const button = pendingFocus === "remembered" ? rememberedRef.current : pendingFocus === "reveal" ? revealRef.current : startRef.current;
+    button?.focus();
+    setPendingFocus(null);
+  }, [pendingFocus, revealed, current, queue]);
+
   if (!missed.length) return null;
 
   function rate(remembered: boolean) {
     if (!current || !queue) return;
     const remaining = queue.slice(1);
     if (!remembered) remaining.push(current);
+    setPendingFocus(remaining.length ? "reveal" : "start");
     setQueue(remaining);
     setRevealed(false);
   }
@@ -40,17 +55,17 @@ export function MissedWordPractice({ items }: { items: SubmitResultItem[] }) {
           <div className="flex flex-wrap gap-2">
             {revealed ? (
               <>
-                <Button onClick={() => rate(true)}>{ui("Remembered")}</Button>
+                <Button ref={rememberedRef} onClick={() => rate(true)}>{ui("Remembered")}</Button>
                 <Button variant="outline" onClick={() => rate(false)}>{ui("Ask me again")}</Button>
               </>
-            ) : <Button onClick={() => setRevealed(true)}>{ui("Reveal meaning")}</Button>}
-            <Button variant="ghost" onClick={() => { setQueue(null); setRevealed(false); }}>{ui("Stop")}</Button>
+            ) : <Button ref={revealRef} onClick={() => { setPendingFocus("remembered"); setRevealed(true); }}>{ui("Reveal meaning")}</Button>}
+            <Button variant="ghost" onClick={() => { setPendingFocus("start"); setQueue(null); setRevealed(false); }}>{ui("Stop")}</Button>
           </div>
         </>
       ) : (
         <>
           {queue && <p role="status">{ui("You recalled every word in this round.")}</p>}
-          <Button className="w-fit" onClick={() => setQueue(missed)}>{ui("Start recall round")}</Button>
+          <Button ref={startRef} className="w-fit" onClick={() => { setPendingFocus("reveal"); setQueue(missed); setRevealed(false); }}>{ui("Start recall round")}</Button>
         </>
       )}
     </Card>

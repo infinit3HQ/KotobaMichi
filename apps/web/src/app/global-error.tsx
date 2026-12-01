@@ -15,7 +15,11 @@ export default function GlobalError({
 }) {
   const [locale, setLocale] = useState<"en" | "si">("en");
   useEffect(() => {
-    setLocale(readLocaleCookie(document.cookie) ?? "en");
+    try {
+      setLocale(readLocaleCookie(document.cookie) ?? "en");
+    } catch {
+      setLocale("en");
+    }
     captureError(error, { digest: error.digest, boundary: "global" });
   }, [error]);
 

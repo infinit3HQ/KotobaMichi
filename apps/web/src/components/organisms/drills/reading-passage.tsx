@@ -109,7 +109,7 @@ export function ReadingPassageDrill({ selectedLevel, soundEnabled, speechRate }:
           label={ui("Passage")}
           current={pIndex + 1}
           total={passages.length}
-          meta={`${correctCount}/${answeredCount} correct`}
+          meta={ui("{0}/{1} correct", correctCount, answeredCount)}
         />
 
         <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">

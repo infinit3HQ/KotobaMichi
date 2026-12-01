@@ -21,7 +21,7 @@ import {
 import { TableSkeleton } from "@/components/organisms/admin/data-table";
 import { EMPTY_WORD, WordFormDialog, type WordFormValues } from "@/components/organisms/admin/word-form-dialog";
 import { QueryError } from "@/components/organisms/quizzes/query-error";
-import { api, getApiError } from "@/lib/api";
+import { api, apiErrorText } from "@/lib/api";
 import type { Word, WordsListResponse } from "@/types/api";
 
 const LIMIT = 20;
@@ -39,14 +39,15 @@ function toFormValues(word: Word): WordFormValues {
 }
 
 function useWordMutations() {
+  const { ui } = useLocale();
   const qc = useQueryClient();
   const refresh = () => qc.invalidateQueries({ queryKey: ["admin", "words"] });
-  const fail = (fallback: string) => (e: unknown) => toast.error(getApiError(e).message ?? fallback);
+  const fail = (fallback: string) => (e: unknown) => toast.error(apiErrorText(e, ui(fallback)));
 
   const create = useMutation({
     mutationFn: async (payload: WordFormValues) => (await api.post<Word>("/words", payload)).data,
     onSuccess: () => {
-      toast.success("Word added");
+      toast.success(ui("Word added"));
       refresh();
     },
     onError: fail("Failed to add"),
@@ -55,7 +56,7 @@ function useWordMutations() {
     mutationFn: async ({ id, data }: { id: string; data: Partial<Word> }) =>
       (await api.patch<Word>(`/words/${id}`, data)).data,
     onSuccess: () => {
-      toast.success("Word updated");
+      toast.success(ui("Word updated"));
       refresh();
     },
     onError: fail("Failed to update"),
@@ -63,7 +64,7 @@ function useWordMutations() {
   const remove = useMutation({
     mutationFn: async (id: string) => (await api.delete(`/words/${id}`)).data,
     onSuccess: () => {
-      toast.success("Word deleted");
+      toast.success(ui("Word deleted"));
       refresh();
     },
     onError: fail("Failed to delete"),
