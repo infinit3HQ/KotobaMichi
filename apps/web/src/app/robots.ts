@@ -25,6 +25,7 @@ export default async function robots(): Promise<MetadataRoute.Robots> {
         disallow: [
           "/auth/",
           "/dashboard",
+          "/admin",
           "/profile",
           "/results/",
           "/review",

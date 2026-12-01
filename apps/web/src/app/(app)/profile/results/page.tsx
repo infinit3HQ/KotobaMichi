@@ -1,8 +1,5 @@
-import type { Metadata } from "next";
-import { ProfileResults } from "@/components/organisms/profile/profile-results";
+import { permanentRedirect } from "next/navigation";
 
-export const metadata: Metadata = { title: "Study results" };
-
-export default function ProfileResultsPage() {
-  return <ProfileResults />;
+export default function LegacyProfileResultsPage() {
+  permanentRedirect("/dashboard/results");
 }

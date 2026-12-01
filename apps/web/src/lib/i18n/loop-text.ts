@@ -2,12 +2,6 @@ import type { Locale } from "@/lib/i18n/dictionary";
 
 /** Text for the daily plan, exam goal, milestones and mistake review. */
 export type LoopText = {
-  home: {
-    greeting: string;
-    greetingNew: string;
-    subtitle: string;
-    explore: string;
-  };
   today: {
     title: string;
     cards: (done: number, goal: number) => string;
@@ -93,12 +87,6 @@ export type LoopText = {
 };
 
 const en: LoopText = {
-  home: {
-    greeting: "おかえりなさい",
-    greetingNew: "ようこそ",
-    subtitle: "Here is today's plan. A few minutes keeps the words fresh.",
-    explore: "Jump in",
-  },
   today: {
     title: "Today",
     cards: (done, goal) => `${done} of ${goal} cards`,
@@ -185,12 +173,6 @@ const en: LoopText = {
 };
 
 const si: LoopText = {
-  home: {
-    greeting: "おかえりなさい",
-    greetingNew: "ようこそ",
-    subtitle: "මෙන්න අදට සැලැස්ම. මිනිත්තු කිහිපයක් වචන මතකයේ රඳවයි.",
-    explore: "කෙලින්ම අරඹන්න",
-  },
   today: {
     title: "අද",
     cards: (done, goal) => `කාඩ්පත් ${goal}න් ${done}`,

@@ -118,7 +118,7 @@ export function MilestonesCard({ summary, attempts }: { summary: LearningSummary
         ) : null}
         <details className="group border-t border-border pt-3">
           <summary className="flex min-h-10 cursor-pointer list-none items-center justify-between gap-2 rounded-sm text-sm font-medium focus-visible:outline-2 focus-visible:outline-ring [&::-webkit-details-marker]:hidden">
-            {t.profile.allMilestones}
+            {t.dashboard.allMilestones}
             <ChevronDown aria-hidden className="size-4 text-muted-foreground group-open:rotate-180" />
           </summary>
           <ul className="mt-2 grid gap-2 sm:grid-cols-2">

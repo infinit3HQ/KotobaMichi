@@ -4,7 +4,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, type ComponentType } from "react";
 import { useTheme } from "next-themes";
 import { toast } from "sonner";
-import { BookOpen, Languages, Layers, LogOut, Menu, Moon, Shield, Sun, Timer, User, Zap } from "lucide-react";
+import { BookOpen, Languages, Layers, LayoutDashboard, LogOut, Menu, Moon, Shield, Sun, Timer, User, Zap } from "lucide-react";
 import { Avatar, AvatarFallback } from "@/components/atoms/avatar";
 import { Button } from "@/components/atoms/button";
 import {
@@ -31,7 +31,7 @@ import { api } from "@/lib/api";
 import { cn } from "@/lib/utils";
 import { track } from "@/lib/analytics/posthog";
 
-type NavKey = "practice" | "words" | "kanji" | "quizzes" | "mock";
+type NavKey = "dashboard" | "practice" | "words" | "kanji" | "quizzes" | "mock";
 
 type NavItem = {
   key: NavKey;
@@ -39,7 +39,9 @@ type NavItem = {
   icon: ComponentType<{ className?: string }>;
 };
 
-const PRIMARY_NAV: NavItem[] = [
+const DASHBOARD_NAV: NavItem = { key: "dashboard", href: "/dashboard", icon: LayoutDashboard };
+
+const STUDY_NAV: NavItem[] = [
   { key: "practice", href: "/practice", icon: Zap },
   { key: "words", href: "/words", icon: BookOpen },
   { key: "kanji", href: "/kanji", icon: Languages },
@@ -49,9 +51,9 @@ const PRIMARY_NAV: NavItem[] = [
 
 const isActive = (pathname: string, href: string) => pathname === href || pathname.startsWith(`${href}/`);
 
-function BrandMark() {
+function BrandMark({ signedIn }: { signedIn: boolean }) {
   return (
-    <Link href="/" className="flex min-w-0 items-center gap-2.5" aria-label="KotobaMichi home">
+    <Link href={signedIn ? "/dashboard" : "/"} className="flex min-w-0 items-center gap-2.5" aria-label="KotobaMichi home">
       <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary font-jp text-base font-bold leading-none text-primary-foreground">
         道
       </span>
@@ -97,8 +99,10 @@ export function Navbar() {
   const sessionConfirmed = useAuthStore((state) => state.sessionConfirmed);
   const { t } = useLocale();
   const [menuOpen, setMenuOpen] = useState(false);
+  const primaryNav = user ? [DASHBOARD_NAV, ...STUDY_NAV] : STUDY_NAV;
 
   const label = (key: NavKey, short = false) => {
+    if (key === "dashboard") return short ? t.nav.dashboardShort : t.nav.dashboard;
     if (key === "practice") return short ? t.nav.practiceShort : t.nav.practice;
     if (key === "kanji") return short ? t.nav.kanjiShort : t.nav.kanji;
     if (key === "mock") return short ? t.nav.mockShort : t.nav.mock;
@@ -123,17 +127,17 @@ export function Navbar() {
 
   const accountLinks = [
     ...(user ? [{ href: "/profile", label: t.nav.profile, icon: User }] : []),
-    ...(user?.role === "ADMIN" && sessionConfirmed ? [{ href: "/dashboard", label: t.nav.admin, icon: Shield }] : []),
+    ...(user?.role === "ADMIN" && sessionConfirmed ? [{ href: "/admin", label: t.nav.admin, icon: Shield }] : []),
   ];
 
   return (
     <>
       <header className="sticky top-0 z-40 w-full border-b border-border bg-background/90 backdrop-blur supports-[backdrop-filter]:bg-background/75">
         <div className="container mx-auto flex h-14 max-w-6xl items-center gap-4 px-4">
-          <BrandMark />
+          <BrandMark signedIn={Boolean(user)} />
 
           <nav className="ml-4 hidden items-center gap-1 lg:flex" aria-label="Main">
-            {PRIMARY_NAV.map((item) => {
+            {primaryNav.map((item) => {
               const active = isActive(pathname, item.href);
               return (
                 <Link
@@ -205,7 +209,7 @@ export function Navbar() {
                   <SheetDescription className="truncate">{user ? user.email : t.nav.menuHint}</SheetDescription>
                 </SheetHeader>
                 <nav className="flex flex-col gap-0.5 p-3" aria-label="Menu">
-                  {[...PRIMARY_NAV.map((item) => ({ href: item.href, label: label(item.key), icon: item.icon })), ...accountLinks].map(
+                  {[...primaryNav.map((item) => ({ href: item.href, label: label(item.key), icon: item.icon })), ...accountLinks].map(
                     (link) => {
                       const active = isActive(pathname, link.href);
                       return (
@@ -258,8 +262,8 @@ export function Navbar() {
         style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
         aria-label="Primary"
       >
-        <div className="grid grid-cols-5">
-          {PRIMARY_NAV.map((item) => {
+        <div className={cn("grid", user ? "grid-cols-6" : "grid-cols-5")}>
+          {primaryNav.map((item) => {
             const active = isActive(pathname, item.href);
             return (
               <Link
@@ -267,7 +271,7 @@ export function Navbar() {
                 href={item.href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "flex min-h-14 flex-col items-center justify-center gap-1 text-[11px] font-medium transition-colors",
+                  "flex min-h-14 min-w-0 flex-col items-center justify-center gap-1 px-0.5 text-center text-[11px] leading-tight font-medium transition-colors [overflow-wrap:anywhere]",
                   active ? "text-primary" : "text-muted-foreground"
                 )}
               >

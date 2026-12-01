@@ -1,52 +1,19 @@
 "use client";
 
 import Link from "next/link";
-import type { ReactNode } from "react";
-import { useRouter } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
-import { ChevronRight, ClipboardList, LogOut, Timer } from "lucide-react";
-import { toast } from "sonner";
+import { ChevronRight, ClipboardList, Timer } from "lucide-react";
 import { Badge } from "@/components/atoms/badge";
 import { Button } from "@/components/atoms/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/atoms/card";
 import { Skeleton } from "@/components/atoms/skeleton";
 import { EmptyState } from "@/components/molecules/empty-state";
 import { useLocale } from "@/components/organisms/locale-provider";
 import { QueryError } from "@/components/organisms/quizzes/query-error";
-import { useAuth } from "@/hooks/use-auth";
 import { useMockHistory } from "@/hooks/use-mock-history";
 import { api } from "@/lib/api";
 import type { RemoteMockAttempt } from "@/lib/mock-attempts";
-import type { UserAttemptsResponse, UserProfile } from "@/types/api";
-import { track } from "@/lib/analytics/posthog";
-
-/** Card shell shared by the profile blocks so they all line up. */
-export function ProfileCard({
-  title,
-  description,
-  action,
-  children,
-}: {
-  title: ReactNode;
-  description?: ReactNode;
-  action?: ReactNode;
-  children: ReactNode;
-}) {
-  return (
-    <Card className="gap-4 py-4 sm:py-6">
-      <CardHeader className="flex flex-wrap items-start justify-between gap-3 px-4 sm:px-6">
-        <div className="space-y-1">
-          <CardTitle className="tracking-tight">
-            <h2>{title}</h2>
-          </CardTitle>
-          {description ? <CardDescription>{description}</CardDescription> : null}
-        </div>
-        {action}
-      </CardHeader>
-      <CardContent className="px-4 sm:px-6">{children}</CardContent>
-    </Card>
-  );
-}
+import type { UserAttemptsResponse } from "@/types/api";
+import { SectionCard } from "@/components/molecules/section-card";
 
 function RowsSkeleton({ rows = 3 }: { rows?: number }) {
   return (
@@ -68,58 +35,6 @@ function formatDate(value: string | number) {
   return new Date(value).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
 }
 
-export function AccountCard() {
-  const { t } = useLocale();
-  const router = useRouter();
-  const { logout } = useAuth();
-  const query = useQuery({
-    queryKey: ["users", "me"],
-    queryFn: async () => (await api.get<UserProfile>("/users/me")).data,
-  });
-
-  const signOut = async () => {
-    try {
-      await api.post("/auth/logout");
-    } catch {
-      // The session cookie may already be gone; signing out locally is still right.
-    }
-    track("logged_out", { source: "profile" });
-    logout();
-    toast.success("Signed out");
-    router.push("/");
-  };
-
-  return (
-    <ProfileCard
-      title="Account"
-      action={
-        <Button variant="outline" onClick={signOut}>
-          <LogOut />
-          {t.nav.signOut}
-        </Button>
-      }
-    >
-      {query.isLoading ? (
-        <div className="space-y-2" aria-hidden>
-          <Skeleton className="h-4 w-56 max-w-full bg-muted" />
-          <Skeleton className="h-4 w-24 bg-muted" />
-        </div>
-      ) : query.isError || !query.data ? (
-        <QueryError title="Couldn't load your profile" onRetry={() => query.refetch()} retryLabel={t.quizzes.retry} />
-      ) : (
-        <dl className="grid gap-3 text-sm sm:grid-cols-[8rem_1fr]">
-          <dt className="text-muted-foreground">Email</dt>
-          <dd className="font-medium break-all">{query.data.email}</dd>
-          <dt className="text-muted-foreground">Role</dt>
-          <dd>
-            <Badge variant="secondary">{query.data.role === "ADMIN" ? "Admin" : "Student"}</Badge>
-          </dd>
-        </dl>
-      )}
-    </ProfileCard>
-  );
-}
-
 export function QuizAttemptsCard() {
   const { t } = useLocale();
   const query = useQuery({
@@ -129,7 +44,7 @@ export function QuizAttemptsCard() {
   });
 
   return (
-    <ProfileCard title="Recent quiz attempts" description="Your last ten quiz scores.">
+    <SectionCard title="Recent quiz attempts" description="Your last ten quiz scores.">
       {query.isLoading ? (
         <RowsSkeleton />
       ) : query.isError ? (
@@ -163,7 +78,7 @@ export function QuizAttemptsCard() {
           }
         />
       )}
-    </ProfileCard>
+    </SectionCard>
   );
 }
 
@@ -206,7 +121,7 @@ export function MockHistoryCard() {
   const query = useMockHistory();
 
   return (
-    <ProfileCard title="Mock exam history" description="Sittings saved to your account.">
+    <SectionCard title="Mock exam history" description="Sittings saved to your account.">
       {query.isLoading ? (
         <RowsSkeleton />
       ) : query.isError ? (
@@ -229,6 +144,6 @@ export function MockHistoryCard() {
           }
         />
       )}
-    </ProfileCard>
+    </SectionCard>
   );
 }
