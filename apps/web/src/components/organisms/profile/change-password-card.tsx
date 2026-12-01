@@ -7,7 +7,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/atoms/button";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/atoms/form";
 import { Input } from "@/components/atoms/input";
-import { ProfileCard } from "@/components/organisms/profile/profile-cards";
+import { SectionCard } from "@/components/molecules/section-card";
 import { api } from "@/lib/api";
 
 const changePwSchema = z
@@ -49,7 +49,7 @@ export function ChangePasswordCard() {
   };
 
   return (
-    <ProfileCard title="Change password" description="Use at least six characters.">
+    <SectionCard title="Change password" description="Use at least six characters.">
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="max-w-md space-y-4">
           {FIELDS.map((item) => (
@@ -73,6 +73,6 @@ export function ChangePasswordCard() {
           </Button>
         </form>
       </Form>
-    </ProfileCard>
+    </SectionCard>
   );
 }

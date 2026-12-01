@@ -22,7 +22,7 @@ import type { LoopText } from "@/lib/i18n/loop-text";
 import { planLevel } from "@/lib/today";
 import { cn } from "@/lib/utils";
 
-function dateLine(text: LoopText, examDate: string | null, today: string) {
+export function examCountdownLabel(text: LoopText, examDate: string | null, today: string) {
   if (!examDate) return null;
   const days = daysUntil(examDate, today);
   if (days < 0) return text.countdown.examPassed;
@@ -65,7 +65,7 @@ export function ExamCountdown({ summary, attempts }: { summary: LearningSummary;
   const trend = scoreTrend(attempts, level);
   const hasMocks = PASS_TOTALS[level] != null;
   const mockDays = nextMockIn(attempts, level);
-  const headline = dateLine(text, examDate, today);
+  const headline = examCountdownLabel(text, examDate, today);
 
   return (
     <Card className="gap-0 py-0">

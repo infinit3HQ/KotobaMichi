@@ -46,7 +46,7 @@ export default function LoginPage() {
       setUser(user);
       track("logged_in", { method: "password" });
       toast.success(t.auth.loggedIn);
-      router.push("/");
+      router.push("/dashboard");
     } catch (e) {
       const { message } = getApiError(e);
       setError(message ?? t.auth.loginFailed);

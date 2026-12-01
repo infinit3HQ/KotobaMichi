@@ -1,12 +1,13 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useEffect } from "react";
 import { ArrowRight } from "lucide-react";
 import { Badge } from "@/components/atoms/badge";
 import { Button } from "@/components/atoms/button";
 import { WordPreviewCard } from "@/components/organisms/home/word-preview-card";
 import { FeatureGrid } from "@/components/organisms/home/feature-grid";
-import { LearnerHome } from "@/components/organisms/home/learner-home";
 import { useLocale } from "@/components/organisms/locale-provider";
 import { useAuthStore } from "@/stores/auth";
 import { CATALOG_STATS, formatCount } from "@/lib/catalog-stats";
@@ -15,11 +16,16 @@ const STEP_MARKS = ["一", "二", "三"];
 
 export default function Home() {
   const { t } = useLocale();
+  const router = useRouter();
   const user = useAuthStore((state) => state.user);
   const authChecked = useAuthStore((state) => state.authChecked);
   const signedIn = Boolean(user);
 
-  if (signedIn) return <LearnerHome />;
+  useEffect(() => {
+    if (signedIn) router.replace("/dashboard");
+  }, [router, signedIn]);
+
+  if (signedIn) return null;
 
   const stats = [
     { value: formatCount(CATALOG_STATS.words), label: t.home.statWords },
@@ -46,7 +52,7 @@ export default function Home() {
           <div className="flex flex-col gap-2 sm:flex-row">
             <Button asChild size="lg" className="w-full sm:w-auto">
               <Link href="/practice">
-                {signedIn ? t.home.continueStudying : t.home.startPractising}
+                {t.home.startPractising}
                 <ArrowRight />
               </Link>
             </Button>

@@ -2,13 +2,13 @@
 
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/atoms/tabs";
 import { useLocale } from "@/components/organisms/locale-provider";
-import { MockHistoryCard, QuizAttemptsCard } from "./profile-cards";
+import { MockHistoryCard, QuizAttemptsCard } from "./results-cards";
 
-export function ProfileResults() {
+export function DashboardResults() {
   const { t } = useLocale();
   return (
     <Tabs defaultValue="mock" className="gap-4">
-      <TabsList aria-label={t.profile.results} className="h-11 w-full sm:w-fit">
+      <TabsList aria-label={t.dashboard.results} className="h-11 w-full sm:w-fit">
         <TabsTrigger value="mock" className="px-3">
           {t.nav.mock}
         </TabsTrigger>

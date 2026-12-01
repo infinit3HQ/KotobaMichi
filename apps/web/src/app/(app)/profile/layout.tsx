@@ -4,7 +4,7 @@ import { ProtectedRoute } from "@/components/organisms/protected-route";
 
 export const metadata: Metadata = {
   title: "Profile",
-  description: "Your study progress, goals, results and account settings.",
+  description: "Manage your account and password.",
   robots: { index: false, follow: false },
 };
 

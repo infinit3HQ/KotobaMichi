@@ -14,6 +14,8 @@ export type Dictionary = {
     mock: string;
     mockShort: string;
     profile: string;
+    dashboard: string;
+    dashboardShort: string;
     admin: string;
     signIn: string;
     logout: string;
@@ -22,11 +24,12 @@ export type Dictionary = {
     menuHint: string;
     tagline: string;
   };
-  profile: {
+  dashboard: {
+    today: string;
     progress: string;
     goals: string;
     results: string;
-    account: string;
+    viewExamPlan: string;
     allMilestones: string;
   };
   home: {
@@ -35,7 +38,6 @@ export type Dictionary = {
     headlineAccent: string;
     body: string;
     startPractising: string;
-    continueStudying: string;
     createAccount: string;
     browseWords: string;
     signIn: string;
@@ -328,6 +330,8 @@ const en: Dictionary = {
     mock: "Mock exam",
     mockShort: "Mock",
     profile: "Profile",
+    dashboard: "Dashboard",
+    dashboardShort: "Study",
     admin: "Admin",
     signIn: "Sign in",
     logout: "Logout",
@@ -336,11 +340,12 @@ const en: Dictionary = {
     menuHint: "Practice Japanese from your phone.",
     tagline: "Japanese Lexicon Dojo",
   },
-  profile: {
+  dashboard: {
+    today: "Today",
     progress: "Progress",
     goals: "Goals",
     results: "Results",
-    account: "Account",
+    viewExamPlan: "View exam plan",
     allMilestones: "All milestones",
   },
   home: {
@@ -349,7 +354,6 @@ const en: Dictionary = {
     headlineAccent: "from N5 to N1.",
     body: "Vocabulary, kanji, grammar, reading and listening for every JLPT level. Spaced review brings each word back just before you would forget it, and timed N3, N2 and N1 mock papers show where you stand.",
     startPractising: "Start practising",
-    continueStudying: "Continue studying",
     createAccount: "Create free account",
     browseWords: "Browse words",
     signIn: "Sign in",
@@ -699,6 +703,8 @@ const si: Dictionary = {
     mock: "ආදර්ශ විභාගය",
     mockShort: "විභාග",
     profile: "පැතිකඩ",
+    dashboard: "අධ්‍යයන පුවරුව",
+    dashboardShort: "අධ්‍යයනය",
     admin: "පරිපාලනය",
     signIn: "පිවිසෙන්න",
     logout: "ඉවත් වන්න",
@@ -707,11 +713,12 @@ const si: Dictionary = {
     menuHint: "ජපන් භාෂාව දුරකථනයෙන්ම පුහුණු වන්න.",
     tagline: "ජපන් වචන මාවත",
   },
-  profile: {
+  dashboard: {
+    today: "අද",
     progress: "ප්‍රගතිය",
     goals: "ඉලක්ක",
     results: "ප්‍රතිඵල",
-    account: "ගිණුම",
+    viewExamPlan: "විභාග සැලැස්ම බලන්න",
     allMilestones: "සියලු සන්ධිස්ථාන",
   },
   home: {
@@ -720,7 +727,6 @@ const si: Dictionary = {
     headlineAccent: "N5 සිට N1 දක්වා.",
     body: "සෑම JLPT මට්ටමකටම වචන, කන්ජි, ව්‍යාකරණ, කියවීම සහ සවන්දීම. ඔබ අමතක කිරීමට පෙර එක් එක් වචනය නැවත පුනරීක්ෂණයට එයි, කාල සීමා සහිත N3, N2 සහ N1 ආදර්ශ ප්‍රශ්න පත්‍ර ඔබ සිටින තැන පෙන්වයි.",
     startPractising: "පුහුණුව අරඹන්න",
-    continueStudying: "ඉගෙනීම දිගටම කරන්න",
     createAccount: "නොමිලේ ගිණුමක් සාදන්න",
     browseWords: "වචන බලන්න",
     signIn: "පුරනය වන්න",

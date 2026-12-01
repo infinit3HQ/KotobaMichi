@@ -1,11 +1,11 @@
-import { LearningPath } from "@/components/organisms/learning-path";
-import { ProfileProgress } from "@/components/organisms/profile/profile-progress";
+import { AccountCard } from "@/components/organisms/profile/account-card";
+import { ChangePasswordCard } from "@/components/organisms/profile/change-password-card";
 
 export default function ProfilePage() {
   return (
     <>
-      <LearningPath levelGridClassName="min-[375px]:grid-cols-2" />
-      <ProfileProgress />
+      <AccountCard />
+      <ChangePasswordCard />
     </>
   );
 }

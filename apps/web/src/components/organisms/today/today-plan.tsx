@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, Check, Flame, Snowflake, Target } from "lucide-react";
+import { ArrowRight, Check, Flame, Snowflake } from "lucide-react";
 import { Button } from "@/components/atoms/button";
 import { Card, CardContent } from "@/components/atoms/card";
 import { Skeleton } from "@/components/atoms/skeleton";
@@ -100,7 +100,15 @@ export function TodayPlanSkeleton() {
 }
 
 /** One card with today's work in order and a single Start button. */
-export function TodayPlan({ summary, weakDrill }: { summary: LearningSummary; weakDrill: string | null }) {
+export function TodayPlan({
+  summary,
+  weakDrill,
+  dateLabel,
+}: {
+  summary: LearningSummary;
+  weakDrill: string | null;
+  dateLabel: string;
+}) {
   const text = useLoopText();
   const { t } = useLocale();
   const tasks = todayTasks(summary, weakDrill);
@@ -110,19 +118,19 @@ export function TodayPlan({ summary, weakDrill }: { summary: LearningSummary; we
   const finished = progress >= 1 && tasks.every((task) => task.id === "drill" || task.done);
 
   return (
-    <Card className="gap-0 py-0">
-      <CardContent className="space-y-4 p-4 sm:p-5">
-        <div className="flex items-start gap-4">
-          <ProgressRing value={progress} label={text.today.cards(summary.studiedToday, goal)} />
-          <div className="min-w-0 flex-1 space-y-1">
-            <h2 className="text-lg font-semibold tracking-tight">{finished ? text.today.allDone : text.today.title}</h2>
-            <p className="text-sm text-muted-foreground">
-              {finished ? text.today.allDoneBody : text.today.cards(summary.studiedToday, goal)}
-            </p>
-            <StreakLine summary={summary} text={text} />
-          </div>
+    <Card className="gap-0 overflow-hidden py-0">
+      <div className="flex items-start gap-4 border-b bg-primary/5 p-4 sm:p-5">
+        <div className="min-w-0 flex-1 space-y-1">
+          <p className="text-sm text-muted-foreground">{dateLabel}</p>
+          <h2 className="text-xl font-semibold tracking-tight">{finished ? text.today.allDone : text.today.title}</h2>
+          <p className="text-sm text-muted-foreground">
+            {finished ? text.today.allDoneBody : text.today.cards(summary.studiedToday, goal)}
+          </p>
+          <StreakLine summary={summary} text={text} />
         </div>
-
+        <ProgressRing value={progress} label={text.today.cards(summary.studiedToday, goal)} />
+      </div>
+      <CardContent className="space-y-4 p-4 sm:p-5">
         <ol className="space-y-1.5">
           {tasks.map((task) => (
             <li key={task.id}>
@@ -149,24 +157,16 @@ export function TodayPlan({ summary, weakDrill }: { summary: LearningSummary; we
           ))}
         </ol>
 
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          {summary.goal?.targetLevel ? (
-            <span />
-          ) : (
-            <Link href="/profile/goals" className="inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline">
-              <Target className="size-4" />
-              {text.today.setGoal}
-            </Link>
-          )}
-          {next ? (
+        {next ? (
+          <div className="flex justify-end">
             <Button asChild>
               <Link href={next.href}>
                 {text.today.start}
                 <ArrowRight />
               </Link>
             </Button>
-          ) : null}
-        </div>
+          </div>
+        ) : null}
       </CardContent>
     </Card>
   );

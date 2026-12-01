@@ -22,7 +22,7 @@ export function ProtectedRoute({
     }
     // The stored role may be stale, so only the role the server confirmed redirects.
     if (adminOnly && sessionConfirmed && user.role !== "ADMIN") {
-      router.replace("/");
+      router.replace("/dashboard");
     }
   }, [hydrated, authChecked, sessionConfirmed, user, adminOnly, router]);
 

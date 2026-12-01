@@ -22,6 +22,7 @@ async function fetchSessionUser(): Promise<UserProfile | null> {
 
 export function AuthBootstrap() {
   const { user, setUser, setAuthChecked } = useAuth();
+  const hydrated = useAuthStore((state) => state.hydrated);
   const authChecked = useAuthStore((state) => state.authChecked);
   const sessionConfirmed = useAuthStore((state) => state.sessionConfirmed);
   // The user restored from localStorage is checked once per page load, in the background.
@@ -76,6 +77,7 @@ export function AuthBootstrap() {
   );
 
   useEffect(() => {
+    if (!hydrated) return;
     if (user) {
       // Keep the stored user for an instant UI, then confirm it with the server.
       if (!authChecked) setAuthChecked();
@@ -99,7 +101,7 @@ export function AuthBootstrap() {
         setAuthChecked();
       }
     })();
-  }, [user, authChecked, setUser, setAuthChecked, confirmStored]);
+  }, [hydrated, user, authChecked, setUser, setAuthChecked, confirmStored]);
 
   // An unconfirmed stored user is checked again as soon as the browser is back online.
   useEffect(() => {

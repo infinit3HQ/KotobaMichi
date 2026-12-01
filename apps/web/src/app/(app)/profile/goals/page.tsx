@@ -1,8 +1,5 @@
-import type { Metadata } from "next";
-import { GoalSettingsCard } from "@/components/organisms/goal/goal-settings-card";
+import { permanentRedirect } from "next/navigation";
 
-export const metadata: Metadata = { title: "Study goals" };
-
-export default function ProfileGoalsPage() {
-  return <GoalSettingsCard />;
+export default function LegacyProfileGoalsPage() {
+  permanentRedirect("/dashboard/goals");
 }
