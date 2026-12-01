@@ -66,6 +66,10 @@ export default function Home() {
               </Button>
             )}
           </div>
+          <nav aria-label="JLPT" className="flex flex-wrap gap-x-5 gap-y-2 text-sm font-medium text-primary underline underline-offset-4">
+            <Link href="/jlpt/n5">{t.home.features.words.title} · N5</Link>
+            <Link href="/jlpt/n3">{t.home.features.mock.title} · N3</Link>
+          </nav>
           <dl className="grid grid-cols-2 gap-x-6 gap-y-4 border-t border-border pt-6 sm:grid-cols-4">
             {stats.map((stat) => (
               <div key={stat.label}>

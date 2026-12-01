@@ -13,14 +13,14 @@ type Props = { searchParams: Promise<Record<string, string | string[] | undefine
 const SHARE_KEYS = ["exam", "t", "m", "p", "s"] as const;
 
 /** The share image for these params. The image route validates them again. */
-function imageUrl(params: Record<string, string | string[] | undefined>) {
+function resultQuery(params: Record<string, string | string[] | undefined>) {
   const query = new URLSearchParams();
   for (const key of SHARE_KEYS) {
     const value = params[key];
     const first = Array.isArray(value) ? value[0] : value;
     if (first) query.set(key, first);
   }
-  return `/api/og/mock?${query.toString()}`;
+  return query.toString();
 }
 
 export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
@@ -28,12 +28,15 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
   const card = parseShareCard(params);
   if (!card) return { title: "Mock exam result", robots: { index: false } };
   const title = `${card.total}/${card.max} on the ${card.label} JLPT mock`;
-  const image = imageUrl(params);
+  const query = resultQuery(params);
+  const image = `/api/og/mock?${query}`;
+  const url = `/share/mock?${query}`;
   return {
     title,
     description: "Real past JLPT papers with timed sections, free on KotobaMichi.",
     robots: { index: false },
-    openGraph: { title, images: [{ url: image, width: 1200, height: 630 }] },
+    alternates: { canonical: url },
+    openGraph: { title, url, images: [{ url: image, width: 1200, height: 630, alt: title }] },
     twitter: { card: "summary_large_image", title, images: [image] },
   };
 }

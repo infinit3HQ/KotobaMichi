@@ -3,10 +3,10 @@ import type { Metadata } from "next";
 import { Skeleton } from "@/components/atoms/skeleton";
 import { PageHeader } from "@/components/molecules/page-header";
 import { MockExamCatalog } from "@/components/organisms/mock-exam-catalog";
-import { mockExamSummaries } from "@/lib/mock-exam-data";
+import { MOCK_EXAMS, mockExamSummaries } from "@/lib/mock-exam-data";
 
 const DESCRIPTION =
-  "94 free JLPT-style N3, N2 and N1 mock exams, timed with the real section clocks. Sit the full paper or any single section, in strict or practice mode.";
+  `Choose from ${MOCK_EXAMS.length} free JLPT mock exams for N3, N2 and N1. Strict mode keeps the clock running. Practice mode lets you pause the timer and replay the listening audio.`;
 
 export const metadata: Metadata = {
   title: "JLPT Mock Exams – Free N3, N2 and N1 Practice Tests",
@@ -39,8 +39,8 @@ export default function MockExamIndexPage() {
     <div className="space-y-6 sm:space-y-8">
       <PageHeader
         eyebrow="模擬試験"
-        title="Mock exams"
-        description="Choose an N1, N2 or N3 paper to take a full mock exam or practise a single section."
+        title="JLPT mock exams"
+        description={DESCRIPTION}
       />
       <Suspense fallback={<CatalogFallback />}>
         <MockExamCatalog exams={mockExamSummaries()} />

@@ -122,7 +122,7 @@ export function toScoringShape(exam: ScorableExam): ScorableExam {
 
 export function examAsset(examId: string, path?: string | null) {
   if (!path) return null;
-  return `/exams/${examId}/${path}`;
+  return `/exams/${examId}/${path.replace(/\.png$/, ".webp")}`;
 }
 
 const DEFAULT_S3_PUBLIC_URL = "https://s3-kotobamichi.012140.xyz/kotobamichi";

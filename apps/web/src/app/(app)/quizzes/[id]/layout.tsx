@@ -1,48 +1,10 @@
 import type { Metadata } from "next";
-import { getServerApiBaseUrl } from "@/lib/api-url";
 
-type Props = { params: Promise<{ id: string }> };
-
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { id } = await params;
-  try {
-    const res = await fetch(`${getServerApiBaseUrl()}/quizzes/${encodeURIComponent(id)}`, {
-      next: { revalidate: 3600 },
-      headers: { "content-type": "application/json" },
-    });
-    if (!res.ok) throw new Error("not ok");
-    const data = (await res.json()) as { title?: string; description?: string | null };
-    const title = data.title ? `${data.title}` : `Quiz ${id}`;
-    const description = data.description || "A short quiz on Japanese vocabulary meanings.";
-    return {
-      title,
-      description,
-      alternates: { canonical: `/quizzes/${id}` },
-      openGraph: {
-        title: `${title} | KotobaMichi`,
-        description,
-        url: `/quizzes/${id}`,
-        type: "website",
-      },
-      robots: { index: true, follow: true },
-    };
-  } catch {
-    const title = `Quiz ${id}`;
-    const description = "A short quiz on Japanese vocabulary meanings.";
-    return {
-      title,
-      description,
-      alternates: { canonical: `/quizzes/${id}` },
-      openGraph: {
-        title: `${title} | KotobaMichi`,
-        description,
-        url: `/quizzes/${id}`,
-        type: "website",
-      },
-      robots: { index: true, follow: true },
-    };
-  }
-}
+export const metadata: Metadata = {
+  title: "Take a vocabulary quiz",
+  alternates: { canonical: null },
+  robots: { index: false, follow: false },
+};
 
 export default function QuizIdLayout({ children }: { children: React.ReactNode }) {
   return children;

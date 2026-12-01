@@ -23,7 +23,7 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: `${SITE_CONFIG.name} – Interactive Japanese Language Learning`,
+    default: `Free JLPT N5 to N1 Study and Mock Exams | ${SITE_CONFIG.shortName}`,
     template: `%s | ${SITE_CONFIG.name}`,
   },
   description: SITE_CONFIG.description,
@@ -53,7 +53,7 @@ export const metadata: Metadata = {
     type: "website",
     locale: "en_US",
     url: SITE_URL,
-    title: `${SITE_CONFIG.name} – Interactive Japanese Language Learning`,
+    title: `Free JLPT N5 to N1 Study and Mock Exams | ${SITE_CONFIG.shortName}`,
     description: SITE_CONFIG.description,
     siteName: SITE_CONFIG.name,
     images: [
@@ -67,7 +67,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: `${SITE_CONFIG.name} – Interactive Japanese Language Learning`,
+    title: `Free JLPT N5 to N1 Study and Mock Exams | ${SITE_CONFIG.shortName}`,
     description: SITE_CONFIG.description,
     creator: SITE_CONFIG.creator,
     site: SITE_CONFIG.creator,
@@ -104,15 +104,7 @@ const websiteJsonLd = {
       url: SITE_URL,
       name: SITE_CONFIG.name,
       description: SITE_CONFIG.description,
-      inLanguage: "en-US",
-      potentialAction: {
-        "@type": "SearchAction",
-        target: {
-          "@type": "EntryPoint",
-          urlTemplate: `${SITE_URL}/words?q={search_term_string}`,
-        },
-        "query-input": "required name=search_term_string",
-      },
+      inLanguage: ["en", "si"],
     },
     {
       "@type": "EducationalOrganization",
@@ -139,7 +131,7 @@ const websiteJsonLd = {
       provider: {
         "@id": `${SITE_URL}/#organization`,
       },
-      inLanguage: ["en-US", "ja-JP"],
+      inLanguage: ["en", "si"],
     },
   ],
 };

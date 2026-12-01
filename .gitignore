@@ -52,3 +52,6 @@ tmp/
 .temp/
 .tmp/
 *.git.bak
+
+# Local archives of original study images
+/backups/original-images-*/
