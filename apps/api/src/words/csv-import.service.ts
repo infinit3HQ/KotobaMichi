@@ -402,7 +402,9 @@ export class CsvImportService {
 				error instanceof Error ? error.message : String(error);
 			this.logger.error(`CSV upload import failed: ${errorMessage}`);
 			if (error instanceof HttpException) throw error;
-			throw new Error(`CSV upload import failed: ${errorMessage}`, { cause: error });
+			throw new Error(`CSV upload import failed: ${errorMessage}`, {
+				cause: error,
+			});
 		}
 	}
 
