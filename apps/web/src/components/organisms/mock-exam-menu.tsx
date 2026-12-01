@@ -1,5 +1,6 @@
 "use client";
 
+import { useLocale } from "@/components/organisms/locale-provider";
 import { useState, type ReactNode } from "react";
 import { Check, Play } from "lucide-react";
 import { Badge } from "@/components/atoms/badge";
@@ -23,6 +24,7 @@ function SectionCards({
   suggested: number | null;
   onOpen: (index: number) => void;
 }) {
+  const { ui } = useLocale();
   return (
     <ol
       className={
@@ -45,21 +47,16 @@ function SectionCards({
             >
               <CardContent className="flex h-full flex-col gap-3 p-4 sm:p-5">
                 <div className="flex items-center justify-between gap-2">
-                  <p className="text-xs text-muted-foreground">
-                    Section {index + 1}
+                  <p className="text-xs text-muted-foreground">{ui("Section")} {index + 1}
                   </p>
                   {done ? (
                     <Badge variant="secondary" className="gap-1">
-                      <Check aria-hidden />
-                      Done
-                    </Badge>
+                      <Check aria-hidden />{ui("Done")}</Badge>
                   ) : isNext ? (
                     <Badge
                       variant="outline"
                       className="border-primary/40 text-primary"
-                    >
-                      Next
-                    </Badge>
+                    >{ui("Next")}</Badge>
                   ) : null}
                 </div>
                 <p className="font-jp font-semibold tracking-tight">
@@ -75,18 +72,14 @@ function SectionCards({
                 </p>
                 <div className="mt-auto pt-1">
                   {done ? (
-                    <p className="text-sm text-muted-foreground">
-                      Closed and saved for scoring.
-                    </p>
+                    <p className="text-sm text-muted-foreground">{ui("Closed and saved for scoring.")}</p>
                   ) : (
                     <Button
                       type="button"
                       variant={isNext ? "default" : "outline"}
                       className="w-full"
                       onClick={() => onOpen(index)}
-                    >
-                      Start this section
-                    </Button>
+                    >{ui("Start this section")}</Button>
                   )}
                 </div>
               </CardContent>
@@ -124,20 +117,21 @@ function ModePicker({
   mode: MockMode;
   onModeChange: (mode: MockMode) => void;
 }) {
+  const { ui } = useLocale();
   return (
     <section className="space-y-3">
-      <SectionHeading title="Mode" meta="Fixed once the sitting starts" />
+      <SectionHeading title={ui("Mode")} meta={ui("Fixed once the sitting starts")} />
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
         <SegmentedControl
           value={mode}
           onValueChange={onModeChange}
-          options={MODE_OPTIONS}
-          ariaLabel="Sitting mode"
+          options={MODE_OPTIONS.map((option) => ({ ...option, label: ui(option.label) }))}
+          ariaLabel={ui("Sitting mode")}
           fullWidth
           className="sm:w-fit"
         />
         <p className="text-sm text-muted-foreground" aria-live="polite">
-          {MODE_NOTES[mode]}
+          {ui(MODE_NOTES[mode])}
         </p>
       </div>
     </section>
@@ -160,13 +154,14 @@ export function MockExamBrief({
   /** Past sittings of this exam, shown for signed-in learners. */
   history?: ReactNode;
 }) {
+  const { ui } = useLocale();
   const first = exam.sections[0];
   return (
     <div className="space-y-6 sm:space-y-8">
       <PageHeader
         eyebrow="模擬試験"
         title={`JLPT ${exam.title}`}
-        description={`This paper has ${exam.sections.length} sections and ${exam.sections.reduce((sum, section) => sum + section.minutes, 0)} minutes of testing time. Take the full mock exam or start with one section.`}
+        description={ui("This paper has {0} sections and {1} minutes of testing time. Take the full mock exam or start with one section.", exam.sections.length, exam.sections.reduce((sum, section) => sum + section.minutes, 0))}
         actions={
           first ? (
             <Button
@@ -175,14 +170,14 @@ export function MockExamBrief({
               onClick={() => onBegin(0)}
             >
               <Play />
-              {mode === "practice" ? "Practise the full paper" : "Start the full paper"}
+              {mode === "practice" ? ui("Practise the full paper") : ui("Start the full paper")}
             </Button>
           ) : null
         }
       />
       <ModePicker mode={mode} onModeChange={onModeChange} />
       <section className="space-y-3">
-        <SectionHeading title="Sections" meta="Or start any one on its own" />
+        <SectionHeading title={ui("Sections")} meta={ui("Or start any one on its own")} />
         <SectionCards
           exam={exam}
           completed={[]}
@@ -192,7 +187,7 @@ export function MockExamBrief({
       </section>
       {history}
       <section className="space-y-3">
-        <SectionHeading title="How the sitting works" />
+        <SectionHeading title={ui("How the sitting works")} />
         <ul className="list-disc space-y-1.5 pl-5 text-sm text-muted-foreground marker:text-border">
           {(exam.sections.length === 3
             ? BRIEF_RULES
@@ -200,20 +195,20 @@ export function MockExamBrief({
                 "Take the sections in the paper’s order or pick any one. Each runs on its own clock.",
                 "A section locks when its clock ends or you close it. Leftover time does not move forward.",
                 exam.level === "N1"
-                  ? "N1 gives you 110 minutes for 言語知識（文字・語彙・文法）・読解, then 55 minutes for 聴解. The total out of 120 and the pass line appear once both sections are done."
-                  : "N2 gives you 105 minutes for 言語知識・読解, then 50 minutes for 聴解. The total out of 120 and the pass line appear once both sections are done.",
+                  ? ui("N1 gives you 110 minutes for 言語知識（文字・語彙・文法）・読解, then 55 minutes for 聴解. The total out of 120 and the pass line appear once both sections are done.")
+                  : ui("N2 gives you 105 minutes for 言語知識・読解, then 50 minutes for 聴解. The total out of 120 and the pass line appear once both sections are done."),
                 "Answers stay hidden until the sitting is over.",
               ]
           ).map((rule) => (
-            <li key={rule}>{rule}</li>
+            <li key={rule}>{ui(rule)}</li>
           ))}
           {mode === "practice" ? (
-            <li>In practice, the clock pauses on its own when you leave the page.</li>
+            <li>{ui("In practice, the clock pauses on its own when you leave the page.")}</li>
           ) : null}
           <li>
             {signedIn
-              ? "This sitting, including every answer, is saved on your account."
-              : "Sign in before you start if you want the score and the paper kept."}
+              ? ui("This sitting, including every answer, is saved on your account.")
+              : ui("Sign in before you start if you want the score and the paper kept.")}
           </li>
         </ul>
       </section>
@@ -232,22 +227,12 @@ function EndSittingConfirm({
   onCancel: () => void;
   onEnd: () => void;
 }) {
+  const { ui } = useLocale();
   return (
     <Card className="gap-0 py-0">
       <CardContent className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
         <p className="text-sm">
-          {sectionCount === 3 ? (
-            <>
-              End now? <span className="font-jp">{left.join("、")}</span> will
-              not be scored, and there is no total out of 180 without all three.
-            </>
-          ) : (
-            <>
-              End now? <span className="font-jp">{left.join("、")}</span> will
-              not be scored, and there is no total out of {sectionCount * 60}{" "}
-              without both sections.
-            </>
-          )}
+          {ui("End now?")} {ui("{0} will not be scored. Complete all sections for a total out of {1}.", left.join("、"), sectionCount * 60)}
         </p>
         <div className="flex gap-2">
           <Button
@@ -255,12 +240,8 @@ function EndSittingConfirm({
             variant="ghost"
             className="flex-1 sm:flex-none"
             onClick={onCancel}
-          >
-            Keep going
-          </Button>
-          <Button type="button" className="flex-1 sm:flex-none" onClick={onEnd}>
-            See results
-          </Button>
+          >{ui("Keep going")}</Button>
+          <Button type="button" className="flex-1 sm:flex-none" onClick={onEnd}>{ui("See results")}</Button>
         </div>
       </CardContent>
     </Card>
@@ -278,6 +259,7 @@ export function MockSectionMenu({
   onOpen: (index: number) => void;
   onEnd: () => void;
 }) {
+  const { ui } = useLocale();
   const [confirmEnd, setConfirmEnd] = useState(false);
   const suggested = nextSuggestedSection(exam, completed);
   const next = suggested == null ? null : exam.sections[suggested];
@@ -290,13 +272,12 @@ export function MockSectionMenu({
       <PageHeader
         eyebrow="模擬試験"
         title={exam.title}
-        description={`${completed.length} of ${exam.sections.length} sections done. Pick the next one, or end the sitting to see your scores.`}
+        description={ui("{0} of {1} sections done. Pick the next one, or end the sitting to see your scores.", completed.length, exam.sections.length)}
         actions={
           <>
             {next && suggested != null && (
               <Button type="button" onClick={() => onOpen(suggested)}>
-                <Play />
-                Continue · <span className="font-jp">{next.title}</span>
+                <Play />{ui("Continue ·")} <span className="font-jp">{next.title}</span>
               </Button>
             )}
             {completed.length > 0 && (
@@ -305,9 +286,7 @@ export function MockSectionMenu({
                 variant="outline"
                 onClick={() => setConfirmEnd(true)}
                 disabled={confirmEnd}
-              >
-                End sitting
-              </Button>
+              >{ui("End sitting")}</Button>
             )}
           </>
         }

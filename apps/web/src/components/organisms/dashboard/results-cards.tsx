@@ -31,12 +31,12 @@ function RowsSkeleton({ rows = 3 }: { rows?: number }) {
   );
 }
 
-function formatDate(value: string | number) {
-  return new Date(value).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
+function formatDate(value: string | number, locale: string) {
+  return new Date(value).toLocaleString(locale, { dateStyle: "medium", timeStyle: "short" });
 }
 
 export function QuizAttemptsCard() {
-  const { t } = useLocale();
+  const { selectedLocale, ui, t } = useLocale();
   const query = useQuery({
     queryKey: ["users", "me", "attempts", { page: 1, limit: 10 }],
     queryFn: async () =>
@@ -44,23 +44,21 @@ export function QuizAttemptsCard() {
   });
 
   return (
-    <SectionCard title="Recent quiz attempts" description="Your last ten quiz scores.">
+    <SectionCard title={ui("Recent quiz attempts")} description={ui("Your last ten quiz scores.")}>
       {query.isLoading ? (
         <RowsSkeleton />
       ) : query.isError ? (
-        <QueryError title="Couldn't load your attempts" onRetry={() => query.refetch()} retryLabel={t.quizzes.retry} />
+        <QueryError title={ui("Couldn't load your attempts")} onRetry={() => query.refetch()} retryLabel={t.quizzes.retry} />
       ) : query.data && query.data.attempts.length > 0 ? (
         <ul className="divide-y divide-border">
           {query.data.attempts.map((attempt) => (
             <li key={attempt.id} className="flex items-center justify-between gap-3 py-3">
               <div className="min-w-0">
                 <p className="text-sm font-medium tabular-nums">{attempt.score}%</p>
-                <p className="text-xs text-muted-foreground">{formatDate(attempt.completedAt)}</p>
+                <p className="text-xs text-muted-foreground">{formatDate(attempt.completedAt, selectedLocale)}</p>
               </div>
               <Button asChild variant="ghost" size="sm">
-                <Link href={`/results/${attempt.id}`}>
-                  View
-                  <ChevronRight />
+                <Link href={`/results/${attempt.id}`}>{ui("View")}<ChevronRight />
                 </Link>
               </Button>
             </li>
@@ -69,8 +67,8 @@ export function QuizAttemptsCard() {
       ) : (
         <EmptyState
           icon={ClipboardList}
-          title="No quiz attempts yet"
-          description="Finished quizzes and their scores will appear here."
+          title={ui("No quiz attempts yet")}
+          description={ui("Finished quizzes and their scores will appear here.")}
           action={
             <Button asChild variant="outline">
               <Link href="/quizzes">{t.nav.quizzes}</Link>
@@ -88,13 +86,14 @@ function examLabel(examId: string) {
 }
 
 function MockAttemptRow({ attempt }: { attempt: RemoteMockAttempt }) {
+  const { selectedLocale, ui } = useLocale();
   const scores = attempt.scores ?? [];
   return (
     <li className="flex items-start justify-between gap-3 py-3">
       <div className="min-w-0 space-y-1.5">
         <p className="text-sm font-medium">{examLabel(attempt.examId)}</p>
         <p className="text-xs text-muted-foreground">
-          {attempt.finishedAt ? formatDate(attempt.finishedAt) : "In progress"}
+          {attempt.finishedAt ? formatDate(attempt.finishedAt, selectedLocale) : ui("In progress")}
         </p>
         {scores.length > 0 ? (
           <div className="flex flex-wrap gap-1.5">
@@ -107,9 +106,7 @@ function MockAttemptRow({ attempt }: { attempt: RemoteMockAttempt }) {
         ) : null}
       </div>
       <Button asChild variant="ghost" size="sm">
-        <Link href={`/mock/${attempt.examId}`}>
-          Open
-          <ChevronRight />
+        <Link href={`/mock/${attempt.examId}`}>{ui("Open")}<ChevronRight />
         </Link>
       </Button>
     </li>
@@ -117,15 +114,15 @@ function MockAttemptRow({ attempt }: { attempt: RemoteMockAttempt }) {
 }
 
 export function MockHistoryCard() {
-  const { t } = useLocale();
+  const { ui, t } = useLocale();
   const query = useMockHistory();
 
   return (
-    <SectionCard title="Mock exam history" description="Sittings saved to your account.">
+    <SectionCard title={ui("Mock exam history")} description={ui("Sittings saved to your account.")}>
       {query.isLoading ? (
         <RowsSkeleton />
       ) : query.isError ? (
-        <QueryError title="Couldn't load your mock exams" onRetry={() => query.refetch()} retryLabel={t.quizzes.retry} />
+        <QueryError title={ui("Couldn't load your mock exams")} onRetry={() => query.refetch()} retryLabel={t.quizzes.retry} />
       ) : query.data && query.data.length > 0 ? (
         <ul className="divide-y divide-border">
           {query.data.slice(0, 10).map((attempt) => (
@@ -135,8 +132,8 @@ export function MockHistoryCard() {
       ) : (
         <EmptyState
           icon={Timer}
-          title="No mock exams yet"
-          description="Sit a mock exam and your section scores will be kept here."
+          title={ui("No mock exams yet")}
+          description={ui("Sit a mock exam and your section scores will be kept here.")}
           action={
             <Button asChild variant="outline">
               <Link href="/mock">{t.nav.mock}</Link>

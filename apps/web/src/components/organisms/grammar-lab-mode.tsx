@@ -1,5 +1,6 @@
 "use client";
 
+import { useLocale } from "@/components/organisms/locale-provider";
 import { useEffect, useMemo, useState } from "react";
 import { SegmentedControl } from "@/components/molecules/segmented-control";
 import { JLPT_PARTICLE_QUESTIONS, JLPT_STAR_QUESTIONS, type JLPTLevel } from "@/data/grammar";
@@ -18,6 +19,7 @@ interface GrammarLabModeProps {
 type GrammarSubMode = "star" | "particle" | "handbook";
 
 export function GrammarLabMode({ selectedLevel, soundEnabled, speechRate }: GrammarLabModeProps) {
+  const { ui } = useLocale();
   const [subMode, setSubMode] = useState<GrammarSubMode>("star");
 
   const starPool = useMemo(
@@ -40,9 +42,9 @@ export function GrammarLabMode({ selectedLevel, soundEnabled, speechRate }: Gram
   }, [starPool.length, particlePool.length, handbookPool.length]);
 
   const meta = {
-    star: `${selectedLevel} · ${starPool.length} puzzles`,
-    particle: `${selectedLevel} · ${particlePool.length} questions`,
-    handbook: `${selectedLevel} · ${handbookPool.length} grammar points`,
+    star: ui("{0} · {1} puzzles", selectedLevel, starPool.length),
+    particle: ui("{0} · {1} questions", selectedLevel, particlePool.length),
+    handbook: ui("{0} · {1} grammar points", selectedLevel, handbookPool.length),
   }[subMode];
 
   const shared = { selectedLevel, soundEnabled, speechRate };
@@ -54,13 +56,13 @@ export function GrammarLabMode({ selectedLevel, soundEnabled, speechRate }: Gram
           <SegmentedControl<GrammarSubMode>
             value={subMode}
             onValueChange={setSubMode}
-            ariaLabel="Grammar practice type"
+            ariaLabel={ui("Grammar practice type")}
             fullWidth
             className="sm:w-fit"
             options={[
-              { value: "star", label: "Word order" },
-              { value: "particle", label: "Particles" },
-              { value: "handbook", label: "Reference" },
+              { value: "star", label: ui("Word order") },
+              { value: "particle", label: ui("Particles") },
+              { value: "handbook", label: ui("Reference") },
             ]}
           />
         }

@@ -1,5 +1,6 @@
 "use client";
 
+import { useLocale } from "@/components/organisms/locale-provider";
 import { useEffect, useMemo, useState } from "react";
 import { SegmentedControl } from "@/components/molecules/segmented-control";
 import { JLPT_LISTENING_SCENARIOS } from "@/data/listening";
@@ -22,6 +23,7 @@ export function ListeningComprehensionMode({
   soundEnabled,
   speechRate,
 }: ListeningComprehensionModeProps) {
+  const { ui } = useLocale();
   const [subMode, setSubMode] = useState<ListeningSubMode>("dialogue");
 
   const scenarios = useMemo(
@@ -36,8 +38,8 @@ export function ListeningComprehensionMode({
 
   const meta =
     subMode === "dialogue"
-      ? `${selectedLevel} · ${scenarios.length} conversations`
-      : `${selectedLevel} · ${levelWords.length} words`;
+      ? ui("{0} · {1} conversations", selectedLevel, scenarios.length)
+      : ui("{0} · {1} words", selectedLevel, levelWords.length);
 
   return (
     <div className="space-y-4">
@@ -46,12 +48,12 @@ export function ListeningComprehensionMode({
           <SegmentedControl<ListeningSubMode>
             value={subMode}
             onValueChange={setSubMode}
-            ariaLabel="Listening practice type"
+            ariaLabel={ui("Listening practice type")}
             fullWidth
             className="sm:w-fit"
             options={[
-              { value: "dialogue", label: "Conversations" },
-              { value: "words", label: "Words" },
+              { value: "dialogue", label: ui("Conversations") },
+              { value: "words", label: ui("Words") },
             ]}
           />
         }

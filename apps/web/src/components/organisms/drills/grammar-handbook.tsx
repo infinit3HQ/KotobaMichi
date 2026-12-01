@@ -37,6 +37,7 @@ function matchesQuery(item: JLPTGrammarMasterItem, raw: string): boolean {
 
 /** Searchable reference list of the level's grammar points with an example for each. */
 export function GrammarHandbook({ pool, selectedLevel, soundEnabled, speechRate }: GrammarHandbookProps) {
+  const { ui } = useLocale();
   const [searchQuery, setSearchQuery] = useState("");
   const [playingId, setPlayingId] = useState<string | null>(null);
 
@@ -60,29 +61,26 @@ export function GrammarHandbook({ pool, selectedLevel, soundEnabled, speechRate 
         <DrillSearch
           value={searchQuery}
           onChange={setSearchQuery}
-          placeholder={`Search ${selectedLevel} grammar`}
-          ariaLabel={`Search ${selectedLevel} grammar points`}
+          placeholder={ui("Search {0} grammar", selectedLevel)}
+          ariaLabel={ui("Search {0} grammar points", selectedLevel)}
         />
         <p className="text-sm text-muted-foreground">
-          {filteredItems.length} of {pool.length} points
-        </p>
+          {ui("{0} of {1}", filteredItems.length, pool.length)} {ui("points")}</p>
       </div>
 
       {pool.length === 0 ? (
         <EmptyState
           icon={BookOpen}
-          title="No grammar points yet"
-          description={`There are no ${selectedLevel} grammar points in the reference.`}
+          title={ui("No grammar points yet")}
+          description={ui("There are no {0} grammar points in the reference.", selectedLevel)}
         />
       ) : filteredItems.length === 0 ? (
         <EmptyState
           icon={BookOpen}
-          title="No matching grammar points"
-          description="Try another pattern, meaning or Japanese word."
+          title={ui("No matching grammar points")}
+          description={ui("Try another pattern, meaning or Japanese word.")}
           action={
-            <Button type="button" variant="outline" onClick={() => setSearchQuery("")}>
-              Clear search
-            </Button>
+            <Button type="button" variant="outline" onClick={() => setSearchQuery("")}>{ui("Clear search")}</Button>
           }
         />
       ) : (
@@ -110,7 +108,7 @@ function GrammarPointCard({
   isPlaying: boolean;
   onPlay: () => void;
 }) {
-  const { locale } = useLocale();
+  const { ui, locale } = useLocale();
   const copy = locale === "si" ? GRAMMAR_SI[item.id] : undefined;
   const meaning = copy?.meaning ?? lessonText(locale, item.meaning);
   const example = copy?.example ?? lessonText(locale, item.exampleEnglish);
@@ -134,7 +132,7 @@ function GrammarPointCard({
           size="icon"
           onClick={onPlay}
           aria-pressed={isPlaying}
-          aria-label="Listen to the example sentence"
+          aria-label={ui("Listen to the example sentence")}
           className="shrink-0"
         >
           <Volume2 className={isPlaying ? "text-primary" : undefined} />
@@ -143,13 +141,13 @@ function GrammarPointCard({
 
       {item.formation ? (
         <p className="rounded-lg bg-muted/50 px-3 py-2 text-sm break-words">
-          <span className="text-muted-foreground">Form: </span>
+          <span className="text-muted-foreground">{ui("Form:")} </span>
           <span className="font-mono text-xs">{item.formation}</span>
         </p>
       ) : null}
 
       <div className="space-y-1 rounded-lg bg-muted/50 p-3 text-sm">
-        <p className="text-xs text-muted-foreground">Example</p>
+        <p className="text-xs text-muted-foreground">{ui("Example")}</p>
         <p className="font-jp text-base leading-relaxed break-words">{item.exampleJapanese}</p>
         {item.exampleRomaji ? (
           <p className="font-mono text-xs text-muted-foreground break-words">{item.exampleRomaji}</p>

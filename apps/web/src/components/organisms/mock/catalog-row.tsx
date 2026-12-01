@@ -1,5 +1,6 @@
 "use client";
 
+import { useLocale } from "@/components/organisms/locale-provider";
 import Link from "next/link";
 import { ChevronRight, Play } from "lucide-react";
 import { Badge } from "@/components/atoms/badge";
@@ -24,11 +25,10 @@ function lastScore(exam: MockExamSummary, attempt: RemoteMockAttempt) {
 }
 
 function RowStatus({ exam, entry }: { exam: MockExamSummary; entry: ExamAttempts<RemoteMockAttempt> | undefined }) {
+  const { ui } = useLocale();
   if (entry?.open) {
     return (
-      <Badge variant="outline" className="border-primary/40 text-primary">
-        In progress
-      </Badge>
+      <Badge variant="outline" className="border-primary/40 text-primary">{ui("In progress")}</Badge>
     );
   }
   const latest = entry?.finished[0];
@@ -36,9 +36,9 @@ function RowStatus({ exam, entry }: { exam: MockExamSummary; entry: ExamAttempts
   return (
     <span className="text-right text-xs text-muted-foreground">
       <span className="font-mono tabular-nums text-foreground">{lastScore(exam, latest)}</span>
-      {latest.mode === "practice" ? " · practice" : null}
+      {latest.mode === "practice" ? " · " + ui("Practice") : null}
       {entry.finished.length > 1 ? (
-        <span className="hidden sm:inline"> · {entry.finished.length} sittings</span>
+        <span className="hidden sm:inline"> · {entry.finished.length} {ui("sittings")}</span>
       ) : null}
     </span>
   );
@@ -52,6 +52,7 @@ export function CatalogRow({
   exam: MockExamSummary;
   entry: ExamAttempts<RemoteMockAttempt> | undefined;
 }) {
+  const { ui } = useLocale();
   const month = sittingMonth(exam.id);
   return (
     <Link
@@ -63,11 +64,10 @@ export function CatalogRow({
       </Badge>
       <div className="min-w-0 flex-1">
         <p className="truncate text-sm font-medium">
-          {month ? `${month} ${exam.year}` : exam.title}
+          {month ? `${ui(month)} ${exam.year}` : exam.title}
         </p>
         <p className="truncate text-xs text-muted-foreground">
-          {exam.questionCount} questions
-          <span className="hidden sm:inline">
+          {exam.questionCount} {ui("questions")}<span className="hidden sm:inline">
             {exam.scoring.sections.map((section, index) => (
               <span key={section.id}>
                 {" · "}
@@ -89,10 +89,11 @@ export function CatalogRow({
 
 /** Open sittings, pinned above the filters so they are one tap away. */
 export function ContinueStrip({ exams }: { exams: readonly MockExamSummary[] }) {
+  const { ui } = useLocale();
   if (exams.length === 0) return null;
   return (
-    <section className="space-y-2" aria-label="Sittings in progress">
-      <p className="text-sm font-medium">Pick up where you left off</p>
+    <section className="space-y-2" aria-label={ui("Sittings in progress")}>
+      <p className="text-sm font-medium">{ui("Pick up where you left off")}</p>
       <ul className="grid gap-2 sm:grid-cols-2">
         {exams.map((exam) => (
           <li key={exam.id}>
@@ -107,9 +108,7 @@ export function ContinueStrip({ exams }: { exams: readonly MockExamSummary[] }) 
                   </Badge>
                   <p className="min-w-0 flex-1 truncate text-sm font-medium">{exam.title}</p>
                   <span className="inline-flex items-center gap-1 text-sm font-medium text-primary">
-                    <Play className="size-3.5" aria-hidden />
-                    Continue
-                  </span>
+                    <Play className="size-3.5" aria-hidden />{ui("Continue")}</span>
                 </CardContent>
               </Card>
             </Link>

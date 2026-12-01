@@ -33,7 +33,7 @@ export function GrammarParticleDrill({ pool, selectedLevel, soundEnabled, speech
   const [selectedParticle, setSelectedParticle] = useState<string | null>(null);
   const [score, setScore] = useState(0);
   const [totalAttempts, setTotalAttempts] = useState(0);
-  const { locale } = useLocale();
+  const { ui, locale } = useLocale();
 
   const currentQ = pool[qIndex] || pool[0];
   const drillSi = currentQ && locale === "si" ? DRILL_SI[currentQ.id] : undefined;
@@ -67,8 +67,8 @@ export function GrammarParticleDrill({ pool, selectedLevel, soundEnabled, speech
     return (
       <EmptyState
         icon={Sparkles}
-        title="No particle questions yet"
-        description={`There are no ${selectedLevel} particle questions. Try another level or the sentence-order puzzle.`}
+        title={ui("No particle questions yet")}
+        description={ui("There are no {0} particle questions. Try another level or the sentence-order puzzle.", selectedLevel)}
       />
     );
   }
@@ -79,15 +79,15 @@ export function GrammarParticleDrill({ pool, selectedLevel, soundEnabled, speech
   return (
     <DrillCard>
       <DrillProgress
-        label="Question"
+        label={ui("Question")}
         current={qIndex + 1}
         total={pool.length}
-        meta={`Score ${score}/${totalAttempts}`}
+        meta={ui("Score {0}/{1}", score, totalAttempts)}
       />
 
       <div className="space-y-1">
         <Badge variant="secondary" className="font-jp">助詞</Badge>
-        <h3 className="pt-1 font-semibold tracking-tight">Choose the particle for the blank.</h3>
+        <h3 className="pt-1 font-semibold tracking-tight">{ui("Choose the particle for the blank.")}</h3>
       </div>
 
       <div className="space-y-2 rounded-lg bg-muted/50 p-4 text-center">
@@ -127,10 +127,10 @@ export function GrammarParticleDrill({ pool, selectedLevel, soundEnabled, speech
         <div className="space-y-3">
           <FeedbackBanner
             correct={isCorrect}
-            title={isCorrect ? "Correct." : `Not quite. The answer is ${currentQ.correctAnswer}.`}
+            title={isCorrect ? ui("Correct.") : ui("Not quite. The answer is {0}.", currentQ.correctAnswer)}
           />
           <ExplanationBlock
-            title="Why"
+            title={ui("Why")}
             action={
               <Button
                 type="button"
@@ -138,8 +138,7 @@ export function GrammarParticleDrill({ pool, selectedLevel, soundEnabled, speech
                 size="sm"
                 onClick={() => speakJapanese(currentQ.fullSentence, { rate: speechRate })}
               >
-                <Volume2 /> Listen
-              </Button>
+                <Volume2 /> {ui("Listen")}</Button>
             }
           >
             <p className="font-jp text-base leading-relaxed">{currentQ.fullSentence}</p>
@@ -153,12 +152,10 @@ export function GrammarParticleDrill({ pool, selectedLevel, soundEnabled, speech
       <DrillFooter
         start={
           <Button type="button" variant="ghost" onClick={handleRestart}>
-            <RotateCcw /> Restart
-          </Button>
+            <RotateCcw /> {ui("Restart")}</Button>
         }
         end={
-          <Button type="button" onClick={handleNext} disabled={!isAnswered}>
-            Next question <ArrowRight />
+          <Button type="button" onClick={handleNext} disabled={!isAnswered}>{ui("Next question")} <ArrowRight />
           </Button>
         }
       />

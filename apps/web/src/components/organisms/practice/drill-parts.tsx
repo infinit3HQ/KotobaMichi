@@ -1,5 +1,6 @@
 "use client";
 
+import { useLocale } from "@/components/organisms/locale-provider";
 import { useId, type ReactNode } from "react";
 import { CheckCircle2, Eye, EyeOff, Volume2, XCircle } from "lucide-react";
 import { Button } from "@/components/atoms/button";
@@ -35,10 +36,11 @@ export function TopicSelect({
   allCount: number;
   topics: { topic: string; count: number }[];
 }) {
+  const { ui } = useLocale();
   const id = useId();
   return (
     <div className="space-y-1.5">
-      <Label htmlFor={id}>Topic</Label>
+      <Label htmlFor={id}>{ui("Topic")}</Label>
       <Select value={value} onValueChange={onValueChange}>
         <SelectTrigger id={id} className="w-full sm:w-72">
           <SelectValue />
@@ -49,7 +51,7 @@ export function TopicSelect({
           </SelectItem>
           {topics.map(({ topic, count }) => (
             <SelectItem key={topic} value={topic}>
-              {topic} ({count})
+              {ui(topic)} ({count})
             </SelectItem>
           ))}
         </SelectContent>
@@ -132,6 +134,7 @@ export function AnswerFeedback({
   nextLabel: string;
   onNext: () => void;
 }) {
+  const { ui } = useLocale();
   return (
     <div className="space-y-3" aria-live="polite">
       <div
@@ -141,13 +144,13 @@ export function AnswerFeedback({
         )}
       >
         <p className={cn("text-xs font-medium", correct ? "text-chart-3" : "text-destructive")}>
-          {correct ? "Correct" : "Not quite. The answer is"}
+          {correct ? ui("Correct") : ui("Not quite. The answer is")}
         </p>
         <p className="mt-0.5 text-base font-semibold leading-snug break-words">{answer}</p>
       </div>
       <Button className="w-full" onClick={onNext}>
         {nextLabel}
-        <KeyHint className="border-primary-foreground/30 bg-primary-foreground/10 text-primary-foreground">Enter</KeyHint>
+        <KeyHint className="border-primary-foreground/30 bg-primary-foreground/10 text-primary-foreground">{ui("Enter")}</KeyHint>
       </Button>
     </div>
   );
@@ -171,6 +174,7 @@ export function WordPrompt({
   onListen: () => void;
   meta?: ReactNode;
 }) {
+  const { ui } = useLocale();
   return (
     <div className="space-y-4 text-center">
       {meta ? <div className="flex flex-wrap justify-center gap-1.5">{meta}</div> : null}
@@ -185,14 +189,12 @@ export function WordPrompt({
       </div>
       <div className="flex flex-wrap justify-center gap-2">
         <Button variant="outline" onClick={onListen}>
-          <Volume2 />
-          Listen
-          <KeyHint>R</KeyHint>
+          <Volume2 />{ui("Listen")}<KeyHint>R</KeyHint>
         </Button>
         {reading ? (
           <Button variant="ghost" onClick={onToggleReading} aria-pressed={showReading}>
             {showReading ? <EyeOff /> : <Eye />}
-            {showReading ? "Hide furigana" : "Furigana"}
+            {showReading ? ui("Hide furigana") : ui("Furigana")}
           </Button>
         ) : null}
       </div>

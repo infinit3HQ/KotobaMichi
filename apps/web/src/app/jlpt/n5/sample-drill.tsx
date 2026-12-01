@@ -1,5 +1,6 @@
 "use client";
 
+import { useLocale } from "@/components/organisms/locale-provider";
 import { useState } from "react";
 import { Button } from "@/components/atoms/button";
 import { track } from "@/lib/analytics/posthog";
@@ -11,6 +12,7 @@ const questions = [
 ];
 
 export function SampleDrill() {
+  const { ui } = useLocale();
   const [answers, setAnswers] = useState<Record<string, string>>({});
   function answer(word: string, choice: string) {
     if (Object.keys(answers).length === 0) track("study_sample_started", { level: "N5" });
@@ -18,7 +20,7 @@ export function SampleDrill() {
   }
   return (
     <section className="space-y-4">
-      <h2 className="text-xl font-semibold">What do these words mean?</h2>
+      <h2 className="text-xl font-semibold">{ui("What do these words mean?")}</h2>
       <div className="grid gap-4 md:grid-cols-3">
         {questions.map(({ word, reading, choices, answer: meaning }) => (
           <fieldset key={word} className="rounded-xl border bg-card p-4">
@@ -26,11 +28,11 @@ export function SampleDrill() {
             <div className="flex flex-wrap gap-2">
               {choices.map((choice) => (
                 <Button key={choice} variant={answers[word] === choice ? "default" : "outline"}
-                  aria-pressed={answers[word] === choice} onClick={() => answer(word, choice)}>{choice}</Button>
+                  aria-pressed={answers[word] === choice} onClick={() => answer(word, choice)}>{ui(choice)}</Button>
               ))}
             </div>
             <p aria-live="polite" className="mt-2 min-h-5 text-sm">
-              {answers[word] && (answers[word] === meaning ? "Correct." : "Try another meaning.")}
+              {answers[word] && (answers[word] === meaning ? ui("Correct.") : ui("Try another meaning."))}
             </p>
           </fieldset>
         ))}

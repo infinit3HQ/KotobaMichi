@@ -44,7 +44,7 @@ export function WordWalkMode({
   soundEnabled,
   speechRate,
 }: WordWalkModeProps) {
-  const { locale } = useLocale();
+  const { ui, locale } = useLocale();
   const [started, setStarted] = useState(false);
   const [finished, setFinished] = useState(false);
   const [index, setIndex] = useState(0);
@@ -164,30 +164,26 @@ export function WordWalkMode({
     return (
       <Card className="w-full gap-5 py-5 sm:py-6">
         <CardHeader className="px-4 sm:px-6">
-          <CardTitle className="text-lg tracking-tight">Walk through a topic</CardTitle>
-          <CardDescription>
-            Go through every word in a topic and pick its meaning from four choices. There is no timer.
-          </CardDescription>
+          <CardTitle className="text-lg tracking-tight">{ui("Walk through a topic")}</CardTitle>
+          <CardDescription>{ui("Go through every word in a topic and pick its meaning from four choices. There is no timer.")}</CardDescription>
         </CardHeader>
         <CardContent className="space-y-5 px-4 sm:px-6">
           <TopicSelect
             value={selectedTopic}
             onValueChange={onSelectTopic}
-            allLabel="All topics"
+            allLabel={ui("All topics")}
             allCount={levelWords.length}
             topics={topics}
           />
           <StatRow
             items={[
-              { label: "Time", value: "None" },
-              { label: "Words", value: wordPool.length },
-              { label: "Choices", value: 4 },
+              { label: ui("Time"), value: ui("None") },
+              { label: ui("Words"), value: wordPool.length },
+              { label: ui("Choices"), value: 4 },
             ]}
           />
           <Button className="w-full sm:w-auto" onClick={startWalk} disabled={wordPool.length === 0}>
-            <Repeat />
-            Start walk
-          </Button>
+            <Repeat />{ui("Start walk")}</Button>
         </CardContent>
       </Card>
     );
@@ -198,27 +194,22 @@ export function WordWalkMode({
     return (
       <Card className="w-full gap-5 py-5 sm:py-6">
         <CardHeader className="px-4 sm:px-6">
-          <CardTitle className="text-lg tracking-tight">Walk complete</CardTitle>
+          <CardTitle className="text-lg tracking-tight">{ui("Walk complete")}</CardTitle>
           <CardDescription>
-            {correctCount} of {order.length} correct.
-          </CardDescription>
+            {ui("{0} of {1}", correctCount, order.length)} {ui("correct.")}</CardDescription>
         </CardHeader>
         <CardContent className="space-y-5 px-4 sm:px-6">
           <StatRow
             items={[
-              { label: "Correct", value: correctCount },
-              { label: "Words", value: order.length },
-              { label: "Accuracy", value: `${accuracy}%` },
+              { label: ui("Correct"), value: correctCount },
+              { label: ui("Words"), value: order.length },
+              { label: ui("Accuracy"), value: `${accuracy}%` },
             ]}
           />
           <div className="flex flex-col gap-2 sm:flex-row">
-            <Button variant="outline" className="sm:flex-1" onClick={() => setStarted(false)}>
-              Change topic
-            </Button>
+            <Button variant="outline" className="sm:flex-1" onClick={() => setStarted(false)}>{ui("Change topic")}</Button>
             <Button className="sm:flex-1" onClick={startWalk}>
-              <RotateCcw />
-              Walk again
-            </Button>
+              <RotateCcw />{ui("Walk again")}</Button>
           </div>
         </CardContent>
       </Card>
@@ -236,17 +227,15 @@ export function WordWalkMode({
         <div className="flex items-center justify-between gap-3">
           <span className="min-w-0 truncate text-sm text-muted-foreground">
             {selectedLevel}
-            {selectedTopic !== "All" ? ` · ${selectedTopic}` : ""}
+            {selectedTopic !== "All" ? ` · ${ui(selectedTopic)}` : ""}
             <span className="mx-1.5" aria-hidden>·</span>
             <span className="font-mono tabular-nums text-foreground">
               {index + 1} / {order.length}
             </span>
           </span>
-          <Button variant="ghost" size="sm" onClick={() => setStarted(false)}>
-            Change topic
-          </Button>
+          <Button variant="ghost" size="sm" onClick={() => setStarted(false)}>{ui("Change topic")}</Button>
         </div>
-        <Progress value={(index / Math.max(order.length, 1)) * 100} aria-label={`Word ${index + 1} of ${order.length}`} className="h-1.5" />
+        <Progress value={(index / Math.max(order.length, 1)) * 100} aria-label={ui("Word {0} of {1}", index + 1, order.length)} className="h-1.5" />
       </div>
 
       <Card className="gap-5 py-5 sm:py-6">
@@ -278,7 +267,7 @@ export function WordWalkMode({
             <AnswerFeedback
               correct={pickedId === current.id}
               answer={gloss(current)}
-              nextLabel={index + 1 >= order.length ? "See results" : "Next"}
+              nextLabel={index + 1 >= order.length ? ui("See results") : ui("Next")}
               onNext={continueWalk}
             />
           )}

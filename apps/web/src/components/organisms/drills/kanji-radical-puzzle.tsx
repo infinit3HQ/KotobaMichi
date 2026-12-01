@@ -67,7 +67,7 @@ export function KanjiRadicalPuzzle({ pool, soundEnabled, speechRate, selectedLev
   const [isCorrect, setIsCorrect] = useState(false);
   const [score, setScore] = useState(0);
   const [attempts, setAttempts] = useState(0);
-  const { locale } = useLocale();
+  const { ui, locale } = useLocale();
 
   const currentKanji = puzzlePool[currentIndex % (puzzlePool.length || 1)];
   const optionBank = useMemo(() => buildOptionBank(currentKanji, pool), [currentKanji, pool]);
@@ -119,8 +119,8 @@ export function KanjiRadicalPuzzle({ pool, soundEnabled, speechRate, selectedLev
     return (
       <EmptyState
         icon={Puzzle}
-        title="No parts puzzles yet"
-        description={`No ${selectedLevel} kanji have two or more parts to build from.`}
+        title={ui("No parts puzzles yet")}
+        description={ui("No {0} kanji have two or more parts to build from.", selectedLevel)}
       />
     );
   }
@@ -130,23 +130,23 @@ export function KanjiRadicalPuzzle({ pool, soundEnabled, speechRate, selectedLev
   return (
     <DrillCard className="w-full">
       <DrillProgress
-        label="Kanji"
+        label={ui("Kanji")}
         current={(currentIndex % puzzlePool.length) + 1}
         total={puzzlePool.length}
-        meta={`Score ${score}/${attempts}`}
+        meta={ui("Score {0}/{1}", score, attempts)}
       />
 
       <div className="space-y-1 text-center">
         <p className="font-jp text-5xl font-bold">{currentKanji.character}</p>
         <p className="text-sm text-muted-foreground">{kanjiMeaningText(locale, currentKanji)}</p>
         <h3 className="pt-2 font-semibold tracking-tight">
-          Pick the {currentKanji.radicals.length} parts that make this kanji.
+          {ui("Pick the {0} parts that make this kanji.", currentKanji.radicals.length)}
         </h3>
       </div>
 
       <div className="flex min-h-14 flex-wrap items-center justify-center gap-2 rounded-lg bg-muted/50 p-3">
         {selectedRadicals.length === 0 ? (
-          <span className="text-sm text-muted-foreground">Your picks show up here</span>
+          <span className="text-sm text-muted-foreground">{ui("Your picks show up here")}</span>
         ) : (
           selectedRadicals.map((rad) => (
             <span
@@ -176,14 +176,14 @@ export function KanjiRadicalPuzzle({ pool, soundEnabled, speechRate, selectedLev
 
       {isAnswered ? (
         <div className="space-y-3">
-          <FeedbackBanner correct={isCorrect} title={isCorrect ? "Correct." : "Not quite."}>
+          <FeedbackBanner correct={isCorrect} title={isCorrect ? ui("Correct.") : ui("Not quite.")}>
             <span className="font-jp">{currentKanji.character}</span> ={" "}
             {currentKanji.radicals
               .map((r) => `${r.character} (${radicalMeaningText(locale, r)})`)
               .join(" + ")}
           </FeedbackBanner>
           {currentKanji.mnemonic ? (
-            <ExplanationBlock title="Memory hint">
+            <ExplanationBlock title={ui("Memory hint")}>
               <p className="leading-relaxed text-muted-foreground">{lessonText(locale, currentKanji.mnemonic)}</p>
             </ExplanationBlock>
           ) : null}
@@ -193,18 +193,15 @@ export function KanjiRadicalPuzzle({ pool, soundEnabled, speechRate, selectedLev
       <DrillFooter
         start={
           <Button type="button" variant="ghost" onClick={handleRestart}>
-            <RotateCcw /> Restart
-          </Button>
+            <RotateCcw /> {ui("Restart")}</Button>
         }
         end={
           isAnswered ? (
-            <Button type="button" onClick={handleNext}>
-              Next kanji <ArrowRight />
+            <Button type="button" onClick={handleNext}>{ui("Next kanji")} <ArrowRight />
             </Button>
           ) : (
             <Button type="button" onClick={handleVerify} disabled={selectedRadicals.length === 0}>
-              <CheckCircle2 /> Check
-            </Button>
+              <CheckCircle2 /> {ui("Check")}</Button>
           )
         }
       />

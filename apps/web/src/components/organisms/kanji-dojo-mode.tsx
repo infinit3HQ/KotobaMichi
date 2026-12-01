@@ -1,5 +1,6 @@
 "use client";
 
+import { useLocale } from "@/components/organisms/locale-provider";
 import { useMemo, useState } from "react";
 import { SegmentedControl } from "@/components/molecules/segmented-control";
 import { ALL_JLPT_KANJI_MASTER } from "@/data/kanji-master";
@@ -17,6 +18,7 @@ interface KanjiDojoModeProps {
 type KanjiSubMode = "cards" | "puzzle";
 
 export function KanjiDojoMode({ selectedLevel, soundEnabled, speechRate }: KanjiDojoModeProps) {
+  const { ui } = useLocale();
   const [subMode, setSubMode] = useState<KanjiSubMode>("cards");
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedKanjiId, setSelectedKanjiId] = useState<string | null>(null);
@@ -57,16 +59,16 @@ export function KanjiDojoMode({ selectedLevel, soundEnabled, speechRate }: Kanji
           <SegmentedControl<KanjiSubMode>
             value={subMode}
             onValueChange={setSubMode}
-            ariaLabel="Kanji practice type"
+            ariaLabel={ui("Kanji practice type")}
             fullWidth
             className="sm:w-fit"
             options={[
-              { value: "cards", label: "Browse" },
-              { value: "puzzle", label: "Parts puzzle" },
+              { value: "cards", label: ui("Browse") },
+              { value: "puzzle", label: ui("Parts puzzle") },
             ]}
           />
         }
-        meta={`${selectedLevel} · ${kanjiPool.length} kanji`}
+        meta={ui("{0} · {1} kanji", selectedLevel, kanjiPool.length)}
       />
 
       {subMode === "cards" ? (

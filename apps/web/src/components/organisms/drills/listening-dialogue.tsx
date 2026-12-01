@@ -32,7 +32,7 @@ type DialogueQuizProps = {
 
 /** 課題理解: listen to a short conversation, then answer a question about it. */
 export function ListeningDialogue({ scenarios, selectedLevel, soundEnabled, speechRate }: DialogueQuizProps) {
-  const { locale } = useLocale();
+  const { ui, locale } = useLocale();
   const [sIndex, setSIndex] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
   const [activeLine, setActiveLine] = useState<number | null>(null);
@@ -104,8 +104,8 @@ export function ListeningDialogue({ scenarios, selectedLevel, soundEnabled, spee
     return (
       <EmptyState
         icon={Headphones}
-        title="No conversations yet"
-        description={`There are no ${selectedLevel} listening conversations. Try the word drill instead.`}
+        title={ui("No conversations yet")}
+        description={ui("There are no {0} listening conversations. Try the word drill instead.", selectedLevel)}
       />
     );
   }
@@ -116,22 +116,22 @@ export function ListeningDialogue({ scenarios, selectedLevel, soundEnabled, spee
   return (
     <DrillCard>
       <DrillProgress
-        label="Conversation"
+        label={ui("Conversation")}
         current={sIndex + 1}
         total={scenarios.length}
-        meta={`Score ${score}/${totalAttempts}`}
+        meta={ui("Score {0}/{1}", score, totalAttempts)}
       />
 
       <div className="space-y-1">
         <div className="flex flex-wrap items-center gap-2">
           <Badge variant="secondary" className="font-jp">聴解</Badge>
-          <Badge variant="outline">{currentScenario.category}</Badge>
+          <Badge variant="outline">{ui(currentScenario.category)}</Badge>
         </div>
-        <h3 className="pt-1 font-semibold tracking-tight">{currentScenario.title}</h3>
+        <h3 className="pt-1 font-semibold tracking-tight">{lessonText(locale, currentScenario.title)}</h3>
       </div>
 
       <div className="space-y-1 rounded-lg bg-muted/50 p-4 text-sm">
-        <p className="text-xs text-muted-foreground">Situation</p>
+        <p className="text-xs text-muted-foreground">{ui("Situation")}</p>
         <p className="font-jp text-base leading-relaxed">{currentScenario.situationJapanese}</p>
         <p className="text-muted-foreground">{lessonText(locale, currentScenario.situationEnglish)}</p>
       </div>
@@ -144,7 +144,7 @@ export function ListeningDialogue({ scenarios, selectedLevel, soundEnabled, spee
           aria-pressed={isPlaying}
         >
           {isPlaying ? <Square /> : <Play />}
-          {isPlaying ? "Stop" : "Play conversation"}
+          {isPlaying ? ui("Stop") : ui("Play conversation")}
         </Button>
         <Button
           type="button"
@@ -152,10 +152,9 @@ export function ListeningDialogue({ scenarios, selectedLevel, soundEnabled, spee
           onClick={() => handlePlayDialogue(SLOW_RATE)}
           disabled={isPlaying}
         >
-          <Volume2 /> Slower
-        </Button>
+          <Volume2 /> {ui("Slower")}</Button>
         <span className="text-sm text-muted-foreground" aria-live="polite">
-          {isPlaying ? "Playing…" : null}
+          {isPlaying ? ui("Playing…") : null}
         </span>
       </div>
 
@@ -184,9 +183,9 @@ export function ListeningDialogue({ scenarios, selectedLevel, soundEnabled, spee
         <div className="space-y-3">
           <FeedbackBanner
             correct={isCorrect}
-            title={isCorrect ? "Correct." : "Not quite. Read the clue and the transcript."}
+            title={isCorrect ? ui("Correct.") : ui("Not quite. Read the clue and the transcript.")}
           />
-          <ExplanationBlock title="Clue">
+          <ExplanationBlock title={ui("Clue")}>
             <p className="leading-relaxed text-muted-foreground">{lessonText(locale, currentScenario.explanation)}</p>
           </ExplanationBlock>
           {showScript ? (
@@ -199,8 +198,7 @@ export function ListeningDialogue({ scenarios, selectedLevel, soundEnabled, spee
         start={
           <>
             <Button type="button" variant="ghost" onClick={handleRestart}>
-              <RotateCcw /> Restart
-            </Button>
+              <RotateCcw /> {ui("Restart")}</Button>
             {isAnswered ? (
               <Button
                 type="button"
@@ -209,14 +207,13 @@ export function ListeningDialogue({ scenarios, selectedLevel, soundEnabled, spee
                 aria-expanded={showScript}
               >
                 {showScript ? <EyeOff /> : <Eye />}
-                {showScript ? "Hide transcript" : "Transcript"}
+                {showScript ? ui("Hide transcript") : ui("Transcript")}
               </Button>
             ) : null}
           </>
         }
         end={
-          <Button type="button" onClick={handleNext} disabled={!isAnswered}>
-            Next <ArrowRight />
+          <Button type="button" onClick={handleNext} disabled={!isAnswered}>{ui("Next")} <ArrowRight />
           </Button>
         }
       />
@@ -233,7 +230,7 @@ function Transcript({
   activeLine: number | null;
   speechRate: number;
 }) {
-  const { locale } = useLocale();
+  const { ui, locale } = useLocale();
   return (
     <div className="space-y-4 rounded-lg border p-3 sm:p-4">
       <ol className="space-y-2">
@@ -256,7 +253,7 @@ function Transcript({
               variant="ghost"
               size="icon"
               onClick={() => speakJapanese(line.japanese, { rate: speechRate })}
-              aria-label="Listen to this line"
+              aria-label={ui("Listen to this line")}
               className="shrink-0"
             >
               <Volume2 />
@@ -267,7 +264,7 @@ function Transcript({
 
       {scenario.vocabulary.length > 0 ? (
         <div className="space-y-2 border-t pt-3">
-          <p className="text-sm font-medium">Key words</p>
+          <p className="text-sm font-medium">{ui("Key words")}</p>
           <ul className="grid gap-x-4 gap-y-1 text-sm sm:grid-cols-2">
             {scenario.vocabulary.map((vocab, idx) => (
               <li key={idx} className="flex flex-wrap items-baseline justify-between gap-x-2">

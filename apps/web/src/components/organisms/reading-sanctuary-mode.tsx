@@ -1,5 +1,6 @@
 "use client";
 
+import { useLocale } from "@/components/organisms/locale-provider";
 import { useMemo, useState } from "react";
 import { SegmentedControl } from "@/components/molecules/segmented-control";
 import { JLPT_READING_PASSAGES } from "@/data/reading";
@@ -18,6 +19,7 @@ interface ReadingSanctuaryModeProps {
 type ReadingView = "passages" | "shadowing";
 
 export function ReadingSanctuaryMode({ selectedLevel, soundEnabled, speechRate }: ReadingSanctuaryModeProps) {
+  const { ui } = useLocale();
   const [viewTab, setViewTab] = useState<ReadingView>("passages");
 
   const passageCount = useMemo(
@@ -27,8 +29,8 @@ export function ReadingSanctuaryMode({ selectedLevel, soundEnabled, speechRate }
 
   const meta =
     viewTab === "passages"
-      ? `${selectedLevel} · ${passageCount} passages`
-      : `${EXAMPLE_SENTENCES.length.toLocaleString()} sentences`;
+      ? ui("{0} · {1} passages", selectedLevel, passageCount)
+      : ui("{0} sentences", EXAMPLE_SENTENCES.length.toLocaleString());
 
   return (
     <div className="space-y-4">
@@ -37,12 +39,12 @@ export function ReadingSanctuaryMode({ selectedLevel, soundEnabled, speechRate }
           <SegmentedControl<ReadingView>
             value={viewTab}
             onValueChange={setViewTab}
-            ariaLabel="Reading practice type"
+            ariaLabel={ui("Reading practice type")}
             fullWidth
             className="sm:w-fit"
             options={[
-              { value: "passages", label: "Passages" },
-              { value: "shadowing", label: "Sentences" },
+              { value: "passages", label: ui("Passages") },
+              { value: "shadowing", label: ui("Sentences") },
             ]}
           />
         }

@@ -12,7 +12,13 @@ export function parseLocale(value: string | undefined | null): Locale | null {
 export function readLocaleCookie(cookie: string): Locale | null {
   for (const part of cookie.split(";")) {
     const [name, ...rest] = part.trim().split("=");
-    if (name === LOCALE_COOKIE) return parseLocale(decodeURIComponent(rest.join("=")));
+    if (name === LOCALE_COOKIE) {
+      try {
+        return parseLocale(decodeURIComponent(rest.join("=")));
+      } catch {
+        return null;
+      }
+    }
   }
   return null;
 }

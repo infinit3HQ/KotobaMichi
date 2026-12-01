@@ -1,5 +1,6 @@
 "use client";
 
+import { useLocale } from "@/components/organisms/locale-provider";
 import { useCallback, useEffect, useState, type DragEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Download, FileUp, Upload } from "lucide-react";
@@ -14,7 +15,7 @@ import { SectionCard } from "@/components/molecules/section-card";
 import { ConfirmDeleteButton } from "@/components/organisms/admin/confirm-delete-button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/atoms/table";
 import { QueryError } from "@/components/organisms/quizzes/query-error";
-import { clearAllWords, fetchImportStats, getApiError, uploadCsv } from "@/lib/api";
+import { apiErrorText, clearAllWords, fetchImportStats, uploadCsv } from "@/lib/api";
 import { cn } from "@/lib/utils";
 import type { CsvImportResponse, ImportStats } from "@/types/api";
 
@@ -39,6 +40,7 @@ function useAutoRefresh(active: boolean, refetch: () => void, onDone: () => void
 }
 
 export function CsvImportManager() {
+  const { ui } = useLocale();
   const qc = useQueryClient();
   const [file, setFile] = useState<File | null>(null);
   const [progress, setProgress] = useState(0);
@@ -58,24 +60,24 @@ export function CsvImportManager() {
       return res;
     },
     onSuccess: (res) => {
-      toast.success(`Imported ${res.imported}/${res.total}. Duplicates: ${res.duplicates}`);
+      toast.success(ui("Imported {0}/{1}. Duplicates: {2}", res.imported, res.total, res.duplicates));
       setFile(null);
       refetchStats();
       qc.invalidateQueries({ queryKey: ["admin", "words"] });
       setAutoRefreshActive(true);
     },
-    onError: (e) => toast.error(getApiError(e).message ?? "Upload failed"),
+    onError: (e) => toast.error(apiErrorText(e, ui("Upload failed"))),
     onSettled: () => setProgress(0),
   });
 
   const clear = useMutation({
     mutationFn: clearAllWords,
     onSuccess: (res) => {
-      toast.success(`Cleared ${res.deletedCount} words`);
+      toast.success(ui("Cleared {0} words", res.deletedCount));
       refetchStats();
       qc.invalidateQueries({ queryKey: ["admin", "words"] });
     },
-    onError: (e) => toast.error(getApiError(e).message ?? "Clear failed"),
+    onError: (e) => toast.error(apiErrorText(e, ui("Clear failed"))),
   });
 
   const stopEvent = (e: DragEvent<HTMLDivElement>) => {
@@ -85,15 +87,15 @@ export function CsvImportManager() {
 
   return (
     <SectionCard
-      title="CSV import"
-      description="Add many words at once from a spreadsheet."
+      title={ui("CSV import")}
+      description={ui("Add many words at once from a spreadsheet.")}
       action={
         <ConfirmDeleteButton
           size="default"
-          label={clear.isPending ? "Clearing…" : "Clear all words"}
-          title="Clear every word?"
-          description="This deletes the whole dictionary. This can't be undone."
-          confirmLabel="Clear all words"
+          label={clear.isPending ? ui("Clearing…") : ui("Clear all words")}
+          title={ui("Clear every word?")}
+          description={ui("This deletes the whole dictionary. This can't be undone.")}
+          confirmLabel={ui("Clear all words")}
           onConfirm={() => clear.mutate()}
           disabled={clear.isPending}
         />
@@ -101,7 +103,7 @@ export function CsvImportManager() {
     >
       <div className="space-y-6">
         <div className="space-y-3">
-          <Label htmlFor="csv-file">Upload CSV</Label>
+          <Label htmlFor="csv-file">{ui("Upload CSV")}</Label>
           <div
             className={cn(
               "flex flex-col items-center justify-center gap-2 rounded-lg border border-dashed p-6 text-center transition-colors",
@@ -121,10 +123,10 @@ export function CsvImportManager() {
               const dropped = e.dataTransfer.files?.[0];
               if (dropped) setFile(dropped);
             }}
-            aria-label="Drag and drop CSV file here"
+            aria-label={ui("Drag and drop CSV file here")}
           >
             <FileUp className="size-5 text-muted-foreground" />
-            <p className="text-sm font-medium">Drag a CSV file here, or choose one</p>
+            <p className="text-sm font-medium">{ui("Drag a CSV file here, or choose one")}</p>
             <Input
               id="csv-file"
               type="file"
@@ -135,31 +137,27 @@ export function CsvImportManager() {
                 if (picked) setFile(picked);
               }}
             />
-            {file ? <p className="text-xs break-all text-muted-foreground">Selected: {file.name}</p> : null}
+            {file ? <p className="text-xs break-all text-muted-foreground">{ui("Selected:")} {file.name}</p> : null}
           </div>
-          <p className="text-xs text-muted-foreground">
-            Columns: Kanji (optional), Hiragana, English, PronunciationURL. Save as UTF-8 without BOM.
-          </p>
+          <p className="text-xs text-muted-foreground">{ui("Columns: Kanji (optional), Hiragana, English, PronunciationURL. Save as UTF-8 without BOM.")}</p>
           <div className="flex flex-wrap items-center gap-2">
             <Button onClick={() => file && upload.mutate(file)} disabled={!file || upload.isPending}>
               <Upload />
-              {upload.isPending ? "Uploading…" : "Upload"}
+              {upload.isPending ? ui("Uploading…") : ui("Upload")}
             </Button>
             <Button asChild variant="outline">
               <a href="/csv-example.csv" download>
-                <Download />
-                Example CSV
-              </a>
+                <Download />{ui("Example CSV")}</a>
             </Button>
           </div>
-          {upload.isPending ? <Progress value={progress} aria-label="Upload progress" /> : null}
+          {upload.isPending ? <Progress value={progress} aria-label={ui("Upload progress")} /> : null}
           {upload.data ? <ImportResult result={upload.data} /> : null}
         </div>
 
         <div className="space-y-3">
           <SectionHeading
-            title="Import stats"
-            meta={autoRefreshActive ? "Refreshing for 30 seconds…" : null}
+            title={ui("Import stats")}
+            meta={autoRefreshActive ? ui("Refreshing for 30 seconds…") : null}
           />
           {statsQuery.isLoading ? (
             <div className="grid gap-3 sm:grid-cols-3" aria-hidden>
@@ -168,11 +166,11 @@ export function CsvImportManager() {
               ))}
             </div>
           ) : statsQuery.isError ? (
-            <QueryError title="Couldn't load import stats" onRetry={() => refetchStats()} retryLabel="Try again" />
+            <QueryError title={ui("Couldn't load import stats")} onRetry={() => refetchStats()} retryLabel={ui("Try again")} />
           ) : statsQuery.data ? (
             <ImportStatsGrid stats={statsQuery.data} />
           ) : (
-            <p className="text-sm text-muted-foreground">No stats available.</p>
+            <p className="text-sm text-muted-foreground">{ui("No stats available.")}</p>
           )}
         </div>
       </div>
@@ -181,11 +179,12 @@ export function CsvImportManager() {
 }
 
 function ImportStatsGrid({ stats }: { stats: ImportStats }) {
+  const { ui } = useLocale();
   const items = [
-    { label: "Total words", value: stats.totalWords.toLocaleString() },
-    { label: "Recent imports", value: stats.recentImports.toLocaleString() },
+    { label: ui("Total words"), value: stats.totalWords.toLocaleString() },
+    { label: ui("Recent imports"), value: stats.recentImports.toLocaleString() },
     {
-      label: "Last import",
+      label: ui("Last import"),
       value: stats.lastImportTime ? new Date(stats.lastImportTime).toLocaleString() : "—",
     },
   ];
@@ -202,18 +201,18 @@ function ImportStatsGrid({ stats }: { stats: ImportStats }) {
 }
 
 function ImportResult({ result }: { result: CsvImportResponse }) {
+  const { ui } = useLocale();
   return (
     <div className="space-y-3">
-      <p className="text-sm text-muted-foreground tabular-nums">
-        Imported {result.imported}/{result.total} · Duplicates {result.duplicates} · Errors {result.errors}
+      <p className="text-sm text-muted-foreground tabular-nums">{ui("Imported")} {result.imported}/{result.total} {ui("· Duplicates")} {result.duplicates} {ui("· Errors")} {result.errors}
       </p>
       {result.errors > 0 && result.errorDetails?.length ? (
         <div className="rounded-lg border border-border">
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead className="w-20">Row</TableHead>
-                <TableHead>Error</TableHead>
+                <TableHead className="w-20">{ui("Row")}</TableHead>
+                <TableHead>{ui("Error")}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>

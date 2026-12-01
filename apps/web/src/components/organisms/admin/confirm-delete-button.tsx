@@ -1,5 +1,6 @@
 "use client";
 
+import { useLocale } from "@/components/organisms/locale-provider";
 import { Trash2 } from "lucide-react";
 import {
   AlertDialog,
@@ -19,7 +20,7 @@ export function ConfirmDeleteButton({
   label,
   title,
   description,
-  confirmLabel = "Delete",
+  confirmLabel,
   onConfirm,
   disabled,
   size = "sm",
@@ -34,6 +35,7 @@ export function ConfirmDeleteButton({
   size?: "sm" | "default";
   iconOnly?: boolean;
 }) {
+  const { ui } = useLocale();
   return (
     <AlertDialog>
       <AlertDialogTrigger asChild>
@@ -54,9 +56,9 @@ export function ConfirmDeleteButton({
           <AlertDialogDescription>{description}</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel>Cancel</AlertDialogCancel>
+          <AlertDialogCancel>{ui("Cancel")}</AlertDialogCancel>
           <AlertDialogAction className={buttonVariants({ variant: "destructive" })} onClick={onConfirm}>
-            {confirmLabel}
+            {confirmLabel ?? ui("Delete")}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

@@ -13,6 +13,7 @@ describe("locale cookie", () => {
     expect(readLocaleCookie("a=1; kotoba-locale=si; b=2")).toBe("si");
     expect(readLocaleCookie("a=1")).toBeNull();
     expect(readLocaleCookie("kotoba-locale=xx")).toBeNull();
+    expect(readLocaleCookie("kotoba-locale=%")).toBeNull();
   });
 
   it("writes a cookie it can read back", () => {

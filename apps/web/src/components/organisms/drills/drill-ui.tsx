@@ -1,5 +1,6 @@
 "use client";
 
+import { useLocale } from "@/components/organisms/locale-provider";
 import type { ReactNode } from "react";
 import { CheckCircle2, Search, X, XCircle } from "lucide-react";
 import { Button } from "@/components/atoms/button";
@@ -39,6 +40,7 @@ export function DrillProgress({
   total: number;
   meta?: ReactNode;
 }) {
+  const { ui } = useLocale();
   const value = total > 0 ? Math.min(100, Math.round((current / total) * 100)) : 0;
   return (
     <div className="space-y-2">
@@ -48,7 +50,7 @@ export function DrillProgress({
         </span>
         {meta ? <span className="tabular-nums text-muted-foreground">{meta}</span> : null}
       </div>
-      <Progress value={value} aria-label={`${label} ${current} of ${total}`} className="h-1.5" />
+      <Progress value={value} aria-label={ui("{0} {1} of {2}", label, current, total)} className="h-1.5" />
     </div>
   );
 }
@@ -90,6 +92,7 @@ export function AnswerOption({
   className?: string;
   children: ReactNode;
 }) {
+  const { ui } = useLocale();
   return (
     <Button
       type="button"
@@ -106,9 +109,9 @@ export function AnswerOption({
     >
       <span className="min-w-0 break-words">{children}</span>
       {state === "correct" ? (
-        <CheckCircle2 className="text-chart-3" aria-label="Correct answer" />
+        <CheckCircle2 className="text-chart-3" aria-label={ui("Correct answer")} />
       ) : state === "incorrect" ? (
-        <XCircle className="text-destructive" aria-label="Your answer" />
+        <XCircle className="text-destructive" aria-label={ui("Your answer")} />
       ) : marker != null ? (
         <span className="shrink-0 font-mono text-xs text-muted-foreground">{marker}</span>
       ) : null}
@@ -193,6 +196,7 @@ export function DrillSearch({
   ariaLabel: string;
   className?: string;
 }) {
+  const { ui } = useLocale();
   return (
     <div className={cn("relative w-full sm:w-72", className)}>
       <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
@@ -209,7 +213,7 @@ export function DrillSearch({
           variant="ghost"
           size="icon"
           onClick={() => onChange("")}
-          aria-label="Clear search"
+          aria-label={ui("Clear search")}
           className="absolute top-1/2 right-0.5 size-8 -translate-y-1/2 text-muted-foreground"
         >
           <X />

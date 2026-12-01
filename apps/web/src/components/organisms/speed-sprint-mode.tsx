@@ -38,7 +38,7 @@ export function SpeedSprintMode({
   soundEnabled,
   speechRate,
 }: SpeedSprintModeProps) {
-  const { locale } = useLocale();
+  const { ui, locale } = useLocale();
   const { user, due, record, savePlace } = useLearning(selectedLevel);
   const [gameState, setGameState] = useState<"idle" | "playing" | "gameover">("idle");
   const [timeLeft, setTimeLeft] = useState(60);
@@ -168,30 +168,26 @@ export function SpeedSprintMode({
     return (
       <Card className="w-full gap-5 py-5 sm:py-6">
         <CardHeader className="px-4 sm:px-6">
-          <CardTitle className="text-lg tracking-tight">60-second word sprint</CardTitle>
-          <CardDescription>
-            Hear a word and pick its meaning before the clock runs out. Each correct answer in a row adds a bonus.
-          </CardDescription>
+          <CardTitle className="text-lg tracking-tight">{ui("60-second word sprint")}</CardTitle>
+          <CardDescription>{ui("Hear a word and pick its meaning before the clock runs out. Each correct answer in a row adds a bonus.")}</CardDescription>
         </CardHeader>
         <CardContent className="space-y-5 px-4 sm:px-6">
           <TopicSelect
             value={selectedTopic}
             onValueChange={onSelectTopic}
-            allLabel="All topics"
+            allLabel={ui("All topics")}
             allCount={levelWords.length}
             topics={topics}
           />
           <StatRow
             items={[
-              { label: "Time", value: "60s" },
-              { label: "Words", value: wordPool.length },
-              { label: "Choices", value: 4 },
+              { label: ui("Time"), value: "60s" },
+              { label: ui("Words"), value: wordPool.length },
+              { label: ui("Choices"), value: 4 },
             ]}
           />
           <Button className="w-full sm:w-auto" onClick={startGame} disabled={wordPool.length === 0}>
-            <Zap />
-            Start sprint
-          </Button>
+            <Zap />{ui("Start sprint")}</Button>
         </CardContent>
       </Card>
     );
@@ -203,23 +199,22 @@ export function SpeedSprintMode({
     return (
       <Card className="w-full gap-5 py-5 sm:py-6">
         <CardHeader className="px-4 sm:px-6">
-          <CardTitle className="text-lg tracking-tight">Sprint finished</CardTitle>
-          <CardDescription>
-            You answered {history.length} {history.length === 1 ? "word" : "words"}.
+          <CardTitle className="text-lg tracking-tight">{ui("Sprint finished")}</CardTitle>
+          <CardDescription>{ui("You answered")} {history.length} {history.length === 1 ? ui("word") : ui("words")}.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-5 px-4 sm:px-6">
           <StatRow
             items={[
-              { label: "Score", value: score },
-              { label: "Best streak", value: highestStreak },
-              { label: "Accuracy", value: `${accuracy}%` },
+              { label: ui("Score"), value: score },
+              { label: ui("Best streak"), value: highestStreak },
+              { label: ui("Accuracy"), value: `${accuracy}%` },
             ]}
           />
 
           {history.length > 0 ? (
             <div className="space-y-2">
-              <p className="text-sm font-medium">Words practised</p>
+              <p className="text-sm font-medium">{ui("Words practised")}</p>
               <ul className="max-h-60 space-y-1.5 overflow-y-auto pr-1">
                 {history.map((item, idx) => (
                   <li
@@ -231,9 +226,9 @@ export function SpeedSprintMode({
                   >
                     <div className="flex min-w-0 items-center gap-2">
                       {item.isCorrect ? (
-                        <CheckCircle2 className="size-4 shrink-0 text-chart-3" aria-label="Correct" />
+                        <CheckCircle2 className="size-4 shrink-0 text-chart-3" aria-label={ui("Correct")} />
                       ) : (
-                        <XCircle className="size-4 shrink-0 text-destructive" aria-label="Wrong" />
+                        <XCircle className="size-4 shrink-0 text-destructive" aria-label={ui("Wrong")} />
                       )}
                       <span lang="ja" className="font-jp font-medium">{item.word.kanji || item.word.hiragana}</span>
                       <span className="truncate text-xs text-muted-foreground">
@@ -244,7 +239,7 @@ export function SpeedSprintMode({
                       variant="ghost"
                       size="icon"
                       className="size-8 shrink-0"
-                      aria-label="Listen"
+                      aria-label={ui("Listen")}
                       onClick={() => speakJapanese(item.word.kanji || item.word.hiragana, { rate: speechRate })}
                     >
                       <Volume2 />
@@ -256,13 +251,9 @@ export function SpeedSprintMode({
           ) : null}
 
           <div className="flex flex-col gap-2 sm:flex-row">
-            <Button variant="outline" className="sm:flex-1" onClick={() => setGameState("idle")}>
-              Change topic
-            </Button>
+            <Button variant="outline" className="sm:flex-1" onClick={() => setGameState("idle")}>{ui("Change topic")}</Button>
             <Button className="sm:flex-1" onClick={startGame}>
-              <RotateCcw />
-              Play again
-            </Button>
+              <RotateCcw />{ui("Play again")}</Button>
           </div>
         </CardContent>
       </Card>
@@ -282,15 +273,13 @@ export function SpeedSprintMode({
           </span>
           <span className="flex items-center gap-1.5 text-muted-foreground">
             <Flame className={cn("size-4", streak > 0 && "text-primary")} />
-            <span className="tabular-nums">{streak}</span> in a row
-          </span>
-          <span className="text-muted-foreground">
-            Score <span className="font-mono font-semibold tabular-nums text-foreground">{score}</span>
+            <span className="tabular-nums">{streak}</span> {ui("in a row")}</span>
+          <span className="text-muted-foreground">{ui("Score")} <span className="font-mono font-semibold tabular-nums text-foreground">{score}</span>
           </span>
         </div>
         <Progress
           value={(timeLeft / 60) * 100}
-          aria-label={`${timeLeft} seconds left`}
+          aria-label={ui("{0} seconds left", timeLeft)}
           className={cn("h-1.5", timeLeft <= 10 && "bg-destructive/20 [&>[data-slot=progress-indicator]]:bg-destructive")}
         />
       </div>
@@ -307,8 +296,8 @@ export function SpeedSprintMode({
               onListen={() => speakJapanese(currentWord.kanji || currentWord.hiragana, { rate: speechRate })}
               meta={
                 <>
-                  <Badge variant="outline">{currentWord.topic}</Badge>
-                  <Badge variant="secondary">{currentWord.partOfSpeech}</Badge>
+                  <Badge variant="outline">{ui(currentWord.topic)}</Badge>
+                  <Badge variant="secondary">{ui(currentWord.partOfSpeech)}</Badge>
                 </>
               }
             />
@@ -331,7 +320,7 @@ export function SpeedSprintMode({
               <AnswerFeedback
                 correct={selectedAnswer === currentWord.english}
                 answer={lessonText(locale, currentWord.english)}
-                nextLabel="Next"
+                nextLabel={ui("Next")}
                 onNext={() => generateQuestion()}
               />
             )}

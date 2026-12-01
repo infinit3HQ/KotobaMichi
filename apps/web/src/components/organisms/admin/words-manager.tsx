@@ -1,5 +1,6 @@
 "use client";
 
+import { useLocale } from "@/components/organisms/locale-provider";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { BookOpen, Pencil, Plus } from "lucide-react";
@@ -20,7 +21,7 @@ import {
 import { TableSkeleton } from "@/components/organisms/admin/data-table";
 import { EMPTY_WORD, WordFormDialog, type WordFormValues } from "@/components/organisms/admin/word-form-dialog";
 import { QueryError } from "@/components/organisms/quizzes/query-error";
-import { api, getApiError } from "@/lib/api";
+import { api, apiErrorText } from "@/lib/api";
 import type { Word, WordsListResponse } from "@/types/api";
 
 const LIMIT = 20;
@@ -38,14 +39,15 @@ function toFormValues(word: Word): WordFormValues {
 }
 
 function useWordMutations() {
+  const { ui } = useLocale();
   const qc = useQueryClient();
   const refresh = () => qc.invalidateQueries({ queryKey: ["admin", "words"] });
-  const fail = (fallback: string) => (e: unknown) => toast.error(getApiError(e).message ?? fallback);
+  const fail = (fallback: string) => (e: unknown) => toast.error(apiErrorText(e, ui(fallback)));
 
   const create = useMutation({
     mutationFn: async (payload: WordFormValues) => (await api.post<Word>("/words", payload)).data,
     onSuccess: () => {
-      toast.success("Word added");
+      toast.success(ui("Word added"));
       refresh();
     },
     onError: fail("Failed to add"),
@@ -54,7 +56,7 @@ function useWordMutations() {
     mutationFn: async ({ id, data }: { id: string; data: Partial<Word> }) =>
       (await api.patch<Word>(`/words/${id}`, data)).data,
     onSuccess: () => {
-      toast.success("Word updated");
+      toast.success(ui("Word updated"));
       refresh();
     },
     onError: fail("Failed to update"),
@@ -62,7 +64,7 @@ function useWordMutations() {
   const remove = useMutation({
     mutationFn: async (id: string) => (await api.delete(`/words/${id}`)).data,
     onSuccess: () => {
-      toast.success("Word deleted");
+      toast.success(ui("Word deleted"));
       refresh();
     },
     onError: fail("Failed to delete"),
@@ -71,6 +73,7 @@ function useWordMutations() {
 }
 
 export function WordsManager() {
+  const { ui } = useLocale();
   const [page, setPage] = useState(1);
   const query = useQuery({
     queryKey: ["admin", "words", { page, limit: LIMIT }],
@@ -82,19 +85,17 @@ export function WordsManager() {
 
   return (
     <SectionCard
-      title="Words"
-      description={pagination ? `${pagination.total} words in the dictionary` : "Vocabulary used across the app"}
+      title={ui("Words")}
+      description={pagination ? ui("{0} words in the dictionary", pagination.total) : ui("Vocabulary used across the app")}
       action={
         <WordFormDialog
-          title="Add word"
+          title={ui("Add word")}
           initial={EMPTY_WORD}
           submitting={create.isPending}
           onSubmit={(values) => create.mutate(values)}
           trigger={
             <Button>
-              <Plus />
-              Add word
-            </Button>
+              <Plus />{ui("Add word")}</Button>
           }
         />
       }
@@ -102,19 +103,19 @@ export function WordsManager() {
       {query.isLoading ? (
         <TableSkeleton columns={4} />
       ) : query.isError ? (
-        <QueryError title="Couldn't load words" onRetry={() => query.refetch()} retryLabel="Try again" />
+        <QueryError title={ui("Couldn't load words")} onRetry={() => query.refetch()} retryLabel={ui("Try again")} />
       ) : !query.data || query.data.words.length === 0 ? (
-        <EmptyState icon={BookOpen} title="No words yet" description="Add a word or import a CSV file." />
+        <EmptyState icon={BookOpen} title={ui("No words yet")} description={ui("Add a word or import a CSV file.")} />
       ) : (
         <div className="space-y-3">
           <Table className="min-w-[40rem]">
             <TableHeader>
               <TableRow>
-                <TableHead>Word</TableHead>
-                <TableHead>English</TableHead>
-                <TableHead>Level</TableHead>
-                <TableHead>Audio</TableHead>
-                <TableHead className="text-right">Actions</TableHead>
+                <TableHead>{ui("Word")}</TableHead>
+                <TableHead>{ui("English")}</TableHead>
+                <TableHead>{ui("Level")}</TableHead>
+                <TableHead>{ui("Audio")}</TableHead>
+                <TableHead className="text-right">{ui("Actions")}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -134,21 +135,21 @@ export function WordsManager() {
                   <TableCell>
                     <div className="flex justify-end gap-1">
                       <WordFormDialog
-                        title="Edit word"
+                        title={ui("Edit word")}
                         initial={toFormValues(word)}
                         submitting={update.isPending}
                         onSubmit={(data) => update.mutate({ id: word.id, data })}
                         trigger={
-                          <Button variant="ghost" size="icon" aria-label="Edit word">
+                          <Button variant="ghost" size="icon" aria-label={ui("Edit word")}>
                             <Pencil />
                           </Button>
                         }
                       />
                       <ConfirmDeleteButton
                         iconOnly
-                        label="Delete word"
-                        title="Delete this word?"
-                        description="This removes it from the dictionary. This can't be undone."
+                        label={ui("Delete word")}
+                        title={ui("Delete this word?")}
+                        description={ui("This removes it from the dictionary. This can't be undone.")}
                         onConfirm={() => remove.mutate(word.id)}
                         disabled={remove.isPending}
                       />
@@ -159,16 +160,11 @@ export function WordsManager() {
             </TableBody>
           </Table>
           <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3">
-            <span className="text-sm text-muted-foreground tabular-nums">
-              Page {pagination?.page ?? page} of {totalPages}
+            <span className="text-sm text-muted-foreground tabular-nums">{ui("Page")} {ui("{0} of {1}", pagination?.page ?? page, totalPages)}
             </span>
             <div className="flex gap-2">
-              <Button variant="outline" onClick={() => setPage((p) => Math.max(1, p - 1))} disabled={page <= 1}>
-                Previous
-              </Button>
-              <Button variant="outline" onClick={() => setPage((p) => p + 1)} disabled={page >= totalPages}>
-                Next
-              </Button>
+              <Button variant="outline" onClick={() => setPage((p) => Math.max(1, p - 1))} disabled={page <= 1}>{ui("Previous")}</Button>
+              <Button variant="outline" onClick={() => setPage((p) => p + 1)} disabled={page >= totalPages}>{ui("Next")}</Button>
             </div>
           </div>
         </div>

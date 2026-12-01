@@ -1,5 +1,6 @@
 "use client";
 
+import { useLocale } from "@/components/organisms/locale-provider";
 import { useState, type ReactNode } from "react";
 import { Button } from "@/components/atoms/button";
 import {
@@ -50,6 +51,7 @@ export function WordFormDialog({
   submitting?: boolean;
   onSubmit: (values: WordFormValues) => void;
 }) {
+  const { ui } = useLocale();
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState<WordFormValues>(initial);
 
@@ -64,25 +66,23 @@ export function WordFormDialog({
       <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
-          <DialogDescription>Hiragana and English are required.</DialogDescription>
+          <DialogDescription>{ui("Hiragana and English are required.")}</DialogDescription>
         </DialogHeader>
         <div className="grid gap-3 sm:grid-cols-2">
           {FIELDS.map((field) => (
             <div key={field.key} className="grid gap-1.5">
-              <Label htmlFor={`word-${field.key}`}>{field.label}</Label>
+              <Label htmlFor={`word-${field.key}`}>{ui(field.label)}</Label>
               <Input
                 id={`word-${field.key}`}
                 value={(form[field.key] as string | null) ?? ""}
-                placeholder={field.placeholder}
+                placeholder={field.placeholder && ui(field.placeholder)}
                 onChange={(event) => setForm((prev) => ({ ...prev, [field.key]: event.target.value }))}
               />
             </div>
           ))}
         </div>
         <DialogFooter>
-          <Button variant="outline" onClick={() => setOpen(false)}>
-            Cancel
-          </Button>
+          <Button variant="outline" onClick={() => setOpen(false)}>{ui("Cancel")}</Button>
           <Button
             onClick={() => {
               onSubmit(form);
@@ -90,7 +90,7 @@ export function WordFormDialog({
             }}
             disabled={submitting || !form.hiragana.trim() || !form.english.trim()}
           >
-            {submitting ? "Saving…" : "Save"}
+            {submitting ? ui("Saving…") : ui("Save")}
           </Button>
         </DialogFooter>
       </DialogContent>
