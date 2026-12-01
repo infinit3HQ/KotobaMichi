@@ -15,7 +15,7 @@ export default function AdminPage() {
       <div className="space-y-6 sm:space-y-8">
         <PageHeader eyebrow="管理" title={t.nav.admin} description="Manage vocabulary, public quizzes and CSV imports." />
         <Tabs defaultValue="words" className="gap-4">
-          <TabsList className="w-full sm:w-fit">
+          <TabsList aria-label={t.nav.admin}>
             <TabsTrigger value="words">Words</TabsTrigger>
             <TabsTrigger value="quizzes">Quizzes</TabsTrigger>
             <TabsTrigger value="import">CSV import</TabsTrigger>

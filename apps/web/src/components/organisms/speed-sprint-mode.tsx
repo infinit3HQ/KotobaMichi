@@ -166,7 +166,7 @@ export function SpeedSprintMode({
 
   if (gameState === "idle") {
     return (
-      <Card className="mx-auto w-full max-w-xl gap-5 py-5 sm:py-6">
+      <Card className="w-full gap-5 py-5 sm:py-6">
         <CardHeader className="px-4 sm:px-6">
           <CardTitle className="text-lg tracking-tight">60-second word sprint</CardTitle>
           <CardDescription>
@@ -188,7 +188,7 @@ export function SpeedSprintMode({
               { label: "Choices", value: 4 },
             ]}
           />
-          <Button size="lg" className="w-full" onClick={startGame} disabled={wordPool.length === 0}>
+          <Button className="w-full sm:w-auto" onClick={startGame} disabled={wordPool.length === 0}>
             <Zap />
             Start sprint
           </Button>
@@ -201,7 +201,7 @@ export function SpeedSprintMode({
     const accuracy = history.length > 0 ? Math.round((history.filter((h) => h.isCorrect).length / history.length) * 100) : 0;
 
     return (
-      <Card className="mx-auto w-full max-w-xl gap-5 py-5 sm:py-6">
+      <Card className="w-full gap-5 py-5 sm:py-6">
         <CardHeader className="px-4 sm:px-6">
           <CardTitle className="text-lg tracking-tight">Sprint finished</CardTitle>
           <CardDescription>
@@ -273,7 +273,7 @@ export function SpeedSprintMode({
 
   // ACTIVE GAME PLAYING
   return (
-    <div className="mx-auto w-full max-w-xl space-y-3">
+    <div className="w-full space-y-3">
       <div className="space-y-2">
         <div className="flex items-center justify-between gap-3 text-sm">
           <span className={cn("flex items-center gap-1.5 font-mono font-semibold tabular-nums", timeLeft <= 10 && "text-destructive")}>

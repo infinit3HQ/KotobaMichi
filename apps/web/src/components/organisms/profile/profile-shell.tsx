@@ -20,8 +20,8 @@ export function ProfileShell({ children }: { children: ReactNode }) {
   }, [router]);
 
   return (
-    <div className="mx-auto max-w-2xl space-y-4 sm:space-y-6">
-      <PageHeader title={t.nav.profile} className="pb-4 sm:pb-5" />
+    <div className="space-y-6 sm:space-y-8">
+      <PageHeader title={t.nav.profile} />
       {children}
     </div>
   );

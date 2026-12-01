@@ -10,7 +10,7 @@ export function DashboardGoals() {
   const { data: attempts } = useMockHistory();
 
   return (
-    <div className="mx-auto max-w-3xl space-y-4 sm:space-y-5">
+    <div className="space-y-4 sm:space-y-6">
       <GoalSettingsCard />
       {summary?.goal?.targetLevel ? <ExamCountdown summary={summary} attempts={attempts ?? []} /> : null}
     </div>

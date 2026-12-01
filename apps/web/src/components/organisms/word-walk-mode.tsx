@@ -162,7 +162,7 @@ export function WordWalkMode({
 
   if (!started) {
     return (
-      <Card className="mx-auto w-full max-w-xl gap-5 py-5 sm:py-6">
+      <Card className="w-full gap-5 py-5 sm:py-6">
         <CardHeader className="px-4 sm:px-6">
           <CardTitle className="text-lg tracking-tight">Walk through a topic</CardTitle>
           <CardDescription>
@@ -184,7 +184,7 @@ export function WordWalkMode({
               { label: "Choices", value: 4 },
             ]}
           />
-          <Button size="lg" className="w-full" onClick={startWalk} disabled={wordPool.length === 0}>
+          <Button className="w-full sm:w-auto" onClick={startWalk} disabled={wordPool.length === 0}>
             <Repeat />
             Start walk
           </Button>
@@ -196,7 +196,7 @@ export function WordWalkMode({
   if (finished) {
     const accuracy = order.length > 0 ? Math.round((correctCount / order.length) * 100) : 0;
     return (
-      <Card className="mx-auto w-full max-w-xl gap-5 py-5 sm:py-6">
+      <Card className="w-full gap-5 py-5 sm:py-6">
         <CardHeader className="px-4 sm:px-6">
           <CardTitle className="text-lg tracking-tight">Walk complete</CardTitle>
           <CardDescription>
@@ -231,7 +231,7 @@ export function WordWalkMode({
   const hasReading = Boolean(current.kanji && current.kanji !== current.hiragana);
 
   return (
-    <div className="mx-auto w-full max-w-xl space-y-3">
+    <div className="w-full space-y-3">
       <div className="space-y-2">
         <div className="flex items-center justify-between gap-3">
           <span className="min-w-0 truncate text-sm text-muted-foreground">

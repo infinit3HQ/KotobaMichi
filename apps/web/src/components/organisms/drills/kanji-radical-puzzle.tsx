@@ -128,7 +128,7 @@ export function KanjiRadicalPuzzle({ pool, soundEnabled, speechRate, selectedLev
   const correctChars = currentKanji.radicals.map((r) => r.character);
 
   return (
-    <DrillCard className="mx-auto w-full max-w-2xl">
+    <DrillCard className="w-full">
       <DrillProgress
         label="Kanji"
         current={(currentIndex % puzzlePool.length) + 1}

@@ -51,7 +51,7 @@ export function ChangePasswordCard() {
   return (
     <SectionCard title="Change password" description="Use at least six characters.">
       <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="max-w-md space-y-4">
+        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
           {FIELDS.map((item) => (
             <FormField
               key={item.name}

@@ -188,7 +188,7 @@ export function FlashcardSrsMode({
   const pronounce = () => speakJapanese(word, { rate: speechRate });
 
   return (
-    <div className="mx-auto w-full max-w-xl space-y-4">
+    <div className="w-full space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex gap-2">
           <Button

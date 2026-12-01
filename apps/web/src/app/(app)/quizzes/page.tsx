@@ -68,11 +68,11 @@ export default function QuizListPage() {
         }}
         className="gap-4"
       >
-        <TabsList aria-label={t.quizzes.title} className="h-auto min-h-11 w-full sm:w-fit">
-          <TabsTrigger value="community" className="min-h-9 px-3 whitespace-normal">
+        <TabsList aria-label={t.quizzes.title}>
+          <TabsTrigger value="community">
             {t.quizzes.community}
           </TabsTrigger>
-          <TabsTrigger value="mine" className="min-h-9 px-3 whitespace-normal">
+          <TabsTrigger value="mine">
             {t.quizzes.mine}
           </TabsTrigger>
         </TabsList>

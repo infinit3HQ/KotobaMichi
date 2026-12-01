@@ -71,7 +71,7 @@ function ThemeButton() {
 
   useEffect(() => setMounted(true), []);
 
-  if (!mounted) return <span className="size-9" aria-hidden />;
+  if (!mounted) return <span className="size-(--control-height)" aria-hidden />;
 
   const dark = resolvedTheme === "dark";
   return (
@@ -133,10 +133,10 @@ export function Navbar() {
   return (
     <>
       <header className="sticky top-0 z-40 w-full border-b border-border bg-background/90 backdrop-blur supports-[backdrop-filter]:bg-background/75">
-        <div className="container mx-auto flex h-14 max-w-6xl items-center gap-4 px-4">
+        <div className="app-container flex h-14 items-center gap-3 xl:gap-4">
           <BrandMark signedIn={Boolean(user)} />
 
-          <nav className="ml-4 hidden items-center gap-1 lg:flex" aria-label="Main">
+          <nav className="hidden items-center gap-1 lg:flex xl:ml-4" aria-label="Main">
             {primaryNav.map((item) => {
               const active = isActive(pathname, item.href);
               return (
@@ -145,7 +145,7 @@ export function Navbar() {
                   href={item.href}
                   aria-current={active ? "page" : undefined}
                   className={cn(
-                    "rounded-md px-3 py-1.5 text-sm font-medium transition-colors",
+                    "inline-flex h-(--control-height) items-center rounded-md px-2 text-sm font-medium whitespace-nowrap transition-colors xl:px-3",
                     active ? "bg-muted text-foreground" : "text-muted-foreground hover:text-foreground"
                   )}
                 >
@@ -156,7 +156,7 @@ export function Navbar() {
           </nav>
 
           <div className="ml-auto flex items-center gap-1.5">
-            <LocaleSwitch className="hidden sm:inline-flex" />
+            <LocaleSwitch className="hidden sm:grid" />
             <ThemeButton />
 
             {user ? (
@@ -189,7 +189,7 @@ export function Navbar() {
                 </DropdownMenuContent>
               </DropdownMenu>
             ) : (
-              <Button asChild size="sm">
+              <Button asChild>
                 <Link href="/auth/login">{t.nav.signIn}</Link>
               </Button>
             )}

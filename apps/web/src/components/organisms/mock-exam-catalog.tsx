@@ -67,16 +67,14 @@ function SittingFilters({
 }) {
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <div className="w-full overflow-x-auto [scrollbar-width:none] sm:w-auto [&::-webkit-scrollbar]:hidden">
-        <SegmentedControl
-          value={filters.level}
-          onValueChange={(level) => onChange({ ...filters, level })}
-          options={[{ value: ALL_LEVELS, label: "All levels" }, ...levels.map((value) => ({ value, label: value }))]}
-          ariaLabel="Level"
-          fullWidth
-          className="sm:w-max"
-        />
-      </div>
+      <SegmentedControl
+        value={filters.level}
+        onValueChange={(level) => onChange({ ...filters, level })}
+        options={[{ value: ALL_LEVELS, label: "All levels" }, ...levels.map((value) => ({ value, label: value }))]}
+        ariaLabel="Level"
+        fullWidth
+        className="sm:w-fit"
+      />
       <Select value={filters.year} onValueChange={(year) => onChange({ ...filters, year })}>
         <SelectTrigger aria-label="Year" className="flex-1 sm:w-36 sm:flex-none">
           <SelectValue>{filters.year === ALL_YEARS ? "All years" : filters.year}</SelectValue>

@@ -89,16 +89,17 @@ export function AnswerOption({
   children: ReactNode;
 }) {
   return (
-    <button
+    <Button
       type="button"
+      variant="outline"
       disabled={disabled}
       onClick={onSelect}
       className={cn(
-        "flex min-h-12 w-full items-center justify-between gap-3 rounded-lg border bg-card px-4 py-3 text-left text-sm font-medium transition-colors outline-none",
-        "focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-default",
+        "flex h-auto min-h-12 w-full justify-between gap-3 rounded-lg bg-card px-4 py-3 text-left whitespace-normal shadow-none transition-colors dark:border-border dark:bg-card",
+        state !== "dimmed" && "disabled:opacity-100",
         state === "idle" && "border-border hover:border-primary/40 hover:bg-accent",
-        state === "correct" && "border-chart-3 bg-chart-3/10",
-        state === "wrong" && "border-destructive bg-destructive/10 text-destructive",
+        state === "correct" && "border-chart-3 bg-chart-3/10 dark:border-chart-3 dark:bg-chart-3/10",
+        state === "wrong" && "border-destructive bg-destructive/10 text-destructive dark:border-destructive dark:bg-destructive/10",
         state === "dimmed" && "border-border opacity-50"
       )}
     >
@@ -108,7 +109,7 @@ export function AnswerOption({
         {children}
       </span>
       <KeyHint>{index + 1}</KeyHint>
-    </button>
+    </Button>
   );
 }
 

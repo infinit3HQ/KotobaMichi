@@ -21,7 +21,9 @@ export function AuthCard({
     <div className="flex justify-center py-2 sm:py-8">
       <Card className="w-full max-w-sm gap-5 py-5 sm:py-6">
         <CardHeader className="px-4 sm:px-6">
-          <CardTitle className="text-lg tracking-tight">{title}</CardTitle>
+          <CardTitle className="text-lg tracking-tight">
+            <h1>{title}</h1>
+          </CardTitle>
           {description ? <CardDescription>{description}</CardDescription> : null}
         </CardHeader>
         <CardContent className="space-y-4 px-4 sm:px-6">{children}</CardContent>

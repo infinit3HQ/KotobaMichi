@@ -16,7 +16,7 @@ export function ColumnPicker({ value, onValueChange, label, autoLabel }: ColumnP
     label: choice === "auto" ? autoLabel : choice,
     ariaLabel: choice === "auto" ? autoLabel : `${choice} ${label}`,
   }));
-  return <SegmentedControl size="sm" value={value} onValueChange={onValueChange} options={options} ariaLabel={label} />;
+  return <SegmentedControl value={value} onValueChange={onValueChange} options={options} ariaLabel={label} />;
 }
 
 export const columnCount = (choice: ColumnChoice) => (choice === "auto" ? undefined : Number(choice));

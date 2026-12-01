@@ -98,7 +98,6 @@ export function LocaleSwitch({ className = "" }: { className?: string }) {
   const { selectedLocale: locale, setLocale } = useLocale();
   return (
     <SegmentedControl
-      size="sm"
       ariaLabel="Language"
       value={locale}
       onValueChange={(next) => setLocale(next)}

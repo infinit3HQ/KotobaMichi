@@ -7,7 +7,7 @@ import { toast } from "sonner";
 import { Badge } from "@/components/atoms/badge";
 import { Button } from "@/components/atoms/button";
 import { EmptyState } from "@/components/molecules/empty-state";
-import { AdminCard } from "@/components/organisms/admin/admin-card";
+import { SectionCard } from "@/components/molecules/section-card";
 import { ConfirmDeleteButton } from "@/components/organisms/admin/confirm-delete-button";
 import {
   Table,
@@ -16,8 +16,8 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-  TableSkeleton,
-} from "@/components/organisms/admin/data-table";
+} from "@/components/atoms/table";
+import { TableSkeleton } from "@/components/organisms/admin/data-table";
 import { EMPTY_WORD, WordFormDialog, type WordFormValues } from "@/components/organisms/admin/word-form-dialog";
 import { QueryError } from "@/components/organisms/quizzes/query-error";
 import { api, getApiError } from "@/lib/api";
@@ -81,7 +81,7 @@ export function WordsManager() {
   const totalPages = Math.max(1, pagination?.totalPages ?? 1);
 
   return (
-    <AdminCard
+    <SectionCard
       title="Words"
       description={pagination ? `${pagination.total} words in the dictionary` : "Vocabulary used across the app"}
       action={
@@ -173,6 +173,6 @@ export function WordsManager() {
           </div>
         </div>
       )}
-    </AdminCard>
+    </SectionCard>
   );
 }

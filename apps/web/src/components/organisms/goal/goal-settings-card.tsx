@@ -77,7 +77,7 @@ export function GoalSettingsCard() {
         <CardDescription>{text.goal.description}</CardDescription>
       </CardHeader>
       <CardContent className="space-y-6">
-        <div className="grid gap-4 sm:grid-cols-[10rem_auto] sm:justify-start">
+        <div className="grid gap-4 sm:max-w-lg sm:grid-cols-2">
           <div className="space-y-2">
             <Label htmlFor="goal-level">{text.goal.level}</Label>
             <Select
@@ -100,7 +100,7 @@ export function GoalSettingsCard() {
           <div className="min-w-0 space-y-2">
             <Label htmlFor="goal-date">{text.goal.examDate}</Label>
             <Select value={choice} onValueChange={pickDate}>
-              <SelectTrigger id="goal-date" className="w-full sm:w-56">
+              <SelectTrigger id="goal-date" className="w-full">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -115,7 +115,7 @@ export function GoalSettingsCard() {
               <Input
                 type="date"
                 aria-label={text.goal.otherDate}
-                className="w-full sm:w-48"
+                className="w-full"
                 min={toDay(new Date())}
                 value={draft.examDate ?? ""}
                 onChange={(event) => update({ examDate: event.target.value || null })}
@@ -131,7 +131,6 @@ export function GoalSettingsCard() {
             onValueChange={(value) => update({ dailyGoal: Number(value) })}
             options={DAILY_GOALS.map((value) => ({ value, label: value }))}
             ariaLabel={text.goal.dailyGoal}
-            size="sm"
           />
           <p className="text-xs text-muted-foreground">{text.goal.dailyGoalHint}</p>
         </div>

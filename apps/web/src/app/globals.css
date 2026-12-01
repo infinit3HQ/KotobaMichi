@@ -52,6 +52,8 @@
   --font-serif: ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   --radius: 0.75rem;
+  --control-height: 2.25rem;
+  --app-width: 72rem;
   
   --shadow-2xs: 0px 1px 2px rgba(0, 0, 0, 0.04);
   --shadow-xs: 0px 2px 4px rgba(0, 0, 0, 0.04);
@@ -181,6 +183,49 @@
   html.locale-si body {
     font-family: "Noto Sans Sinhala", "Noto Sans JP", var(--font-sans);
     letter-spacing: 0;
+  }
+}
+
+@supports (scrollbar-gutter: stable) {
+  html {
+    scrollbar-gutter: stable;
+  }
+
+  /* Keep sticky headers bound to the viewport when Radix locks body scrolling. */
+  html > body[data-scroll-locked] {
+    overflow: clip !important;
+    margin-right: 0 !important;
+  }
+}
+
+@utility app-container {
+  @apply mx-auto w-full min-w-0 max-w-(--app-width) px-4 sm:px-6;
+}
+
+@utility segment-track {
+  @apply grid min-h-(--control-height) w-fit max-w-full auto-cols-fr grid-flow-col items-stretch gap-0.5 rounded-lg border bg-muted/60 p-0.5;
+}
+
+@utility segment-option {
+  @apply flex min-w-0 items-center justify-center gap-1.5 rounded-md px-1.5 py-0.5 text-center text-sm leading-tight font-medium text-muted-foreground transition-colors sm:px-3;
+  overflow-wrap: anywhere;
+
+  &:hover {
+    @apply text-foreground;
+  }
+
+  &:focus-visible {
+    @apply relative z-10 outline-2 outline-ring;
+  }
+
+  &:disabled {
+    @apply pointer-events-none opacity-50;
+  }
+
+  &[data-state="on"],
+  &[data-state="active"],
+  &[aria-current="page"] {
+    @apply bg-card text-foreground shadow-xs ring-1 ring-border;
   }
 }
 
