@@ -14,8 +14,9 @@ import { EmptyState } from "@/components/molecules/empty-state";
 import { useLocale } from "@/components/organisms/locale-provider";
 import { QueryError } from "@/components/organisms/quizzes/query-error";
 import { useAuth } from "@/hooks/use-auth";
+import { useMockHistory } from "@/hooks/use-mock-history";
 import { api } from "@/lib/api";
-import { listMockAttempts, type RemoteMockAttempt } from "@/lib/mock-attempts";
+import type { RemoteMockAttempt } from "@/lib/mock-attempts";
 import type { UserAttemptsResponse, UserProfile } from "@/types/api";
 import { track } from "@/lib/analytics/posthog";
 
@@ -35,7 +36,9 @@ export function ProfileCard({
     <Card className="gap-4 py-4 sm:py-6">
       <CardHeader className="flex flex-wrap items-start justify-between gap-3 px-4 sm:px-6">
         <div className="space-y-1">
-          <CardTitle className="tracking-tight">{title}</CardTitle>
+          <CardTitle className="tracking-tight">
+            <h2>{title}</h2>
+          </CardTitle>
           {description ? <CardDescription>{description}</CardDescription> : null}
         </div>
         {action}
@@ -200,7 +203,7 @@ function MockAttemptRow({ attempt }: { attempt: RemoteMockAttempt }) {
 
 export function MockHistoryCard() {
   const { t } = useLocale();
-  const query = useQuery({ queryKey: ["mock-exams", "attempts"], queryFn: listMockAttempts });
+  const query = useMockHistory();
 
   return (
     <ProfileCard title="Mock exam history" description="Sittings saved to your account.">

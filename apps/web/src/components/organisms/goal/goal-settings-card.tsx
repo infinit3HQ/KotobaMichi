@@ -31,7 +31,7 @@ function hourLabel(hour: number) {
   return `${String(hour).padStart(2, "0")}:00`;
 }
 
-/** Exam level and date, daily card goal and email nudges. Lives on the profile at #goal. */
+/** Exam level and date, daily card goal and email nudges. */
 export function GoalSettingsCard() {
   const text = useLoopText();
   const { summary } = useLearning();
@@ -71,7 +71,9 @@ export function GoalSettingsCard() {
   return (
     <Card id="goal" className="scroll-mt-24">
       <CardHeader>
-        <CardTitle>{text.goal.title}</CardTitle>
+        <CardTitle>
+          <h2>{text.goal.title}</h2>
+        </CardTitle>
         <CardDescription>{text.goal.description}</CardDescription>
       </CardHeader>
       <CardContent className="space-y-6">

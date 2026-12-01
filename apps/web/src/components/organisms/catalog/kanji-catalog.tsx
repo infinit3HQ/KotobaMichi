@@ -8,7 +8,7 @@ import { EmptyState } from "@/components/molecules/empty-state";
 import { PageHeader } from "@/components/molecules/page-header";
 import { useLocale } from "@/components/organisms/locale-provider";
 import { ALL_JLPT_KANJI_MASTER, type KanjiMasterItem } from "@/data/kanji-master";
-import { CatalogResultBar, CatalogToolbar } from "./catalog-toolbar";
+import { CatalogToolbar } from "./catalog-toolbar";
 import { JLPT_LEVELS, SPEECH_RATES, formatNumber, type CatalogLevel, type CatalogView, type ColumnChoice, type SpeechRateKey } from "./catalog-types";
 import { ColumnPicker, columnCount } from "./column-picker";
 import { KANJI_CARD_HEIGHT, KanjiCard } from "./kanji-card";
@@ -71,15 +71,12 @@ export function KanjiCatalog() {
         title={copy.title}
         description={description}
         actions={
-          <>
-            <Button asChild>
-              <Link href={`/practice?mode=kanji&level=${practiceLevel}`}>
-                {copy.practice}
-                <ArrowRight />
-              </Link>
-            </Button>
-            <VoiceSpeedSelect value={rate} onValueChange={setRate} label={copy.voiceLabel} formatOption={copy.voice} />
-          </>
+          <Button asChild>
+            <Link href={`/practice?mode=kanji&level=${practiceLevel}`}>
+              {copy.practice}
+              <ArrowRight />
+            </Link>
+          </Button>
         }
       />
 
@@ -97,10 +94,16 @@ export function KanjiCatalog() {
           view={view}
           onViewChange={setView}
           viewLabels={{ label: copy.viewLabel, cards: copy.viewCards, list: copy.viewList }}
-        />
-        <CatalogResultBar
-          count={copy.resultCount(formatNumber(filtered.length), formatNumber(pool.length))}
-          actions={
+          optionsLabel={t.catalog.options}
+          voice={
+            <VoiceSpeedSelect value={rate} onValueChange={setRate} label={copy.voiceLabel} formatOption={copy.voice} />
+          }
+          columns={
+            view === "cards" ? (
+              <ColumnPicker value={columns} onValueChange={setColumns} label={copy.columnsLabel} autoLabel={copy.columnsAuto} />
+            ) : null
+          }
+          cardActions={
             view === "cards" && filtered.length > 0 ? (
               <>
                 <Button variant="ghost" size="sm" onClick={() => flip.revealAll(filtered.map((item) => item.id))}>
@@ -114,12 +117,10 @@ export function KanjiCatalog() {
               </>
             ) : null
           }
-          columns={
-            view === "cards" ? (
-              <ColumnPicker value={columns} onValueChange={setColumns} label={copy.columnsLabel} autoLabel={copy.columnsAuto} />
-            ) : null
-          }
         />
+        <p className="text-sm text-muted-foreground tabular-nums" aria-live="polite">
+          {copy.resultCount(formatNumber(filtered.length), formatNumber(pool.length))}
+        </p>
       </div>
 
       {filtered.length === 0 ? (

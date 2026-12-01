@@ -13,7 +13,6 @@ type VoiceSpeedSelectProps = {
   formatOption: (rate: string) => string;
 };
 
-/** Voice speed picker for the page header. Same 36px height as the primary button next to it. */
 export function VoiceSpeedSelect({ value, onValueChange, label, formatOption }: VoiceSpeedSelectProps) {
   return (
     <Select value={value} onValueChange={(next) => onValueChange(next as SpeechRateKey)}>

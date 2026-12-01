@@ -1,10 +1,11 @@
 "use client";
 
 import { useEffect } from "react";
-import { Award, Lock } from "lucide-react";
+import { Award, ChevronDown, Lock } from "lucide-react";
 import { toast } from "sonner";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/atoms/card";
 import { Progress } from "@/components/atoms/progress";
+import { useLocale } from "@/components/organisms/locale-provider";
 import { useLoopText } from "@/hooks/use-loop-text";
 import type { PlanAttempt } from "@/lib/exam-plan";
 import type { LoopText } from "@/lib/i18n/loop-text";
@@ -87,6 +88,7 @@ function MilestoneTile({ milestone, text }: { milestone: Milestone; text: LoopTe
 
 export function MilestonesCard({ summary, attempts }: { summary: LearningSummary; attempts: readonly PlanAttempt[] }) {
   const text = useLoopText();
+  const { t } = useLocale();
   const list = milestones(summary, attempts);
   const next = nextMilestone(list);
   const earnedCount = list.filter((m) => m.earned).length;
@@ -94,7 +96,9 @@ export function MilestonesCard({ summary, attempts }: { summary: LearningSummary
   return (
     <Card>
       <CardHeader>
-        <CardTitle>{text.milestones.title}</CardTitle>
+        <CardTitle>
+          <h2>{text.milestones.title}</h2>
+        </CardTitle>
         <CardDescription>{text.milestones.earned(earnedCount, list.length)}</CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
@@ -112,11 +116,17 @@ export function MilestonesCard({ summary, attempts }: { summary: LearningSummary
             <Progress value={(next.current / next.target) * 100} aria-label={milestoneName(next, text)} />
           </div>
         ) : null}
-        <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-          {list.map((milestone) => (
-            <MilestoneTile key={milestone.id} milestone={milestone} text={text} />
-          ))}
-        </ul>
+        <details className="group border-t border-border pt-3">
+          <summary className="flex min-h-10 cursor-pointer list-none items-center justify-between gap-2 rounded-sm text-sm font-medium focus-visible:outline-2 focus-visible:outline-ring [&::-webkit-details-marker]:hidden">
+            {t.profile.allMilestones}
+            <ChevronDown aria-hidden className="size-4 text-muted-foreground group-open:rotate-180" />
+          </summary>
+          <ul className="mt-2 grid gap-2 sm:grid-cols-2">
+            {list.map((milestone) => (
+              <MilestoneTile key={milestone.id} milestone={milestone} text={text} />
+            ))}
+          </ul>
+        </details>
       </CardContent>
     </Card>
   );

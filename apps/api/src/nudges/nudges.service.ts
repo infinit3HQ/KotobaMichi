@@ -135,7 +135,7 @@ export class NudgesService implements OnModuleInit, OnModuleDestroy {
 			streak: row.lastActiveOn === shiftDay(day, -1) ? row.streakDays : 0,
 			dueNow,
 			practiceUrl: this.appUrl('/'),
-			settingsUrl: this.appUrl('/profile#goal'),
+			settingsUrl: this.appUrl('/profile/goals'),
 		});
 		await this.send(row.email, mail);
 	}
@@ -147,7 +147,7 @@ export class NudgesService implements OnModuleInit, OnModuleDestroy {
 			name: row.name ?? '',
 			stats,
 			homeUrl: this.appUrl('/'),
-			settingsUrl: this.appUrl('/profile#goal'),
+			settingsUrl: this.appUrl('/profile/goals'),
 		});
 		await this.send(row.email, mail);
 	}

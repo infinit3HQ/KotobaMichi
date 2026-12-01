@@ -8,7 +8,7 @@ import { EmptyState } from "@/components/molecules/empty-state";
 import { PageHeader } from "@/components/molecules/page-header";
 import { useLocale } from "@/components/organisms/locale-provider";
 import type { VocabCatalog } from "@/hooks/use-vocab-catalog";
-import { CatalogResultBar, CatalogToolbar } from "./catalog-toolbar";
+import { CatalogToolbar } from "./catalog-toolbar";
 import { JLPT_LEVELS, SPEECH_RATES, formatNumber, type CatalogLevel, type CatalogView, type ColumnChoice, type SpeechRateKey } from "./catalog-types";
 import { ColumnPicker, columnCount } from "./column-picker";
 import { TopicSelect } from "./topic-select";
@@ -69,15 +69,12 @@ export function WordsCatalog({ vocab }: WordsCatalogProps) {
         title={copy.title}
         description={description}
         actions={
-          <>
-            <Button asChild>
-              <Link href="/practice">
-                {copy.practice}
-                <ArrowRight />
-              </Link>
-            </Button>
-            <VoiceSpeedSelect value={rate} onValueChange={setRate} label={copy.voiceLabel} formatOption={copy.voice} />
-          </>
+          <Button asChild>
+            <Link href="/practice">
+              {copy.practice}
+              <ArrowRight />
+            </Link>
+          </Button>
         }
       />
 
@@ -105,10 +102,16 @@ export function WordsCatalog({ vocab }: WordsCatalogProps) {
           view={view}
           onViewChange={setView}
           viewLabels={{ label: copy.viewLabel, cards: copy.viewCards, list: copy.viewList }}
-        />
-        <CatalogResultBar
-          count={copy.resultCount(formatNumber(filtered.length), formatNumber(words.length))}
-          actions={
+          optionsLabel={t.catalog.options}
+          voice={
+            <VoiceSpeedSelect value={rate} onValueChange={setRate} label={copy.voiceLabel} formatOption={copy.voice} />
+          }
+          columns={
+            view === "cards" ? (
+              <ColumnPicker value={columns} onValueChange={setColumns} label={copy.columnsLabel} autoLabel={copy.columnsAuto} />
+            ) : null
+          }
+          cardActions={
             view === "cards" && filtered.length > 0 ? (
               <>
                 <Button variant="ghost" size="sm" onClick={() => flip.revealAll(filtered.map((word) => word.id))}>
@@ -122,12 +125,10 @@ export function WordsCatalog({ vocab }: WordsCatalogProps) {
               </>
             ) : null
           }
-          columns={
-            view === "cards" ? (
-              <ColumnPicker value={columns} onValueChange={setColumns} label={copy.columnsLabel} autoLabel={copy.columnsAuto} />
-            ) : null
-          }
         />
+        <p className="text-sm text-muted-foreground tabular-nums" aria-live="polite">
+          {copy.resultCount(formatNumber(filtered.length), formatNumber(words.length))}
+        </p>
       </div>
 
       {filtered.length === 0 ? (

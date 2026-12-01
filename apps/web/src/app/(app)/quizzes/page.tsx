@@ -1,13 +1,15 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { Layers, LogIn, Plus } from "lucide-react";
 import { api } from "@/lib/api";
 import type { QuizSummary } from "@/types/api";
 import { Button } from "@/components/atoms/button";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/atoms/tabs";
 import { EmptyState } from "@/components/molecules/empty-state";
-import { PageHeader, SectionHeading } from "@/components/molecules/page-header";
+import { PageHeader } from "@/components/molecules/page-header";
 import { useLocale } from "@/components/organisms/locale-provider";
 import { QuizCardGrid, QuizCardGridSkeleton } from "@/components/organisms/quizzes/quiz-card";
 import { QueryError } from "@/components/organisms/quizzes/query-error";
@@ -18,15 +20,19 @@ export default function QuizListPage() {
   const { t } = useLocale();
   const { user } = useAuth();
   const authChecked = useAuthStore((state) => state.authChecked);
+  const router = useRouter();
+  const params = useSearchParams();
+  const view = params.get("view") === "mine" ? "mine" : "community";
 
   const publicQuery = useQuery({
     queryKey: ["quizzes", "public"],
     queryFn: async () => (await api.get<QuizSummary[]>("/quizzes")).data,
+    enabled: view === "community",
   });
   const mineQuery = useQuery({
     queryKey: ["quizzes", "mine"],
     queryFn: async () => (await api.get<QuizSummary[]>("/quizzes/my-quizzes")).data,
-    enabled: !!user,
+    enabled: !!user && view === "mine",
   });
 
   const headerAction = !authChecked ? null : user ? (
@@ -51,41 +57,58 @@ export default function QuizListPage() {
         actions={headerAction}
       />
 
-      <section className="space-y-4">
-        <SectionHeading
-          title={t.quizzes.community}
-          meta={publicQuery.data ? t.quizzes.available(publicQuery.data.length) : null}
-        />
-        {publicQuery.isLoading ? (
-          <QuizCardGridSkeleton count={3} />
-        ) : publicQuery.isError ? (
-          <QueryError
-            title={t.quizzes.loadError}
-            description={t.quizzes.loadErrorBody}
-            onRetry={() => publicQuery.refetch()}
-            retryLabel={t.quizzes.retry}
+      <Tabs
+        value={view}
+        activationMode="manual"
+        onValueChange={(next) => {
+          const query = new URLSearchParams(params);
+          if (next === "mine") query.set("view", "mine");
+          else query.delete("view");
+          router.push(query.size ? `/quizzes?${query}` : "/quizzes", { scroll: false });
+        }}
+        className="gap-4"
+      >
+        <TabsList aria-label={t.quizzes.title} className="h-auto min-h-11 w-full sm:w-fit">
+          <TabsTrigger value="community" className="min-h-9 px-3 whitespace-normal">
+            {t.quizzes.community}
+          </TabsTrigger>
+          <TabsTrigger value="mine" className="min-h-9 px-3 whitespace-normal">
+            {t.quizzes.mine}
+          </TabsTrigger>
+        </TabsList>
+        <TabsContent value="community" className="space-y-4">
+          {publicQuery.data?.length ? (
+            <p className="text-sm text-muted-foreground">{t.quizzes.available(publicQuery.data.length)}</p>
+          ) : null}
+          {publicQuery.isLoading ? (
+            <QuizCardGridSkeleton count={3} />
+          ) : publicQuery.isError ? (
+            <QueryError
+              title={t.quizzes.loadError}
+              description={t.quizzes.loadErrorBody}
+              onRetry={() => publicQuery.refetch()}
+              retryLabel={t.quizzes.retry}
+            />
+          ) : publicQuery.data && publicQuery.data.length > 0 ? (
+            <QuizCardGrid quizzes={publicQuery.data} />
+          ) : (
+            <EmptyState icon={Layers} title={t.quizzes.emptyPublicTitle} description={t.quizzes.emptyPublicBody} />
+          )}
+        </TabsContent>
+        <TabsContent value="mine" className="space-y-4">
+          {user && mineQuery.data?.length ? (
+            <p className="text-sm text-muted-foreground">{t.quizzes.mineCount(mineQuery.data.length)}</p>
+          ) : null}
+          <MyQuizzes
+            authChecked={authChecked}
+            signedIn={!!user}
+            isLoading={mineQuery.isLoading}
+            isError={mineQuery.isError}
+            quizzes={mineQuery.data}
+            onRetry={() => mineQuery.refetch()}
           />
-        ) : publicQuery.data && publicQuery.data.length > 0 ? (
-          <QuizCardGrid quizzes={publicQuery.data} />
-        ) : (
-          <EmptyState icon={Layers} title={t.quizzes.emptyPublicTitle} description={t.quizzes.emptyPublicBody} />
-        )}
-      </section>
-
-      <section className="space-y-4">
-        <SectionHeading
-          title={t.quizzes.mine}
-          meta={user && mineQuery.data ? t.quizzes.mineCount(mineQuery.data.length) : null}
-        />
-        <MyQuizzes
-          authChecked={authChecked}
-          signedIn={!!user}
-          isLoading={mineQuery.isLoading}
-          isError={mineQuery.isError}
-          quizzes={mineQuery.data}
-          onRetry={() => mineQuery.refetch()}
-        />
-      </section>
+        </TabsContent>
+      </Tabs>
     </div>
   );
 }
