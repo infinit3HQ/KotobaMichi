@@ -31,7 +31,7 @@ type ReadingPassageProps = {
 
 /** 読解: a short passage, read aloud sentence by sentence, with comprehension questions. */
 export function ReadingPassageDrill({ selectedLevel, soundEnabled, speechRate }: ReadingPassageProps) {
-  const { locale } = useLocale();
+  const { ui, locale } = useLocale();
   const [pIndex, setPIndex] = useState(0);
   const [showTranslation, setShowTranslation] = useState(false);
   const [activeSentence, setActiveSentence] = useState<number | null>(null);
@@ -93,8 +93,8 @@ export function ReadingPassageDrill({ selectedLevel, soundEnabled, speechRate }:
     return (
       <EmptyState
         icon={BookOpen}
-        title="No passages yet"
-        description={`There are no ${selectedLevel} reading passages. Try sentence practice instead.`}
+        title={ui("No passages yet")}
+        description={ui("There are no {0} reading passages. Try sentence practice instead.", selectedLevel)}
       />
     );
   }
@@ -106,7 +106,7 @@ export function ReadingPassageDrill({ selectedLevel, soundEnabled, speechRate }:
     <div className="space-y-4">
       <DrillCard>
         <DrillProgress
-          label="Passage"
+          label={ui("Passage")}
           current={pIndex + 1}
           total={passages.length}
           meta={`${correctCount}/${answeredCount} correct`}
@@ -118,7 +118,7 @@ export function ReadingPassageDrill({ selectedLevel, soundEnabled, speechRate }:
               <Badge variant="secondary" className="font-jp">読解</Badge>
               <Badge variant="outline">{currentPassage.type}</Badge>
             </div>
-            <h3 className="pt-1 font-jp text-lg font-semibold tracking-tight">{currentPassage.title}</h3>
+            <h3 className="pt-1 font-jp text-lg font-semibold tracking-tight">{lessonText(locale, currentPassage.title)}</h3>
           </div>
           <div className="flex flex-wrap gap-2">
             <Button
@@ -129,7 +129,7 @@ export function ReadingPassageDrill({ selectedLevel, soundEnabled, speechRate }:
               aria-pressed={isNarrating}
             >
               {isNarrating ? <Square /> : <Volume2 />}
-              {isNarrating ? "Stop" : "Read aloud"}
+              {isNarrating ? ui("Stop") : ui("Read aloud")}
             </Button>
             <Button
               type="button"
@@ -138,8 +138,7 @@ export function ReadingPassageDrill({ selectedLevel, soundEnabled, speechRate }:
               onClick={() => setShowTranslation((value) => !value)}
               aria-pressed={showTranslation}
             >
-              <Languages /> Translation
-            </Button>
+              <Languages /> {ui("Translation")}</Button>
           </div>
         </div>
 
@@ -148,10 +147,10 @@ export function ReadingPassageDrill({ selectedLevel, soundEnabled, speechRate }:
           activeSentence={activeSentence}
           onSpeak={handleSpeakSentence}
         />
-        <p className="text-xs text-muted-foreground">Tap a sentence to hear it.</p>
+        <p className="text-xs text-muted-foreground">{ui("Tap a sentence to hear it.")}</p>
 
         {showTranslation ? (
-          <ExplanationBlock title="Translation">
+          <ExplanationBlock title={ui("Translation")}>
             <p className="leading-relaxed text-muted-foreground">{lessonText(locale, currentPassage.contentEnglish)}</p>
           </ExplanationBlock>
         ) : null}
@@ -159,13 +158,11 @@ export function ReadingPassageDrill({ selectedLevel, soundEnabled, speechRate }:
         <DrillFooter
           start={
             <Button type="button" variant="ghost" onClick={() => goToPassage(0)} disabled={pIndex === 0}>
-              <RotateCcw /> Restart
-            </Button>
+              <RotateCcw /> {ui("Restart")}</Button>
           }
           end={
             passages.length > 1 ? (
-              <Button type="button" variant="outline" onClick={() => goToPassage((pIndex + 1) % passages.length)}>
-                Next passage <ArrowRight />
+              <Button type="button" variant="outline" onClick={() => goToPassage((pIndex + 1) % passages.length)}>{ui("Next passage")} <ArrowRight />
               </Button>
             ) : null
           }
@@ -223,12 +220,12 @@ function QuestionsCard({
   answers: Record<string, number>;
   onAnswer: (qId: string, optIndex: number, correctIndex: number) => void;
 }) {
+  const { ui } = useLocale();
   if (passage.questions.length === 0) return null;
   return (
     <Card className="gap-0 py-0">
       <div className="space-y-5 p-4 sm:p-6">
-        <h3 className="font-semibold tracking-tight">
-          Questions <span className="text-sm font-normal text-muted-foreground">({passage.questions.length})</span>
+        <h3 className="font-semibold tracking-tight">{ui("Questions")} <span className="text-sm font-normal text-muted-foreground">({passage.questions.length})</span>
         </h3>
         {passage.questions.map((q, idx) => (
           <div key={q.id} className="space-y-5">
@@ -252,14 +249,14 @@ function QuestionBlock({
   chosen: number | undefined;
   onAnswer: (qId: string, optIndex: number, correctIndex: number) => void;
 }) {
-  const { locale } = useLocale();
+  const { ui, locale } = useLocale();
   const isAnswered = chosen !== undefined;
   const isCorrect = chosen === question.correctAnswerIndex;
 
   return (
     <div className="space-y-3">
       <div className="space-y-1">
-        <p className="text-xs text-muted-foreground">Question {number}</p>
+        <p className="text-xs text-muted-foreground">{ui("Question")} {number}</p>
         <p className="font-jp text-base leading-relaxed font-medium">{question.questionJapanese}</p>
         <p className="text-sm text-muted-foreground">{lessonText(locale, question.questionEnglish)}</p>
       </div>
@@ -278,7 +275,7 @@ function QuestionBlock({
         ))}
       </div>
       {isAnswered ? (
-        <FeedbackBanner correct={isCorrect} title={isCorrect ? "Correct." : "Not quite."}>
+        <FeedbackBanner correct={isCorrect} title={isCorrect ? ui("Correct.") : ui("Not quite.")}>
           {lessonText(locale, question.explanation)}
         </FeedbackBanner>
       ) : null}

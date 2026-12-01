@@ -1,3 +1,4 @@
+import { LocalizedText } from "@/components/organisms/locale-provider";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -48,13 +49,11 @@ export default async function SharedMockResult({ searchParams }: Props) {
   return (
     <div className="space-y-6 sm:space-y-8">
       <PageHeader
-        title={`JLPT mock result · ${card.label}`}
-        description="Free JLPT mock exams from N3 to N1, timed like the real exam."
+        title={<LocalizedText message="JLPT mock result · {0}" values={[card.label]} />}
+        description={<LocalizedText message="Free JLPT mock exams from N3 to N1, timed like the real exam." />}
         actions={
           <Button asChild>
-            <Link href="/mock">
-              Try a mock exam
-              <ArrowRight />
+            <Link href="/mock"><LocalizedText message="Try a mock exam" /><ArrowRight />
             </Link>
           </Button>
         }
@@ -65,7 +64,7 @@ export default async function SharedMockResult({ searchParams }: Props) {
             <span className="font-mono text-5xl font-semibold tabular-nums tracking-tight">{card.total}</span>
             <span className="text-xl text-muted-foreground">/{card.max}</span>
             <Badge variant={card.passes ? "secondary" : "outline"} className={card.passes ? "text-chart-3" : ""}>
-              {card.passes ? "Pass line reached" : "Still climbing"}
+              {card.passes ? <LocalizedText message="Pass line reached" /> : <LocalizedText message="Still climbing" />}
             </Badge>
           </div>
           {card.sections.length > 0 ? (
@@ -73,7 +72,7 @@ export default async function SharedMockResult({ searchParams }: Props) {
               {card.sections.map((section) => (
                 <li key={section.name} className="rounded-lg border border-border px-3 py-2">
                   <p className="font-mono text-lg font-semibold tabular-nums">{section.points}</p>
-                  <p className="text-xs text-muted-foreground">{section.name}</p>
+                  <p className="text-xs text-muted-foreground"><LocalizedText message={section.name} /></p>
                 </li>
               ))}
             </ul>

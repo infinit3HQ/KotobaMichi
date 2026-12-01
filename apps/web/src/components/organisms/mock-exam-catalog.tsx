@@ -1,5 +1,6 @@
 "use client";
 
+import { useLocale } from "@/components/organisms/locale-provider";
 import { useCallback, useMemo } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { ChevronDown, SearchX, Timer } from "lucide-react";
@@ -47,11 +48,6 @@ function useCatalogFilters(levels: readonly string[], years: readonly string[]) 
   return [filters, setFilters] as const;
 }
 
-function sittingCount(shown: number, total: number) {
-  const noun = total === 1 ? "sitting" : "sittings";
-  return `${shown} of ${total} ${noun}`;
-}
-
 function SittingFilters({
   filters,
   levels,
@@ -65,22 +61,23 @@ function SittingFilters({
   showStatus: boolean;
   onChange: (next: CatalogFilters) => void;
 }) {
+  const { ui } = useLocale();
   return (
     <div className="flex flex-wrap items-center gap-2">
       <SegmentedControl
         value={filters.level}
         onValueChange={(level) => onChange({ ...filters, level })}
-        options={[{ value: ALL_LEVELS, label: "All levels" }, ...levels.map((value) => ({ value, label: value }))]}
-        ariaLabel="Level"
+        options={[{ value: ALL_LEVELS, label: ui("All levels") }, ...levels.map((value) => ({ value, label: value }))]}
+        ariaLabel={ui("Level")}
         fullWidth
         className="sm:w-fit"
       />
       <Select value={filters.year} onValueChange={(year) => onChange({ ...filters, year })}>
-        <SelectTrigger aria-label="Year" className="flex-1 sm:w-36 sm:flex-none">
-          <SelectValue>{filters.year === ALL_YEARS ? "All years" : filters.year}</SelectValue>
+        <SelectTrigger aria-label={ui("Year")} className="flex-1 sm:w-36 sm:flex-none">
+          <SelectValue>{filters.year === ALL_YEARS ? ui("All years") : filters.year}</SelectValue>
         </SelectTrigger>
         <SelectContent className="max-h-72">
-          <SelectItem value={ALL_YEARS}>All years</SelectItem>
+          <SelectItem value={ALL_YEARS}>{ui("All years")}</SelectItem>
           {years.map((value) => (
             <SelectItem key={value} value={value}>
               {value}
@@ -93,13 +90,13 @@ function SittingFilters({
           value={filters.status}
           onValueChange={(status) => onChange({ ...filters, status: status as CatalogStatus })}
         >
-          <SelectTrigger aria-label="Status" className="flex-1 sm:w-40 sm:flex-none">
-            <SelectValue>{STATUS_LABELS[filters.status]}</SelectValue>
+          <SelectTrigger aria-label={ui("Status")} className="flex-1 sm:w-40 sm:flex-none">
+            <SelectValue>{ui(STATUS_LABELS[filters.status])}</SelectValue>
           </SelectTrigger>
           <SelectContent>
             {(Object.keys(STATUS_LABELS) as CatalogStatus[]).map((value) => (
               <SelectItem key={value} value={value}>
-                {STATUS_LABELS[value]}
+                {ui(STATUS_LABELS[value])}
               </SelectItem>
             ))}
           </SelectContent>
@@ -110,6 +107,7 @@ function SittingFilters({
 }
 
 export function MockExamCatalog({ exams }: { exams: MockExamSummary[] }) {
+  const { ui } = useLocale();
   const signedIn = useAuthStore((state) => Boolean(state.user));
   const { data: attempts } = useMockHistory();
   const levels = useMemo(() => catalogLevels(exams), [exams]);
@@ -129,7 +127,7 @@ export function MockExamCatalog({ exams }: { exams: MockExamSummary[] }) {
 
   if (exams.length === 0) {
     return (
-      <EmptyState icon={Timer} title="No mock papers yet" description="Mock papers will show up here once added." />
+      <EmptyState icon={Timer} title={ui("No mock papers yet")} description={ui("Mock papers will show up here once added.")} />
     );
   }
 
@@ -150,18 +148,16 @@ export function MockExamCatalog({ exams }: { exams: MockExamSummary[] }) {
           onChange={setFilters}
         />
         <p className="text-sm text-muted-foreground tabular-nums" aria-live="polite">
-          {sittingCount(shownCount, exams.length)}
+          {ui(exams.length === 1 ? "{0} of {1} sitting" : "{0} of {1} sittings", shownCount, exams.length)}
         </p>
       </div>
       {!latest ? (
         <EmptyState
           icon={SearchX}
-          title="No sittings match"
-          description="Try another level, year or status."
+          title={ui("No sittings match")}
+          description={ui("Try another level, year or status.")}
           action={
-            <Button variant="outline" onClick={clearFilters}>
-              Clear filters
-            </Button>
+            <Button variant="outline" onClick={clearFilters}>{ui("Clear filters")}</Button>
           }
         />
       ) : (
@@ -170,7 +166,7 @@ export function MockExamCatalog({ exams }: { exams: MockExamSummary[] }) {
           {older.length > 0 ? (
             <details key={catalogQuery({ ...filters, status })} className="group rounded-xl border bg-card p-1">
               <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-lg px-3 text-sm font-medium focus-visible:outline-2 focus-visible:outline-ring [&::-webkit-details-marker]:hidden">
-                <span className="flex-1">Older papers</span>
+                <span className="flex-1">{ui("Older papers")}</span>
                 <span className="text-xs text-muted-foreground tabular-nums">{archivedCount}</span>
                 <ChevronDown aria-hidden className="size-4 text-muted-foreground group-open:rotate-180" />
               </summary>
@@ -194,12 +190,13 @@ function YearGroup({
   exams: MockExamSummary[];
   attempts: ReadonlyMap<string, ExamAttempts<RemoteMockAttempt>>;
 }) {
+  const { ui } = useLocale();
   return (
     <section className="space-y-2" aria-labelledby={`mock-year-${year}`}>
       <h2 id={`mock-year-${year}`} className="flex items-baseline justify-between gap-2 text-sm font-semibold">
         {year}
         <span className="text-xs font-normal text-muted-foreground tabular-nums">
-          {exams.length} {exams.length === 1 ? "paper" : "papers"}
+          {exams.length} {exams.length === 1 ? ui("paper") : ui("papers")}
         </span>
       </h2>
       <Card className="gap-0 overflow-hidden py-0">

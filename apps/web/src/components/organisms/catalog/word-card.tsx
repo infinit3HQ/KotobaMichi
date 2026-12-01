@@ -18,7 +18,7 @@ type WordCardProps = {
 };
 
 export const WordCard = memo(function WordCard({ word, flipped, onToggle, speechRate }: WordCardProps) {
-  const { t, locale } = useLocale();
+  const { ui, t, locale } = useLocale();
   const sinhala = locale === "si" ? sinhalaWordGloss(word) : null;
   const audio = <AudioButton text={wordText(word)} rate={speechRate} label={t.words.playAudio} className="-mt-2 -mr-2" />;
   const topic = word.topic && word.topic !== GENERAL_TOPIC ? word.topic : null;
@@ -44,13 +44,13 @@ export const WordCard = memo(function WordCard({ word, flipped, onToggle, speech
             </p>
             <p className="mt-1 truncate font-mono text-xs text-muted-foreground">{word.romaji}</p>
           </div>
-          <FlipHint start={topic} hint={t.words.tapToReveal} />
+          <FlipHint start={topic && ui(topic)} hint={t.words.tapToReveal} />
         </>
       }
       back={
         <>
           <div className="flex items-start justify-between gap-2">
-            <span className="truncate pt-0.5 text-xs text-muted-foreground">{word.partOfSpeech}</span>
+            <span className="truncate pt-0.5 text-xs text-muted-foreground">{ui(word.partOfSpeech)}</span>
             {audio}
           </div>
           <div className="my-auto min-w-0 space-y-1 text-center">

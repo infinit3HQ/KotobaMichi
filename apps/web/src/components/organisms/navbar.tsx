@@ -52,8 +52,9 @@ const STUDY_NAV: NavItem[] = [
 const isActive = (pathname: string, href: string) => pathname === href || pathname.startsWith(`${href}/`);
 
 function BrandMark({ signedIn }: { signedIn: boolean }) {
+  const { ui } = useLocale();
   return (
-    <Link href={signedIn ? "/dashboard" : "/"} className="flex min-w-0 items-center gap-2.5" aria-label="KotobaMichi home">
+    <Link href={signedIn ? "/dashboard" : "/"} className="flex min-w-0 items-center gap-2.5" aria-label={ui("KotobaMichi home")}>
       <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary font-jp text-base font-bold leading-none text-primary-foreground">
         道
       </span>
@@ -66,6 +67,7 @@ function BrandMark({ signedIn }: { signedIn: boolean }) {
 }
 
 function ThemeButton() {
+  const { ui } = useLocale();
   const { resolvedTheme, setTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
 
@@ -79,7 +81,7 @@ function ThemeButton() {
       type="button"
       variant="ghost"
       size="icon"
-      aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}
+      aria-label={dark ? ui("Switch to light mode") : ui("Switch to dark mode")}
       onClick={() => setTheme(dark ? "light" : "dark")}
     >
       {dark ? <Moon /> : <Sun />}
@@ -97,7 +99,7 @@ export function Navbar() {
   const { user, logout } = useAuth();
   // A role restored from localStorage alone is not trusted for admin links.
   const sessionConfirmed = useAuthStore((state) => state.sessionConfirmed);
-  const { t } = useLocale();
+  const { ui, t } = useLocale();
   const [menuOpen, setMenuOpen] = useState(false);
   const primaryNav = user ? [DASHBOARD_NAV, ...STUDY_NAV] : STUDY_NAV;
 
@@ -120,7 +122,7 @@ export function Navbar() {
     }
     track("logged_out", { source: "navbar" });
     logout();
-    toast.success("Signed out");
+    toast.success(ui("Signed out"));
     setMenuOpen(false);
     router.push("/");
   };
@@ -136,7 +138,7 @@ export function Navbar() {
         <div className="app-container flex h-14 items-center gap-3 xl:gap-4">
           <BrandMark signedIn={Boolean(user)} />
 
-          <nav className="hidden items-center gap-1 lg:flex xl:ml-4" aria-label="Main">
+          <nav className="hidden items-center gap-1 lg:flex xl:ml-4" aria-label={ui("Main")}>
             {primaryNav.map((item) => {
               const active = isActive(pathname, item.href);
               return (
@@ -162,7 +164,7 @@ export function Navbar() {
             {user ? (
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" size="icon" className="hidden rounded-full lg:inline-flex" aria-label="Account">
+                  <Button variant="ghost" size="icon" className="hidden rounded-full lg:inline-flex" aria-label={ui("Account")}>
                     <Avatar className="size-8">
                       <AvatarFallback className="bg-primary/10 text-xs font-semibold text-primary">
                         {initialsOf(user.email)}
@@ -196,7 +198,7 @@ export function Navbar() {
 
             <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
               <SheetTrigger asChild>
-                <Button variant="ghost" size="icon" className="lg:hidden" aria-label="Open menu">
+                <Button variant="ghost" size="icon" className="lg:hidden" aria-label={ui("Open menu")}>
                   <Menu />
                 </Button>
               </SheetTrigger>
@@ -208,7 +210,7 @@ export function Navbar() {
                   </SheetTitle>
                   <SheetDescription className="truncate">{user ? user.email : t.nav.menuHint}</SheetDescription>
                 </SheetHeader>
-                <nav className="flex flex-col gap-0.5 p-3" aria-label="Menu">
+                <nav className="flex flex-col gap-0.5 p-3" aria-label={ui("Menu")}>
                   {[...primaryNav.map((item) => ({ href: item.href, label: label(item.key), icon: item.icon })), ...accountLinks].map(
                     (link) => {
                       const active = isActive(pathname, link.href);
@@ -231,7 +233,7 @@ export function Navbar() {
                 </nav>
                 <Separator />
                 <div className="flex items-center justify-between gap-3 p-4">
-                  <span className="text-sm text-muted-foreground">Language</span>
+                  <span className="text-sm text-muted-foreground">{ui("Language")}</span>
                   <LocaleSwitch />
                 </div>
                 <div className="mt-auto border-t border-border p-4">
@@ -260,7 +262,7 @@ export function Navbar() {
       <nav
         className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/95 backdrop-blur lg:hidden"
         style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
-        aria-label="Primary"
+        aria-label={ui("Primary")}
       >
         <div className={cn("grid", user ? "grid-cols-6" : "grid-cols-5")}>
           {primaryNav.map((item) => {

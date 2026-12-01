@@ -5,6 +5,7 @@ import { ALL_TANOS_WORDS, getTanosWordsByLevel } from "@/data/vocab-tanos";
 import { VocabularyBrowser } from "@/components/organisms/catalog/vocabulary-browser";
 import { JLPT_LEVELS, type CatalogLevel } from "@/components/organisms/catalog/catalog-types";
 import { PageHeader } from "@/components/molecules/page-header";
+import { loadSinhalaContent, sinhalaWordGloss, lessonText } from "@/lib/i18n/content-si";
 import { dictionaries } from "@/lib/i18n/dictionary";
 import { LOCALE_COOKIE, parseLocale } from "@/lib/i18n/locale-cookie";
 
@@ -40,6 +41,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
 export default async function WordsPage(props: Props) {
   const { level, words, pages, page } = await selection(props);
   const locale = parseLocale((await cookies()).get(LOCALE_COOKIE)?.value) ?? "en";
+  if (locale === "si") await loadSinhalaContent();
   const copy = dictionaries[locale].words;
   const levels: CatalogLevel[] = ["ALL", ...JLPT_LEVELS];
   const linkStyle = "font-medium text-primary underline underline-offset-4";
@@ -60,7 +62,7 @@ export default async function WordsPage(props: Props) {
             <dt className="font-jp text-xl" lang="ja">{word.kanji || word.hiragana}
               {word.kanji && <small className="ml-2 text-muted-foreground">{word.hiragana}</small>}
             </dt>
-            <dd className="text-sm" lang="en">{word.english}</dd>
+            <dd className="text-sm" lang={locale}>{locale === "si" ? sinhalaWordGloss(word) ?? lessonText(locale, word.english) : word.english}</dd>
           </div>
         ))}
       </dl>

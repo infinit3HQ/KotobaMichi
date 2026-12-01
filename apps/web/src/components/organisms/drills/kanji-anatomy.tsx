@@ -42,6 +42,7 @@ export function KanjiAnatomy({
   speechRate,
   selectedLevel,
 }: KanjiAnatomyProps) {
+  const { ui } = useLocale();
   const playWordAudio = (text: string) => {
     if (!soundEnabled) return;
     speakJapanese(text, { rate: speechRate });
@@ -51,8 +52,8 @@ export function KanjiAnatomy({
     return (
       <EmptyState
         icon={Languages}
-        title="No kanji yet"
-        description={`There are no ${selectedLevel} kanji in the curriculum.`}
+        title={ui("No kanji yet")}
+        description={ui("There are no {0} kanji in the curriculum.", selectedLevel)}
       />
     );
   }
@@ -63,12 +64,11 @@ export function KanjiAnatomy({
         <DrillSearch
           value={searchQuery}
           onChange={setSearchQuery}
-          placeholder="Kanji, meaning or reading"
-          ariaLabel={`Search ${selectedLevel} kanji`}
+          placeholder={ui("Kanji, meaning or reading")}
+          ariaLabel={ui("Search {0} kanji", selectedLevel)}
         />
         <p className="text-sm text-muted-foreground">
-          {filtered.length} of {pool.length} kanji
-        </p>
+          {ui("{0} of {1}", filtered.length, pool.length)} {ui("kanji")}</p>
       </div>
 
       <div className="grid gap-4 lg:grid-cols-12">
@@ -77,15 +77,13 @@ export function KanjiAnatomy({
         ) : null}
 
         <Card className="gap-3 p-4 sm:p-5 lg:col-span-5">
-          <p className="text-sm text-muted-foreground">Tap a kanji to see its parts</p>
+          <p className="text-sm text-muted-foreground">{ui("Tap a kanji to see its parts")}</p>
           {filtered.length === 0 ? (
             <EmptyState
-              title="No matching kanji"
-              description="Try a different meaning, reading or character."
+              title={ui("No matching kanji")}
+              description={ui("Try a different meaning, reading or character.")}
               action={
-                <Button type="button" variant="outline" onClick={() => setSearchQuery("")}>
-                  Clear search
-                </Button>
+                <Button type="button" variant="outline" onClick={() => setSearchQuery("")}>{ui("Clear search")}</Button>
               }
             />
           ) : (
@@ -142,7 +140,7 @@ function KanjiDetail({
   kanji: KanjiMasterItem;
   onPlay: (text: string) => void;
 }) {
-  const { locale } = useLocale();
+  const { ui, locale } = useLocale();
 
   return (
     <Card className="gap-5 p-4 sm:p-6 lg:col-span-7">
@@ -160,7 +158,7 @@ function KanjiDetail({
             </div>
             <h3 className="text-lg font-semibold tracking-tight break-words">{kanjiMeaningText(locale, kanji)}</h3>
             <p className="text-xs text-muted-foreground">
-              {kanji.radicals.length} {kanji.radicals.length === 1 ? "part" : "parts"}
+              {kanji.radicals.length} {kanji.radicals.length === 1 ? ui("part") : ui("parts")}
             </p>
           </div>
         </div>
@@ -169,7 +167,7 @@ function KanjiDetail({
           variant="outline"
           size="icon"
           onClick={() => onPlay(kanji.character)}
-          aria-label="Listen to this kanji"
+          aria-label={ui("Listen to this kanji")}
           className="shrink-0"
         >
           <Volume2 />
@@ -178,7 +176,7 @@ function KanjiDetail({
 
       {kanji.radicals.length > 0 ? (
         <div className="space-y-2">
-          <p className="text-sm font-medium">Parts <span className="font-jp font-normal text-muted-foreground">部首</span></p>
+          <p className="text-sm font-medium">{ui("Parts")} <span className="font-jp font-normal text-muted-foreground">部首</span></p>
           <div className="flex flex-wrap gap-2">
             {kanji.radicals.map((rad, idx) => (
               <div key={idx} className="flex items-center gap-2 rounded-lg border px-3 py-1.5">
@@ -193,15 +191,14 @@ function KanjiDetail({
       {kanji.mnemonic ? (
         <div className="space-y-1 rounded-lg bg-muted/50 p-4 text-sm">
           <p className="flex items-center gap-1.5 font-medium">
-            <Lightbulb className="size-4 text-muted-foreground" /> Memory hint
-          </p>
+            <Lightbulb className="size-4 text-muted-foreground" /> {ui("Memory hint")}</p>
           <p className="leading-relaxed text-muted-foreground">{lessonText(locale, kanji.mnemonic)}</p>
         </div>
       ) : null}
 
       {kanji.vocabulary.length > 0 ? (
         <div className="space-y-2">
-          <p className="text-sm font-medium">Common words</p>
+          <p className="text-sm font-medium">{ui("Common words")}</p>
           <ul className="divide-y rounded-lg border">
             {kanji.vocabulary.map((vocab, idx) => (
               <li key={idx} className="flex items-center justify-between gap-3 px-3 py-2">
@@ -225,7 +222,7 @@ function KanjiDetail({
                   variant="ghost"
                   size="icon"
                   onClick={() => onPlay(vocab.word)}
-                  aria-label={`Listen to ${vocab.word}`}
+                  aria-label={ui("Listen to {0}", vocab.word)}
                   className="shrink-0"
                 >
                   <Volume2 />

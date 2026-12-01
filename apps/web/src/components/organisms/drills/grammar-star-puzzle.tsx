@@ -35,7 +35,7 @@ export function GrammarStarPuzzle({ pool, selectedLevel, soundEnabled, speechRat
   const [isChecked, setIsChecked] = useState(false);
   const [score, setScore] = useState(0);
   const [totalAttempts, setTotalAttempts] = useState(0);
-  const { locale } = useLocale();
+  const { ui, locale } = useLocale();
 
   const currentQ = pool[qIndex] || pool[0];
   const drillSi = currentQ && locale === "si" ? DRILL_SI[currentQ.id] : undefined;
@@ -102,8 +102,8 @@ export function GrammarStarPuzzle({ pool, selectedLevel, soundEnabled, speechRat
     return (
       <EmptyState
         icon={Star}
-        title="No sentence-order puzzles yet"
-        description={`There are no ${selectedLevel} sentence-order puzzles. Try another level or the particle drill.`}
+        title={ui("No sentence-order puzzles yet")}
+        description={ui("There are no {0} sentence-order puzzles. Try another level or the particle drill.", selectedLevel)}
       />
     );
   }
@@ -113,19 +113,19 @@ export function GrammarStarPuzzle({ pool, selectedLevel, soundEnabled, speechRat
   return (
     <DrillCard>
       <DrillProgress
-        label="Puzzle"
+        label={ui("Puzzle")}
         current={qIndex + 1}
         total={pool.length}
-        meta={`Score ${score}/${totalAttempts}`}
+        meta={ui("Score {0}/{1}", score, totalAttempts)}
       />
 
       <div className="space-y-1">
         <div className="flex flex-wrap items-center gap-2">
           <Badge variant="secondary" className="font-jp">文の組み立て</Badge>
-          <Badge variant="outline">{currentQ.category}</Badge>
+          <Badge variant="outline">{ui(currentQ.category)}</Badge>
         </div>
-        <h3 className="pt-1 font-semibold tracking-tight">Put the four pieces in order. Which one goes on the ★?</h3>
-        <p className="text-sm text-muted-foreground">Tap a piece to place it. Tap a placed piece to take it back.</p>
+        <h3 className="pt-1 font-semibold tracking-tight">{ui("Put the four pieces in order. Which one goes on the ★?")}</h3>
+        <p className="text-sm text-muted-foreground">{ui("Tap a piece to place it. Tap a placed piece to take it back.")}</p>
       </div>
 
       <div className="rounded-lg bg-muted/50 p-4">
@@ -145,8 +145,8 @@ export function GrammarStarPuzzle({ pool, selectedLevel, soundEnabled, speechRat
                 disabled={isChecked || !hasFrag}
                 aria-label={
                   hasFrag
-                    ? `Slot ${slotIdx + 1}${isStar ? " (star)" : ""}: ${currentQ.fragments[fragIdx]}. Tap to remove.`
-                    : `Empty slot ${slotIdx + 1}${isStar ? " (star)" : ""}`
+                    ? ui("Slot {0}{1}: {2}. Tap to remove.", slotIdx + 1, isStar ? " (★)" : "", currentQ.fragments[fragIdx])
+                    : ui("Empty slot {0}{1}", slotIdx + 1, isStar ? " (★)" : "")
                 }
                 className={cn(
                   "h-auto min-h-11 min-w-16 gap-1 px-3 py-2 font-jp text-base whitespace-normal disabled:opacity-100",
@@ -167,11 +167,10 @@ export function GrammarStarPuzzle({ pool, selectedLevel, soundEnabled, speechRat
 
       <div className="space-y-2">
         <div className="flex items-center justify-between gap-2">
-          <p className="text-sm text-muted-foreground">Pieces</p>
+          <p className="text-sm text-muted-foreground">{ui("Pieces")}</p>
           {!isChecked && slots.some((s) => s !== null) ? (
             <Button type="button" variant="ghost" size="sm" onClick={handleResetSlots}>
-              <RotateCcw /> Clear
-            </Button>
+              <RotateCcw /> {ui("Clear")}</Button>
           ) : null}
         </div>
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
@@ -198,12 +197,11 @@ export function GrammarStarPuzzle({ pool, selectedLevel, soundEnabled, speechRat
             title={
               isStarCorrect
                 ? isFullSentenceCorrect
-                  ? "Correct. The whole sentence is in the right order."
-                  : "Correct. The ★ piece is right."
-                : "Not quite."
+                  ? ui("Correct. The whole sentence is in the right order.")
+                  : ui("Correct. The ★ piece is right.")
+                : ui("Not quite.")
             }
-          >
-            The ★ piece is <span className="font-jp font-medium text-foreground">{starTile}</span>.
+          >{ui("The ★ piece is")} <span className="font-jp font-medium text-foreground">{starTile}</span>.
           </FeedbackBanner>
 
           <ExplanationBlock
@@ -215,8 +213,7 @@ export function GrammarStarPuzzle({ pool, selectedLevel, soundEnabled, speechRat
                 size="sm"
                 onClick={() => speakJapanese(currentQ.fullSentence, { rate: speechRate })}
               >
-                <Volume2 /> Listen
-              </Button>
+                <Volume2 /> {ui("Listen")}</Button>
             }
           >
             <p className="font-jp text-base leading-relaxed">{currentQ.fullSentence}</p>
@@ -232,18 +229,15 @@ export function GrammarStarPuzzle({ pool, selectedLevel, soundEnabled, speechRat
       <DrillFooter
         start={
           <Button type="button" variant="ghost" onClick={handleRestart}>
-            <RotateCcw /> Restart
-          </Button>
+            <RotateCcw /> {ui("Restart")}</Button>
         }
         end={
           isChecked ? (
-            <Button type="button" onClick={handleNext}>
-              Next puzzle <ArrowRight />
+            <Button type="button" onClick={handleNext}>{ui("Next puzzle")} <ArrowRight />
             </Button>
           ) : (
             <Button type="button" onClick={handleCheck} disabled={!allFilled}>
-              <CheckCircle2 /> Check
-            </Button>
+              <CheckCircle2 /> {ui("Check")}</Button>
           )
         }
       />

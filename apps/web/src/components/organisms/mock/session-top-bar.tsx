@@ -1,5 +1,6 @@
 "use client";
 
+import { useLocale } from "@/components/organisms/locale-provider";
 import { useEffect, useState } from "react";
 import { Maximize2, Minimize2, Pause, Play } from "lucide-react";
 import { Badge } from "@/components/atoms/badge";
@@ -80,6 +81,7 @@ export function SessionTopBar({
   onCancelFinish,
   onConfirmFinish,
 }: SessionTopBarProps) {
+  const { ui } = useLocale();
   const remaining = useRemaining(minutes, startedAt, pausedAt);
   // Read out only when a threshold is crossed during the section, not on every tick.
   const [startAnnouncement] = useState(() => timeLeftAnnouncement(remaining));
@@ -97,13 +99,10 @@ export function SessionTopBar({
           <p className="flex items-center gap-2 truncate text-sm font-semibold">
             <span className="truncate font-jp">{sectionTitle}</span>
             {canPause(mode) ? (
-              <Badge variant="outline" className="shrink-0 font-normal">
-                Practice
-              </Badge>
+              <Badge variant="outline" className="shrink-0 font-normal">{ui("Practice")}</Badge>
             ) : null}
           </p>
-          <p className="truncate text-xs text-muted-foreground">
-            Section {sectionNumber} of {sectionCount}
+          <p className="truncate text-xs text-muted-foreground">{ui("Section")} {ui("{0} of {1}", sectionNumber, sectionCount)}
             {mondaiNumber != null ? <span className="font-jp"> · 問題{mondaiNumber}</span> : null}
           </p>
         </div>
@@ -114,56 +113,48 @@ export function SessionTopBar({
           )}
           role="timer"
           aria-live="off"
-          aria-label={`Time left ${formatClock(remaining)}${paused ? ", paused" : ""}`}
+          aria-label={ui("Time left {0}{1}", formatClock(remaining), paused ? ", " + ui("Paused") : "")}
         >
           {formatClock(remaining)}
         </div>
         <span className="sr-only" role="status" aria-live="polite" aria-atomic="true">
-          {announcement !== startAnnouncement ? announcement : ""}
+          {announcement !== startAnnouncement ? ui(announcement) : ""}
         </span>
         {canPause(mode) ? (
           <Button
             type="button"
             variant="outline"
             size="icon"
-            aria-label={paused ? "Resume the clock" : "Pause the clock"}
+            aria-label={paused ? ui("Resume the clock") : ui("Pause the clock")}
             onClick={paused ? onResume : onPause}
           >
             {paused ? <Play /> : <Pause />}
           </Button>
         ) : null}
-        <Button type="button" variant={confirmEnd ? "secondary" : "outline"} onClick={onAskFinish}>
-          Finish
-        </Button>
+        <Button type="button" variant={confirmEnd ? "secondary" : "outline"} onClick={onAskFinish}>{ui("Finish")}</Button>
         <Button
           type="button"
           variant="ghost"
           size="icon"
-          aria-label={focus ? "Leave focus mode" : "Enter focus mode"}
+          aria-label={focus ? ui("Leave focus mode") : ui("Enter focus mode")}
           onClick={onToggleFocus}
         >
           {focus ? <Minimize2 /> : <Maximize2 />}
         </Button>
       </div>
       <div className="flex items-center gap-3 px-4 pb-2 sm:px-5">
-        <Progress value={percent} className="h-1.5 flex-1" aria-label="Questions answered" />
+        <Progress value={percent} className="h-1.5 flex-1" aria-label={ui("Questions answered")} />
         <span className="font-mono text-xs tabular-nums text-muted-foreground">
           {answered}/{totalItems}
         </span>
       </div>
       {confirmEnd && (
         <div className="flex flex-col gap-3 border-t border-border bg-card px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-5">
-          <p className="text-sm">
-            Close <span className="font-jp">{sectionTitle}</span>?{" "}
-            <span className="font-mono tabular-nums">{formatClock(remaining)}</span> will not carry over.
+          <p className="text-sm">{ui("Close {0}? {1} will not carry over.", sectionTitle, formatClock(remaining))}
           </p>
           <div className="flex gap-2">
-            <Button type="button" variant="ghost" className="flex-1 sm:flex-none" onClick={onCancelFinish}>
-              Keep working
-            </Button>
-            <Button type="button" className="flex-1 sm:flex-none" onClick={onConfirmFinish}>
-              Close section
-            </Button>
+            <Button type="button" variant="ghost" className="flex-1 sm:flex-none" onClick={onCancelFinish}>{ui("Keep working")}</Button>
+            <Button type="button" className="flex-1 sm:flex-none" onClick={onConfirmFinish}>{ui("Close section")}</Button>
           </div>
         </div>
       )}

@@ -1,5 +1,6 @@
 "use client";
 
+import { useLocale } from "@/components/organisms/locale-provider";
 import { useState } from "react";
 import Link from "next/link";
 import { Badge } from "@/components/atoms/badge";
@@ -21,26 +22,27 @@ import { summarizeSitting } from "@/lib/mock-sitting";
 import { MondaiSheet } from "./mondai-sheet";
 import { ResultsActions } from "./results-actions";
 
-const pastDate = new Intl.DateTimeFormat(undefined, {
+const dateOptions = {
   dateStyle: "medium",
   timeStyle: "short",
-});
+} as const;
 
 type MondaiScore = ReturnType<typeof scoreByMondai>[number];
 type SectionSummary = ReturnType<typeof summarizeSitting>["sections"][number];
 
 function passLine(
+  ui: import("@/lib/i18n/ui-text").UiText,
   passes: boolean | null,
   sectionCount: number,
   passTotal: number,
 ) {
   const outOf = paperPoints(sectionCount);
   if (passes == null) {
-    return `Section scores only. The total out of ${outOf} and the pass line need all ${sectionCount} sections.`;
+    return ui("Section scores only. The total out of {0} and the pass line need all {1} sections.", outOf, sectionCount);
   }
   return passes
-    ? `Above the practice line: ${passTotal} overall and ${PASS_SECTION} in every group.`
-    : `Under the practice line. A pass needs ${passTotal} overall and ${PASS_SECTION} in every group.`;
+    ? ui("Above the practice line: {0} overall and {1} in every group.", passTotal, PASS_SECTION)
+    : ui("Under the practice line. A pass needs {0} overall and {1} in every group.", passTotal, PASS_SECTION);
 }
 
 function SectionScoreCard({
@@ -50,11 +52,12 @@ function SectionScoreCard({
   score: SectionSummary;
   rows: MondaiScore[];
 }) {
+  const { ui } = useLocale();
   if (score.points == null) {
     return (
       <div className="rounded-xl border border-dashed border-border p-4 text-muted-foreground sm:p-5">
         <p className="font-jp text-sm">{score.title}</p>
-        <p className="mt-2 text-sm">Not taken</p>
+        <p className="mt-2 text-sm">{ui("Not taken")}</p>
       </div>
     );
   }
@@ -90,14 +93,14 @@ function SectionScoreCard({
             .map(([title, share]) => `${title} ${formatPoints(share)}`)
             .join(" · ")}
           {" · "}
-          {score.correct}/{score.total} marked
-        </p>
+          {score.correct}/{score.total} {ui("marked")}</p>
       </CardContent>
     </Card>
   );
 }
 
 function MondaiTable({ rows }: { rows: MondaiScore[] }) {
+  const { ui } = useLocale();
   return (
     <Card className="gap-0 overflow-hidden py-0">
       <div className="overflow-x-auto">
@@ -105,8 +108,8 @@ function MondaiTable({ rows }: { rows: MondaiScore[] }) {
           <thead className="bg-muted/50 text-left text-xs text-muted-foreground">
             <tr>
               <th className="px-4 py-2 font-medium">問題</th>
-              <th className="px-4 py-2 text-right font-medium">Marked</th>
-              <th className="px-4 py-2 text-right font-medium">Share of 60</th>
+              <th className="px-4 py-2 text-right font-medium">{ui("Marked")}</th>
+              <th className="px-4 py-2 text-right font-medium">{ui("Share of 60")}</th>
             </tr>
           </thead>
           <tbody>
@@ -128,9 +131,7 @@ function MondaiTable({ rows }: { rows: MondaiScore[] }) {
                 <td className="px-4 py-2 text-right font-mono tabular-nums">
                   {formatPoints(row.earned)}/{formatPoints(row.share)}
                   <span className="ml-2 text-xs text-muted-foreground">
-                    {formatPoints(row.total > 0 ? row.share / row.total : 0)}{" "}
-                    each
-                  </span>
+                    {formatPoints(row.total > 0 ? row.share / row.total : 0)}{" "}{ui("each")}</span>
                 </td>
               </tr>
             ))}
@@ -160,6 +161,7 @@ export function MockResults({
   /** Set when reviewing an earlier sitting from the account history. */
   past?: { finishedAt: number | null; latest: boolean };
 }) {
+  const { ui, selectedLocale } = useLocale();
   const [open, setOpen] = useState(false);
   const summary = summarizeSitting(exam, answers, completed);
   const taken = summary.sections.filter((section) => section.taken);
@@ -184,27 +186,27 @@ export function MockResults({
       <PageHeader
         eyebrow={[
           "結果",
-          mode === "practice" ? "Practice" : "",
-          past?.finishedAt ? pastDate.format(new Date(past.finishedAt)) : "",
+          mode === "practice" ? ui("Practice") : "",
+          past?.finishedAt ? new Date(past.finishedAt).toLocaleString(selectedLocale, dateOptions) : "",
         ]
           .filter(Boolean)
           .join(" · ")}
         title={exam.title}
         description={[
-          past ? "A past attempt." : "",
-          passLine(summary.passes, exam.sections.length, practicePassTotal(exam)),
-          mode === "practice" ? "This was a practice run with the clock paused and the recording replayable, so read the score as a guide." : "",
-          signedIn && !past ? "This paper is saved on your account." : "",
+          past ? ui("A past attempt.") : "",
+          passLine(ui, summary.passes, exam.sections.length, practicePassTotal(exam)),
+          mode === "practice" ? ui("This was a practice run with the clock paused and the recording replayable, so read the score as a guide.") : "",
+          signedIn && !past ? ui("This paper is saved on your account.") : "",
         ]
           .filter(Boolean)
           .join(" ")}
         actions={
           <>
             <Button type="button" onClick={onAgain}>
-              {past ? "Back to this mock" : "Sit again"}
+              {past ? ui("Back to this mock") : ui("Sit again")}
             </Button>
             <Button type="button" variant="outline" asChild>
-              <Link href="/mock">All mocks</Link>
+              <Link href="/mock">{ui("All mocks")}</Link>
             </Button>
           </>
         }
@@ -213,7 +215,7 @@ export function MockResults({
       <Card className="gap-0 py-0">
         <CardContent className="flex flex-wrap items-baseline justify-between gap-3 p-4 sm:p-6">
           <p className="text-sm text-muted-foreground">
-            {summary.total != null ? "Estimated total" : "Sections scored"}
+            {summary.total != null ? ui("Estimated total") : ui("Sections scored")}
           </p>
           {summary.total != null ? (
             <p className="font-mono text-4xl font-semibold tabular-nums tracking-tight">
@@ -224,7 +226,7 @@ export function MockResults({
             </p>
           ) : (
             <p className="font-jp text-lg font-semibold">
-              {taken.map((section) => section.title).join("、") || "No section"}
+              {taken.map((section) => section.title).join("、") || ui("No section")}
             </p>
           )}
         </CardContent>
@@ -270,7 +272,7 @@ export function MockResults({
       {areas.length > 0 && (
         <section className="space-y-3">
           <SectionHeading
-            title="Response bands"
+            title={ui("Response bands")}
             meta="A ≥ 67% · B 34–66% · C < 34%"
           />
           <div className="grid gap-4 sm:grid-cols-2">
@@ -294,14 +296,14 @@ export function MockResults({
 
       {mondaiScores.length > 0 && (
         <section className="space-y-3">
-          <SectionHeading title="By 問題" />
+          <SectionHeading title={ui("By 問題")} />
           <MondaiTable rows={mondaiScores} />
           <p className="text-xs leading-relaxed text-muted-foreground">
             {exam.sections.some((section) => section.id === "language-reading")
               ? exam.level === "N1"
-                ? "Each clock is 60. 言語知識（文字・語彙・文法）・読解 splits that 60 across 文字・語彙, 文法 and 読解, then across each 問題. 聴解 is its own 60. The real N1 report scores 言語知識, 読解 and 聴解 separately, out of 180, and a pass is 100 with 19 in each. Letters are the report’s bands: A is 67% or more, B is 34–66%, C is under 34%."
-                : "Each clock is 60. 言語知識・読解 splits that 60 across 文字・語彙, 文法 and 読解, then across each 問題. 聴解 is its own 60. The real N2 report scores 言語知識, 読解 and 聴解 separately, out of 180, and a pass is 90 with 19 in each. Letters are the report’s bands: A is 67% or more, B is 34–66%, C is under 34%."
-              : "Each paper is 60. 文字・語彙 is one part, so its five 問題 split that 60. 文法・読解 has two parts, so grammar and reading are 30 each, then each 問題 splits that 30, then the items split the 問題. The real report groups vocabulary with grammar instead, and shifts the number for item difficulty, which is not published. Vocabulary and grammar letters are the report’s bands: A is 67% or more, B is 34–66%, C is under 34%."}
+                ? ui("Each clock is 60. 言語知識（文字・語彙・文法）・読解 splits that 60 across 文字・語彙, 文法 and 読解, then across each 問題. 聴解 is its own 60. The real N1 report scores 言語知識, 読解 and 聴解 separately, out of 180, and a pass is 100 with 19 in each. Letters are the report’s bands: A is 67% or more, B is 34–66%, C is under 34%.")
+                : ui("Each clock is 60. 言語知識・読解 splits that 60 across 文字・語彙, 文法 and 読解, then across each 問題. 聴解 is its own 60. The real N2 report scores 言語知識, 読解 and 聴解 separately, out of 180, and a pass is 90 with 19 in each. Letters are the report’s bands: A is 67% or more, B is 34–66%, C is under 34%.")
+              : ui("Each paper is 60. 文字・語彙 is one part, so its five 問題 split that 60. 文法・読解 has two parts, so grammar and reading are 30 each, then each 問題 splits that 30, then the items split the 問題. The real report groups vocabulary with grammar instead, and shifts the number for item difficulty, which is not published. Vocabulary and grammar letters are the report’s bands: A is 67% or more, B is 34–66%, C is under 34%.")}
           </p>
         </section>
       )}
@@ -313,7 +315,7 @@ export function MockResults({
             variant="outline"
             onClick={() => setOpen((value) => !value)}
           >
-            {open ? "Hide the paper" : "Review the paper"}
+            {open ? ui("Hide the paper") : ui("Review the paper")}
           </Button>
           {open && (
             <div className="space-y-12">

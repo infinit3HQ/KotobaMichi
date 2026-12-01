@@ -1,5 +1,6 @@
 "use client";
 
+import { useLocale } from "@/components/organisms/locale-provider";
 import { Eye } from "lucide-react";
 import { Badge } from "@/components/atoms/badge";
 import { Button } from "@/components/atoms/button";
@@ -12,10 +13,10 @@ import { modeFromSave } from "@/lib/mock-clock";
 import { type MockExam, formatPoints, paperPoints } from "@/lib/mock-exam";
 import { completedFromSave, summarizeSitting } from "@/lib/mock-sitting";
 
-const dateFormat = new Intl.DateTimeFormat(undefined, {
+const dateOptions = {
   dateStyle: "medium",
   timeStyle: "short",
-});
+} as const;
 
 /** The sections a finished attempt closed, in paper order. */
 export function attemptCompleted(exam: MockExam, attempt: RemoteMockAttempt) {
@@ -33,6 +34,7 @@ function AttemptRow({
   latest: boolean;
   onReview: (attempt: RemoteMockAttempt) => void;
 }) {
+  const { ui, selectedLocale } = useLocale();
   const completed = attemptCompleted(exam, attempt);
   const summary = summarizeSitting(exam, attempt.answers ?? {}, completed);
   const practice = modeFromSave(attempt.mode) === "practice";
@@ -42,10 +44,10 @@ function AttemptRow({
       <div className="min-w-0 space-y-1">
         <div className="flex flex-wrap items-center gap-2">
           <p className="text-sm font-medium">
-            {attempt.finishedAt ? dateFormat.format(new Date(attempt.finishedAt)) : "Finished"}
+            {attempt.finishedAt ? new Date(attempt.finishedAt).toLocaleString(selectedLocale, dateOptions) : ui("Finished")}
           </p>
-          {latest ? <Badge variant="secondary">Latest</Badge> : null}
-          {practice ? <Badge variant="outline">Practice</Badge> : null}
+          {latest ? <Badge variant="secondary">{ui("Latest")}</Badge> : null}
+          {practice ? <Badge variant="outline">{ui("Practice")}</Badge> : null}
         </div>
         <p className="text-xs text-muted-foreground">
           {summary.total != null ? (
@@ -54,21 +56,19 @@ function AttemptRow({
                 {formatPoints(summary.total)}/{paperPoints(exam.sections.length)}
               </span>
               {" · "}
-              {summary.passes ? "Above the practice line" : "Under the practice line"}
+              {summary.passes ? ui("Above the practice line") : ui("Under the practice line")}
             </>
           ) : (
             <span className="font-jp">
               {taken
                 .map((section) => `${section.title} ${formatPoints(section.points ?? 0)}`)
-                .join("、") || "No section scored"}
+                .join("、") || ui("No section scored")}
             </span>
           )}
         </p>
       </div>
       <Button type="button" variant="outline" size="sm" onClick={() => onReview(attempt)}>
-        <Eye />
-        Review
-      </Button>
+        <Eye />{ui("Review")}</Button>
     </li>
   );
 }
@@ -81,12 +81,13 @@ export function MockAttemptHistory({
   exam: MockExam;
   onReview: (attempt: RemoteMockAttempt) => void;
 }) {
+  const { ui } = useLocale();
   const history = useMockExamHistory(exam.id);
   if (history.isPending && history.fetchStatus === "idle") return null;
   if (history.isPending) {
     return (
       <section className="space-y-3">
-        <SectionHeading title="Past attempts" />
+        <SectionHeading title={ui("Past attempts")} />
         <Skeleton className="h-16 rounded-xl" />
       </section>
     );
@@ -94,13 +95,11 @@ export function MockAttemptHistory({
   if (history.isError && !history.data) {
     return (
       <section className="space-y-3">
-        <SectionHeading title="Past attempts" />
+        <SectionHeading title={ui("Past attempts")} />
         <Card className="gap-0 py-0">
           <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-5">
-            <p className="text-sm text-muted-foreground">Could not load your past attempts.</p>
-            <Button type="button" variant="outline" size="sm" onClick={() => void history.refetch()} disabled={history.isFetching}>
-              Try again
-            </Button>
+            <p className="text-sm text-muted-foreground">{ui("Could not load your past attempts.")}</p>
+            <Button type="button" variant="outline" size="sm" onClick={() => void history.refetch()} disabled={history.isFetching}>{ui("Try again")}</Button>
           </div>
         </Card>
       </section>
@@ -111,8 +110,8 @@ export function MockAttemptHistory({
   return (
     <section className="space-y-3">
       <SectionHeading
-        title="Past attempts"
-        meta={`${attempts.length} ${attempts.length === 1 ? "sitting" : "sittings"}`}
+        title={ui("Past attempts")}
+        meta={`${attempts.length} ${attempts.length === 1 ? ui("sitting") : ui("sittings")}`}
       />
       <Card className="gap-0 py-0">
         <ul>

@@ -1,5 +1,6 @@
 "use client";
 
+import { useLocale } from "@/components/organisms/locale-provider";
 import { memo, useId, type KeyboardEvent } from "react";
 import { CircleCheck, CircleX } from "lucide-react";
 import { Button } from "@/components/atoms/button";
@@ -33,11 +34,12 @@ export function optionTone({ selected, correct, wrong }: { selected: boolean; co
 
 /** Says in words and with an icon what `optionTone` says with colour, once answers are shown. */
 export function OptionMark({ selected, correct, wrong }: { selected: boolean; correct: boolean; wrong: boolean }) {
+  const { ui } = useLocale();
   if (correct) {
     return (
       <span className="ml-auto flex shrink-0 items-center self-center text-chart-3">
         <CircleCheck className="size-4" aria-hidden />
-        <span className="sr-only">{selected ? "Correct answer, your answer" : "Correct answer"}</span>
+        <span className="sr-only">{selected ? ui("Correct answer, your answer") : ui("Correct answer")}</span>
       </span>
     );
   }
@@ -45,7 +47,7 @@ export function OptionMark({ selected, correct, wrong }: { selected: boolean; co
     return (
       <span className="ml-auto flex shrink-0 items-center self-center text-destructive">
         <CircleX className="size-4" aria-hidden />
-        <span className="sr-only">Your answer, incorrect</span>
+        <span className="sr-only">{ui("Your answer, incorrect")}</span>
       </span>
     );
   }

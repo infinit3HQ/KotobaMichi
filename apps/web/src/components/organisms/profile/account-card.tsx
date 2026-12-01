@@ -16,7 +16,7 @@ import type { UserProfile } from "@/types/api";
 import { SectionCard } from "@/components/molecules/section-card";
 
 export function AccountCard() {
-  const { t } = useLocale();
+  const { ui, t } = useLocale();
   const router = useRouter();
   const { logout } = useAuth();
   const query = useQuery({
@@ -32,13 +32,13 @@ export function AccountCard() {
     }
     track("logged_out", { source: "profile" });
     logout();
-    toast.success("Signed out");
+    toast.success(ui("Signed out"));
     router.push("/");
   };
 
   return (
     <SectionCard
-      title="Account"
+      title={ui("Account")}
       action={
         <Button variant="outline" onClick={signOut}>
           <LogOut />
@@ -52,14 +52,14 @@ export function AccountCard() {
           <Skeleton className="h-4 w-24 bg-muted" />
         </div>
       ) : query.isError || !query.data ? (
-        <QueryError title="Couldn't load your profile" onRetry={() => query.refetch()} retryLabel={t.quizzes.retry} />
+        <QueryError title={ui("Couldn't load your profile")} onRetry={() => query.refetch()} retryLabel={t.quizzes.retry} />
       ) : (
         <dl className="grid gap-3 text-sm grid-cols-[auto_minmax(0,1fr)]">
-          <dt className="text-muted-foreground">Email</dt>
+          <dt className="text-muted-foreground">{ui("Email")}</dt>
           <dd className="font-medium wrap-anywhere">{query.data.email}</dd>
-          <dt className="text-muted-foreground">Role</dt>
+          <dt className="text-muted-foreground">{ui("Role")}</dt>
           <dd>
-            <Badge variant="secondary">{query.data.role === "ADMIN" ? "Admin" : "Student"}</Badge>
+            <Badge variant="secondary">{query.data.role === "ADMIN" ? ui("Admin") : ui("Student")}</Badge>
           </dd>
         </dl>
       )}

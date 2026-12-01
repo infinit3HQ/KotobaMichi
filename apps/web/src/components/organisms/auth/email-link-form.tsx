@@ -44,7 +44,7 @@ export function EmailLinkForm({
       const limit = extractRateLimitFromError(error);
       if (limit) {
         if (limit.retryAfterSeconds != null && limit.retryAfterSeconds > 0) reset(limit.retryAfterSeconds);
-        setStatus({ tone: "error", message: limit.rawMessage ?? message ?? t.auth.tooManyRequests });
+        setStatus({ tone: "error", message: limit.retryAfterSeconds ? t.auth.rateLimited(limit.retryAfterSeconds) : limit.rawMessage ?? message ?? t.auth.tooManyRequests });
         return;
       }
       setStatus({ tone: "error", message: message ?? t.auth.requestFailed });

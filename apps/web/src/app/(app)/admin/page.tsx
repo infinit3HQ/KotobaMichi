@@ -9,16 +9,16 @@ import { useLocale } from "@/components/organisms/locale-provider";
 import { ProtectedRoute } from "@/components/organisms/protected-route";
 
 export default function AdminPage() {
-  const { t } = useLocale();
+  const { ui, t } = useLocale();
   return (
     <ProtectedRoute adminOnly>
       <div className="space-y-6 sm:space-y-8">
-        <PageHeader eyebrow="管理" title={t.nav.admin} description="Manage vocabulary, public quizzes and CSV imports." />
+        <PageHeader eyebrow="管理" title={t.nav.admin} description={ui("Manage vocabulary, public quizzes and CSV imports.")} />
         <Tabs defaultValue="words" className="gap-4">
           <TabsList aria-label={t.nav.admin}>
-            <TabsTrigger value="words">Words</TabsTrigger>
-            <TabsTrigger value="quizzes">Quizzes</TabsTrigger>
-            <TabsTrigger value="import">CSV import</TabsTrigger>
+            <TabsTrigger value="words">{ui("Words")}</TabsTrigger>
+            <TabsTrigger value="quizzes">{ui("Quizzes")}</TabsTrigger>
+            <TabsTrigger value="import">{ui("CSV import")}</TabsTrigger>
           </TabsList>
           <TabsContent value="words" className="min-w-0">
             <WordsManager />

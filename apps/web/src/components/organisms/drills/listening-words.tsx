@@ -37,7 +37,7 @@ export function ListeningWords({ wordPool, selectedLevel, soundEnabled, speechRa
   const [score, setScore] = useState(0);
   const [totalQuestions, setTotalQuestions] = useState(0);
   const [isRevealed, setIsRevealed] = useState(false);
-  const { locale } = useLocale();
+  const { ui, locale } = useLocale();
 
   const nextQuestion = useCallback(() => {
     if (wordPool.length === 0) return;
@@ -78,8 +78,8 @@ export function ListeningWords({ wordPool, selectedLevel, soundEnabled, speechRa
     return (
       <EmptyState
         icon={Headphones}
-        title="No words yet"
-        description={`There are no ${selectedLevel} words to listen to.`}
+        title={ui("No words yet")}
+        description={ui("There are no {0} words to listen to.", selectedLevel)}
       />
     );
   }
@@ -91,20 +91,18 @@ export function ListeningWords({ wordPool, selectedLevel, soundEnabled, speechRa
 
   return (
     <DrillCard>
-      <DrillProgress label="Correct" current={score} total={totalQuestions} />
+      <DrillProgress label={ui("Correct")} current={score} total={totalQuestions} />
 
       <div className="space-y-1">
         <Badge variant="secondary" className="font-jp">単語</Badge>
-        <h3 className="pt-1 font-semibold tracking-tight">Listen to the word, then choose its meaning.</h3>
+        <h3 className="pt-1 font-semibold tracking-tight">{ui("Listen to the word, then choose its meaning.")}</h3>
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
         <Button type="button" onClick={() => speak(speechRate)} disabled={!currentWord}>
-          <Volume2 /> Play again
-        </Button>
+          <Volume2 /> {ui("Play again")}</Button>
         <Button type="button" variant="outline" onClick={() => speak(SLOW_RATE)} disabled={!currentWord}>
-          <Volume2 /> Slower
-        </Button>
+          <Volume2 /> {ui("Slower")}</Button>
       </div>
 
       <div className="grid gap-2 sm:grid-cols-2">
@@ -125,22 +123,20 @@ export function ListeningWords({ wordPool, selectedLevel, soundEnabled, speechRa
       </div>
 
       {isRevealed && currentWord ? (
-        <FeedbackBanner correct={isCorrect} title={isCorrect ? "Correct." : "Not quite."}>
+        <FeedbackBanner correct={isCorrect} title={isCorrect ? ui("Correct.") : ui("Not quite.")}>
           <span className="font-jp text-base text-foreground">{currentWord.kanji || currentWord.hiragana}</span>{" "}
-          <span className="font-jp">{currentWord.hiragana}</span> ({currentWord.romaji}) · {currentWord.topic} ·{" "}
-          {currentWord.partOfSpeech}
+          <span className="font-jp">{currentWord.hiragana}</span> ({currentWord.romaji}) · {ui(currentWord.topic)} ·{" "}
+          {ui(currentWord.partOfSpeech)}
         </FeedbackBanner>
       ) : null}
 
       <DrillFooter
         start={
           <Button type="button" variant="ghost" onClick={handleRestart}>
-            <RotateCcw /> Restart
-          </Button>
+            <RotateCcw /> {ui("Restart")}</Button>
         }
         end={
-          <Button type="button" onClick={nextQuestion} disabled={!isRevealed}>
-            Next word <ArrowRight />
+          <Button type="button" onClick={nextQuestion} disabled={!isRevealed}>{ui("Next word")} <ArrowRight />
           </Button>
         }
       />

@@ -7,6 +7,7 @@ import { Button } from "@/components/atoms/button";
 import { EmptyState } from "@/components/molecules/empty-state";
 import { PageHeader, SectionHeading } from "@/components/molecules/page-header";
 import { useLocale } from "@/components/organisms/locale-provider";
+import { MissedWordPractice } from "@/components/organisms/quizzes/missed-word-practice";
 import { ResultReviewList, ResultSummaryCard } from "@/components/organisms/quizzes/result-review";
 import { useResultsStore } from "@/stores/results";
 
@@ -36,6 +37,7 @@ export default function QuizResultsPage() {
       {result ? (
         <>
           <ResultSummaryCard result={result} />
+          <MissedWordPractice key={attemptId} items={result.results} />
           <section className="space-y-4">
             <SectionHeading title={t.quizzes.review} meta={t.quizzes.wordCount(result.results.length)} />
             <ResultReviewList items={result.results} />

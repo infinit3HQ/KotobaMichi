@@ -1,13 +1,17 @@
+"use client";
+
+import { useLocale } from "@/components/organisms/locale-provider";
 import { type ReactNode } from "react";
 
 const TOKEN =
   /<ruby>([\s\S]*?)<rt>([\s\S]*?)<\/rt><\/ruby>|<u>([\s\S]*?)<\/u>|<blank\/>|<slot\/>|<star\/>|（[\s\u3000]*）/g;
 
 function FillBlank() {
+  const { ui } = useLocale();
   return (
     <span
       className="mx-0.5 inline-block w-[4.5rem] translate-y-[-0.08em] border-b border-current"
-      aria-label="blank"
+      aria-label={ui("blank")}
     />
   );
 }

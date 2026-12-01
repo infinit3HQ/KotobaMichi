@@ -1,5 +1,6 @@
 "use client";
 
+import { useLocale } from "@/components/organisms/locale-provider";
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { Pause, Play, RotateCcw, RotateCw } from "lucide-react";
 import { Button } from "@/components/atoms/button";
@@ -38,6 +39,7 @@ function useTrack(audioRef: RefObject<HTMLAudioElement | null>) {
 }
 
 function SkipButton({ seconds, onSkip }: { seconds: number; onSkip: (delta: number) => void }) {
+  const { ui } = useLocale();
   const back = seconds < 0;
   const Icon = back ? RotateCcw : RotateCw;
   const amount = Math.abs(seconds);
@@ -47,7 +49,7 @@ function SkipButton({ seconds, onSkip }: { seconds: number; onSkip: (delta: numb
       variant="ghost"
       size="sm"
       className="gap-1 px-2 font-mono text-xs tabular-nums"
-      aria-label={back ? `Back ${amount} seconds` : `Forward ${amount} seconds`}
+      aria-label={back ? ui("Back {0} seconds", amount) : ui("Forward {0} seconds", amount)}
       onClick={() => onSkip(seconds)}
     >
       {back ? <Icon className="size-3.5" aria-hidden /> : null}
@@ -70,6 +72,7 @@ export function PracticePlayer({
   clockPaused: boolean;
   onFailed: () => void;
 }) {
+  const { ui } = useLocale();
   const audioRef = useRef<HTMLAudioElement>(null);
   const track = useTrack(audioRef);
   const [rate, setRate] = useState<PlaybackRate>(1);
@@ -110,7 +113,7 @@ export function PracticePlayer({
         <Button
           type="button"
           size="icon"
-          aria-label={track.playing ? "Pause the recording" : "Play the recording"}
+          aria-label={track.playing ? ui("Pause the recording") : ui("Play the recording")}
           disabled={clockPaused}
           onClick={toggle}
         >
@@ -128,7 +131,7 @@ export function PracticePlayer({
             const next = PLAYBACK_RATES.find((option) => String(option) === value);
             if (next) setRate(next);
           }}
-          aria-label="Playback speed"
+          aria-label={ui("Playback speed")}
           className="ml-auto"
         >
           {PLAYBACK_RATES.map((option) => (
@@ -151,7 +154,7 @@ export function PracticePlayer({
           onValueChange={([value]) => {
             if (value != null) seekTo(value);
           }}
-          aria-label="Position in the recording"
+          aria-label={ui("Position in the recording")}
           className="flex-1"
         />
         <span className="w-12 text-right font-mono text-xs tabular-nums text-muted-foreground">

@@ -1,5 +1,6 @@
 "use client";
 
+import { useLocale } from "@/components/organisms/locale-provider";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -10,18 +11,18 @@ import { Input } from "@/components/atoms/input";
 import { SectionCard } from "@/components/molecules/section-card";
 import { api } from "@/lib/api";
 
-const changePwSchema = z
+const changePwSchema = (ui: (message: string) => string) => z
   .object({
-    currentPassword: z.string().min(6),
-    newPassword: z.string().min(6),
-    confirmNewPassword: z.string().min(6),
+    currentPassword: z.string().min(6, ui("Use at least six characters.")),
+    newPassword: z.string().min(6, ui("Use at least six characters.")),
+    confirmNewPassword: z.string().min(6, ui("Use at least six characters.")),
   })
   .refine((v) => v.newPassword === v.confirmNewPassword, {
     path: ["confirmNewPassword"],
-    message: "Passwords do not match",
+    message: ui("Passwords do not match"),
   });
 
-type ChangePwVals = z.infer<typeof changePwSchema>;
+type ChangePwVals = z.infer<ReturnType<typeof changePwSchema>>;
 
 const FIELDS: { name: keyof ChangePwVals; label: string; autoComplete: string }[] = [
   { name: "currentPassword", label: "Current password", autoComplete: "current-password" },
@@ -30,8 +31,9 @@ const FIELDS: { name: keyof ChangePwVals; label: string; autoComplete: string }[
 ];
 
 export function ChangePasswordCard() {
+  const { ui } = useLocale();
   const form = useForm<ChangePwVals>({
-    resolver: zodResolver(changePwSchema),
+    resolver: zodResolver(changePwSchema(ui)),
     defaultValues: { currentPassword: "", newPassword: "", confirmNewPassword: "" },
   });
 
@@ -41,15 +43,15 @@ export function ChangePasswordCard() {
         currentPassword: values.currentPassword,
         newPassword: values.newPassword,
       });
-      toast.success("Password changed");
+      toast.success(ui("Password changed"));
       form.reset();
     } catch {
-      toast.error("Failed to change password");
+      toast.error(ui("Failed to change password"));
     }
   };
 
   return (
-    <SectionCard title="Change password" description="Use at least six characters.">
+    <SectionCard title={ui("Change password")} description={ui("Use at least six characters.")}>
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
           {FIELDS.map((item) => (
@@ -59,7 +61,7 @@ export function ChangePasswordCard() {
               name={item.name}
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>{item.label}</FormLabel>
+                  <FormLabel>{ui(item.label)}</FormLabel>
                   <FormControl>
                     <Input type="password" autoComplete={item.autoComplete} {...field} />
                   </FormControl>
@@ -69,7 +71,7 @@ export function ChangePasswordCard() {
             />
           ))}
           <Button type="submit" className="w-full sm:w-auto" disabled={form.formState.isSubmitting}>
-            {form.formState.isSubmitting ? "Saving…" : "Save password"}
+            {form.formState.isSubmitting ? ui("Saving…") : ui("Save password")}
           </Button>
         </form>
       </Form>

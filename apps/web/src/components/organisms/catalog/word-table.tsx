@@ -37,7 +37,7 @@ export function WordTable({ items, speechRate }: { items: readonly CatalogWord[]
 }
 
 function WordRow({ word, speechRate }: { word: CatalogWord; speechRate: number }) {
-  const { t, locale } = useLocale();
+  const { ui, t, locale } = useLocale();
   const sinhala = locale === "si" ? sinhalaWordGloss(word) : null;
   return (
     <TableRow>
@@ -54,9 +54,9 @@ function WordRow({ word, speechRate }: { word: CatalogWord; speechRate: number }
         {sinhala ? <p className="line-clamp-1 text-xs text-muted-foreground">{word.english}</p> : null}
       </TableCell>
       <TableCell className="hidden text-muted-foreground md:table-cell">
-        {word.topic !== GENERAL_TOPIC ? word.topic : "—"}
+        {word.topic !== GENERAL_TOPIC ? ui(word.topic) : "—"}
       </TableCell>
-      <TableCell className="hidden text-xs text-muted-foreground lg:table-cell">{word.partOfSpeech || "—"}</TableCell>
+      <TableCell className="hidden text-xs text-muted-foreground lg:table-cell">{ui(word.partOfSpeech || "") || "—"}</TableCell>
       <TableCell className="text-right">
         <AudioButton text={wordText(word)} rate={speechRate} label={t.words.playAudio} />
       </TableCell>

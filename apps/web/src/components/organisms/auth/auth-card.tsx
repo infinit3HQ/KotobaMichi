@@ -1,3 +1,6 @@
+"use client";
+
+import { useLocale } from "@/components/organisms/locale-provider";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { AlertCircle, CheckCircle2 } from "lucide-react";
@@ -51,11 +54,12 @@ export function AuthFooterLink({ prompt, href, label }: { prompt: ReactNode; hre
 
 /** Inline success or error message inside an auth card. */
 export function AuthAlert({ tone, children }: { tone: "success" | "error"; children: ReactNode }) {
+  const { ui } = useLocale();
   const Icon = tone === "error" ? AlertCircle : CheckCircle2;
   return (
     <Alert variant={tone === "error" ? "destructive" : "default"}>
       <Icon />
-      <AlertDescription>{children}</AlertDescription>
+      <AlertDescription>{typeof children === "string" ? ui(children) : children}</AlertDescription>
     </Alert>
   );
 }

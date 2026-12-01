@@ -1,5 +1,6 @@
 "use client";
 
+import { useLocale } from "@/components/organisms/locale-provider";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { ChevronLeft, ChevronRight } from "lucide-react";
@@ -67,6 +68,7 @@ function mondaiOf(section: MockSection) {
 }
 
 export function MockExamSession({ exam }: { exam: MockExam }) {
+  const { ui } = useLocale();
   const [phase, setPhase] = useState<Phase>("brief");
   const [focus, setFocus] = useState(true);
   const [sectionIndex, setSectionIndex] = useState(AT_MENU);
@@ -581,21 +583,15 @@ export function MockExamSession({ exam }: { exam: MockExam }) {
                 disabled={mondaiIndex === 0}
                 onClick={() => setMondaiIndex((index) => Math.max(0, index - 1))}
               >
-                <ChevronLeft />
-                Previous
-              </Button>
+                <ChevronLeft />{ui("Previous")}</Button>
               <p className="font-mono text-xs tabular-nums text-muted-foreground">
                 {answeredHere}/{current?.mondai.items.length ?? 0}
               </p>
               {mondaiIndex < sheets.length - 1 ? (
-                <Button type="button" variant="outline" onClick={() => setMondaiIndex((index) => index + 1)}>
-                  Next
-                  <ChevronRight />
+                <Button type="button" variant="outline" onClick={() => setMondaiIndex((index) => index + 1)}>{ui("Next")}<ChevronRight />
                 </Button>
               ) : (
-                <Button type="button" onClick={() => setConfirmEnd(true)}>
-                  Finish section
-                </Button>
+                <Button type="button" onClick={() => setConfirmEnd(true)}>{ui("Finish section")}</Button>
               )}
             </div>
           </div>

@@ -46,7 +46,7 @@ export function FlashcardSrsMode({
   soundEnabled,
   speechRate,
 }: FlashcardSrsModeProps) {
-  const { locale } = useLocale();
+  const { ui, locale } = useLocale();
   const { user, summary, due, ready, record, savePlace } = useLearning(selectedLevel);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [deck, setDeck] = useState<JLPTWord[] | null>(null);
@@ -196,22 +196,18 @@ export function FlashcardSrsMode({
             aria-pressed={showFurigana}
             onClick={() => setShowFurigana((open) => !open)}
           >
-            {showFurigana ? <Eye /> : <EyeOff />}
-            Furigana
-          </Button>
+            {showFurigana ? <Eye /> : <EyeOff />}{ui("Furigana")}</Button>
           <Button variant="outline" aria-pressed={showRomaji} onClick={() => setShowRomaji((open) => !open)}>
-            {showRomaji ? <Eye /> : <EyeOff />}
-            Romaji
-          </Button>
+            {showRomaji ? <Eye /> : <EyeOff />}{ui("Romaji")}</Button>
         </div>
         <div className="flex items-center gap-2">
-          <Button variant="outline" size="icon" onClick={prevCard} aria-label="Previous card">
+          <Button variant="outline" size="icon" onClick={prevCard} aria-label={ui("Previous card")}>
             <ArrowLeft />
           </Button>
           <span className="min-w-14 text-center font-mono text-sm tabular-nums text-muted-foreground">
             {currentIndex + 1} / {cards.length}
           </span>
-          <Button variant="outline" size="icon" onClick={nextCard} aria-label="Next card">
+          <Button variant="outline" size="icon" onClick={nextCard} aria-label={ui("Next card")}>
             <ArrowRight />
           </Button>
         </div>
@@ -239,7 +235,7 @@ export function FlashcardSrsMode({
             inert={flipped}
           >
             <div className="flex w-full items-center justify-between gap-2">
-              <Badge variant="outline">{currentWord.topic}</Badge>
+              <Badge variant="outline">{ui(currentWord.topic)}</Badge>
               <Badge variant="secondary" className="font-mono">
                 {currentWord.level}
               </Badge>
@@ -259,9 +255,7 @@ export function FlashcardSrsMode({
 
             <div className="flex w-full items-center justify-between gap-2">
               <Button variant="ghost" size="sm" onClick={pronounce}>
-                <Volume2 />
-                Listen
-                <KeyHint>R</KeyHint>
+                <Volume2 />{ui("Listen")}<KeyHint>R</KeyHint>
               </Button>
               <Button
                 variant="ghost"
@@ -271,8 +265,8 @@ export function FlashcardSrsMode({
                 onClick={flipFromButton}
               >
                 <RotateCw className="size-3.5" />
-                <span className="sm:hidden">Tap to flip</span>
-                <span className="hidden sm:inline">Click or press Space to flip</span>
+                <span className="sm:hidden">{ui("Tap to flip")}</span>
+                <span className="hidden sm:inline">{ui("Click or press Space to flip")}</span>
               </Button>
             </div>
           </div>
@@ -280,8 +274,8 @@ export function FlashcardSrsMode({
           {/* Back: meaning and an example sentence */}
           <div ref={backFaceRef} className={cn(FACE, "rotate-y-180 overflow-y-auto")} inert={!flipped}>
             <div className="flex w-full items-center justify-between gap-2">
-              <span className="text-xs font-medium text-muted-foreground">Meaning</span>
-              <Badge variant="outline">{currentWord.partOfSpeech}</Badge>
+              <span className="text-xs font-medium text-muted-foreground">{ui("Meaning")}</span>
+              <Badge variant="outline">{ui(currentWord.partOfSpeech)}</Badge>
             </div>
 
             <div className="w-full space-y-3">
@@ -301,14 +295,13 @@ export function FlashcardSrsMode({
                   className="space-y-1 rounded-lg bg-muted/60 p-3 text-left"
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-medium text-muted-foreground">
-                      Example <span className="font-jp">例文</span>
+                    <span className="text-xs font-medium text-muted-foreground">{ui("Example")} <span className="font-jp">例文</span>
                     </span>
                     <Button
                       variant="ghost"
                       size="icon"
                       className="size-8"
-                      aria-label="Listen to the example sentence"
+                      aria-label={ui("Listen to the example sentence")}
                       onClick={() => speakJapanese(topExample.ja, { rate: speechRate })}
                     >
                       <Volume2 />
@@ -324,15 +317,13 @@ export function FlashcardSrsMode({
 
             <div className="flex w-full items-center justify-between gap-2">
               <Button variant="ghost" size="sm" onClick={pronounce}>
-                <Volume2 />
-                Listen
-              </Button>
-              <span className="text-xs text-muted-foreground">How well did you remember it?</span>
+                <Volume2 />{ui("Listen")}</Button>
+              <span className="text-xs text-muted-foreground">{ui("How well did you remember it?")}</span>
               <Button
                 variant="ghost"
                 size="icon"
                 className="size-8"
-                aria-label="Show the word"
+                aria-label={ui("Show the word")}
                 ref={backFlipRef}
                 onClick={flipFromButton}
               >
@@ -344,7 +335,7 @@ export function FlashcardSrsMode({
       </div>
 
       {/* Spaced-repetition grades */}
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4" role="group" aria-label="Grade this card">
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4" role="group" aria-label={ui("Grade this card")}>
         {GRADES.map(({ grade, label, interval, sfx, tone }, idx) => (
           <Button
             key={grade}
@@ -358,7 +349,7 @@ export function FlashcardSrsMode({
               gradeCard(grade);
             }}
           >
-            <span className={cn("font-semibold", tone)}>{label}</span>
+            <span className={cn("font-semibold", tone)}>{ui(label)}</span>
             <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
               {interval}
               <KeyHint>{idx + 1}</KeyHint>

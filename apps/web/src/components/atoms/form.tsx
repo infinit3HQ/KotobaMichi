@@ -1,3 +1,4 @@
+import { useLocale } from "@/components/organisms/locale-provider"
 import * as React from "react"
 import * as LabelPrimitive from "@radix-ui/react-label"
 import { Slot } from "@radix-ui/react-slot"
@@ -135,7 +136,8 @@ function FormDescription({ className, ...props }: React.ComponentProps<"p">) {
 
 function FormMessage({ className, ...props }: React.ComponentProps<"p">) {
   const { error, formMessageId } = useFormField()
-  const body = error ? String(error?.message ?? "") : props.children
+  const { ui } = useLocale()
+  const body = error ? ui(String(error?.message ?? "")) : props.children
 
   if (!body) {
     return null

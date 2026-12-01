@@ -1,5 +1,6 @@
 "use client";
 
+import { useLocale } from "@/components/organisms/locale-provider";
 import { useRef, useState } from "react";
 import { Play, Volume2 } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/atoms/alert";
@@ -10,6 +11,7 @@ import { listeningAudioUrl } from "@/lib/mock-exam";
 
 /** Plays the recording once, straight through, like the real exam. */
 function StrictTrack({ src, onFailed }: { src: string; onFailed: () => void }) {
+  const { ui } = useLocale();
   const audioRef = useRef<HTMLAudioElement>(null);
   const [playing, setPlaying] = useState(false);
 
@@ -27,14 +29,10 @@ function StrictTrack({ src, onFailed }: { src: string; onFailed: () => void }) {
       <audio ref={audioRef} src={src} preload="auto" onError={onFailed} />
       {playing ? (
         <p className="flex items-center gap-2 text-muted-foreground">
-          <Volume2 className="size-4" aria-hidden />
-          The recording is playing once, straight through.
-        </p>
+          <Volume2 className="size-4" aria-hidden />{ui("The recording is playing once, straight through.")}</p>
       ) : (
         <Button type="button" onClick={start}>
-          <Play />
-          Play the recording
-        </Button>
+          <Play />{ui("Play the recording")}</Button>
       )}
     </div>
   );
@@ -55,6 +53,7 @@ export function ListeningTrack({
   paused: boolean;
   onFailed: () => void;
 }) {
+  const { ui } = useLocale();
   const [failed, setFailed] = useState(false);
 
   const fail = () => {
@@ -66,10 +65,7 @@ export function ListeningTrack({
     return (
       <Alert>
         <Volume2 />
-        <AlertDescription>
-          The recording did not load, so the question text from the script is on the page. 問題3 and 問題5 speak
-          their choices.
-        </AlertDescription>
+        <AlertDescription>{ui("The recording did not load, so the question text from the script is on the page. 問題3 and 問題5 speak their choices.")}</AlertDescription>
       </Alert>
     );
   }

@@ -24,13 +24,14 @@ import {
 import { speakJapanese, stopSpeaking } from "@/lib/audio";
 import { lessonText } from "@/lib/i18n/content-si";
 import { cn } from "@/lib/utils";
+import { SentenceGap } from "./sentence-gap";
 import { DrillSearch } from "./drill-ui";
 
 const PAGE_SIZE = 15;
 
 /** Example-sentence library for shadowing: search, filter, listen and copy. */
 export function ReadingShadowing({ speechRate }: { speechRate: number }) {
-  const { locale } = useLocale();
+  const { ui, locale } = useLocale();
   const [sentenceCategory, setSentenceCategory] = useState<SentenceCategory>("All");
   const [sentenceQuery, setSentenceQuery] = useState("");
   const [sentencePage, setSentencePage] = useState(0);
@@ -52,6 +53,10 @@ export function ReadingShadowing({ speechRate }: { speechRate: number }) {
       }),
     [sentenceCategory, sentenceQuery, sentencePage]
   );
+  const [gapOpen, setGapOpen] = useState(false);
+  const gapPool = useMemo(() => querySentences({
+    category: sentenceCategory, query: sentenceQuery, limit: EXAMPLE_SENTENCES.length,
+  }).items.filter((s) => s.word && s.ja.includes(s.word)), [sentenceCategory, sentenceQuery]);
   const totalPages = Math.max(1, Math.ceil(totalSentences / PAGE_SIZE));
 
   const handleSpeak = (s: ExampleSentence) => {
@@ -77,11 +82,13 @@ export function ReadingShadowing({ speechRate }: { speechRate: number }) {
         ? EXAMPLE_SENTENCES
         : EXAMPLE_SENTENCES.filter((s) => s.category === sentenceCategory);
     if (pool.length === 0) return;
+    setGapOpen(false);
     setDrillSentence(pool[Math.floor(Math.random() * pool.length)]);
     setShowDrillEnglish(false);
   };
 
   const updateQuery = (value: string) => {
+    setGapOpen(false);
     setSentenceQuery(value);
     setSentencePage(0);
   };
@@ -92,17 +99,18 @@ export function ReadingShadowing({ speechRate }: { speechRate: number }) {
         <Select
           value={sentenceCategory}
           onValueChange={(value) => {
+            setGapOpen(false);
             setSentenceCategory(value as SentenceCategory);
             setSentencePage(0);
           }}
         >
-          <SelectTrigger className="w-full sm:w-48" aria-label="Sentence category">
+          <SelectTrigger className="w-full sm:w-48" aria-label={ui("Sentence category")}>
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
             {SENTENCE_CATEGORIES.map((cat) => (
               <SelectItem key={cat} value={cat}>
-                {cat === "All" ? "All categories" : cat}
+                {cat === "All" ? ui("All categories") : ui(cat)}
               </SelectItem>
             ))}
           </SelectContent>
@@ -110,8 +118,8 @@ export function ReadingShadowing({ speechRate }: { speechRate: number }) {
         <DrillSearch
           value={sentenceQuery}
           onChange={updateQuery}
-          placeholder="Japanese, romaji or English"
-          ariaLabel="Search sentences"
+          placeholder={ui("Japanese, romaji or English")}
+          ariaLabel={ui("Search sentences")}
         />
         <Button
           type="button"
@@ -119,43 +127,45 @@ export function ReadingShadowing({ speechRate }: { speechRate: number }) {
           onClick={() => setShowRomaji((v) => !v)}
           aria-pressed={showRomaji}
         >
-          {showRomaji ? <Eye /> : <EyeOff />} Romaji
-        </Button>
+          {showRomaji ? <Eye /> : <EyeOff />} {ui("Romaji")}</Button>
         <Button
           type="button"
           variant={showEnglish ? "secondary" : "outline"}
           onClick={() => setShowEnglish((v) => !v)}
           aria-pressed={showEnglish}
         >
-          {showEnglish ? <Eye /> : <EyeOff />} English
+          {showEnglish ? <Eye /> : <EyeOff />} {locale === "si" ? ui("Translation") : ui("English")}</Button>
+        <Button type="button" variant="outline" disabled={!gapPool.length} aria-pressed={gapOpen}
+          onClick={() => { stopSpeaking(); setDrillSentence(null); setGapOpen(!gapOpen); }}>
+          {ui("Fill in the blank")}
         </Button>
         <Button type="button" onClick={handleRandomDrill}>
-          <Shuffle /> Random
-        </Button>
+          <Shuffle /> {ui("Random")}</Button>
       </div>
       <p className="text-sm text-muted-foreground">
-        {totalSentences.toLocaleString()} of {EXAMPLE_SENTENCES.length.toLocaleString()} sentences
-      </p>
+        {ui("{0} of {1}", totalSentences.toLocaleString(), EXAMPLE_SENTENCES.length.toLocaleString())} {ui("sentences")}</p>
 
+      {gapOpen && gapPool.length > 0 && (
+        <SentenceGap pool={gapPool} speechRate={speechRate} onClose={() => setGapOpen(false)} />
+      )}
       {drillSentence ? (
         <Card className="gap-4 border-primary/40 p-4 sm:p-6">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap items-center gap-2">
-              <Badge variant="secondary">{drillSentence.category}</Badge>
+              <Badge variant="secondary">{ui(drillSentence.category)}</Badge>
               {drillSentence.word ? (
                 <Badge variant="outline" className="font-jp">{drillSentence.word}</Badge>
               ) : null}
             </div>
             <div className="flex items-center gap-1">
               <Button type="button" variant="ghost" size="sm" onClick={handleRandomDrill}>
-                <Shuffle /> Another
-              </Button>
+                <Shuffle /> {ui("Another")}</Button>
               <Button
                 type="button"
                 variant="ghost"
                 size="icon"
                 onClick={() => setDrillSentence(null)}
-                aria-label="Close practice sentence"
+                aria-label={ui("Close practice sentence")}
               >
                 <X />
               </Button>
@@ -173,7 +183,7 @@ export function ReadingShadowing({ speechRate }: { speechRate: number }) {
           <div className="flex flex-wrap gap-2 border-t pt-4">
             <Button type="button" variant="outline" onClick={() => handleSpeak(drillSentence)}>
               {speakingSentId === drillSentence.id ? <Square /> : <Volume2 />}
-              {speakingSentId === drillSentence.id ? "Playing…" : "Listen"}
+              {speakingSentId === drillSentence.id ? ui("Playing…") : ui("Listen")}
             </Button>
             <Button
               type="button"
@@ -181,8 +191,7 @@ export function ReadingShadowing({ speechRate }: { speechRate: number }) {
               onClick={() => setShowDrillEnglish((v) => !v)}
               aria-pressed={showDrillEnglish}
             >
-              {showDrillEnglish ? <EyeOff /> : <Eye />} Translation
-            </Button>
+              {showDrillEnglish ? <EyeOff /> : <Eye />} {ui("Translation")}</Button>
           </div>
         </Card>
       ) : null}
@@ -190,13 +199,11 @@ export function ReadingShadowing({ speechRate }: { speechRate: number }) {
       {pagedSentences.length === 0 ? (
         <EmptyState
           icon={MessageSquareText}
-          title="No matching sentences"
-          description="Try another word or category."
+          title={ui("No matching sentences")}
+          description={ui("Try another word or category.")}
           action={
             sentenceQuery ? (
-              <Button type="button" variant="outline" onClick={() => updateQuery("")}>
-                Clear search
-              </Button>
+              <Button type="button" variant="outline" onClick={() => updateQuery("")}>{ui("Clear search")}</Button>
             ) : undefined
           }
         />
@@ -228,9 +235,7 @@ export function ReadingShadowing({ speechRate }: { speechRate: number }) {
             variant="outline"
             disabled={sentencePage === 0}
             onClick={() => setSentencePage((p) => Math.max(0, p - 1))}
-          >
-            Previous
-          </Button>
+          >{ui("Previous")}</Button>
           <span className="text-sm text-muted-foreground tabular-nums">
             {sentencePage + 1} / {totalPages}
           </span>
@@ -239,9 +244,7 @@ export function ReadingShadowing({ speechRate }: { speechRate: number }) {
             variant="outline"
             disabled={sentencePage >= totalPages - 1}
             onClick={() => setSentencePage((p) => Math.min(totalPages - 1, p + 1))}
-          >
-            Next
-          </Button>
+          >{ui("Next")}</Button>
         </div>
       ) : null}
     </div>
@@ -269,7 +272,7 @@ function SentenceRow({
   onRevealEnglish: () => void;
   onSearchWord: (word: string) => void;
 }) {
-  const { locale } = useLocale();
+  const { ui, locale } = useLocale();
   return (
     <li className="space-y-2 p-4">
       <div className="flex items-start justify-between gap-2">
@@ -280,16 +283,16 @@ function SentenceRow({
               variant="outline"
               size="sm"
               onClick={() => onSearchWord(sentence.word)}
-              aria-label={`Show sentences with ${sentence.word}`}
+              aria-label={ui("Show sentences with {0}", sentence.word)}
               className="font-jp"
             >
               {sentence.word}
             </Button>
           ) : null}
-          <Badge variant="secondary">{sentence.category}</Badge>
+          <Badge variant="secondary">{ui(sentence.category)}</Badge>
         </div>
         <div className="flex shrink-0 items-center gap-1">
-          <Button type="button" variant="ghost" size="icon" onClick={onCopy} aria-label="Copy sentence">
+          <Button type="button" variant="ghost" size="icon" onClick={onCopy} aria-label={ui("Copy sentence")}>
             {isCopied ? <Check className="text-chart-3" /> : <Copy />}
           </Button>
           <Button
@@ -297,7 +300,7 @@ function SentenceRow({
             variant="ghost"
             size="icon"
             onClick={onSpeak}
-            aria-label="Listen to sentence"
+            aria-label={ui("Listen to sentence")}
             aria-pressed={isSpeaking}
             className={cn(isSpeaking && "bg-primary/10 text-primary")}
           >
@@ -316,9 +319,7 @@ function SentenceRow({
           size="sm"
           onClick={onRevealEnglish}
           className="h-auto px-0 text-muted-foreground"
-        >
-          Show English
-        </Button>
+        >{ui("Show English")}</Button>
       )}
     </li>
   );
