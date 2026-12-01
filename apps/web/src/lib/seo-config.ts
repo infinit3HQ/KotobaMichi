@@ -1,5 +1,5 @@
 export const SITE_URL =
-  process.env.NEXT_PUBLIC_SITE_URL || "https://kotobamichi.012140.xyz";
+  (process.env.NEXT_PUBLIC_SITE_URL?.trim() || "https://kotobamichi.012140.xyz").replace(/\/+$/, "");
 
 export const SITE_CONFIG = {
   name: "KotobaMichi(言葉道)",

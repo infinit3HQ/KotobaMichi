@@ -22,12 +22,13 @@ import { ALL_TOPICS, type CatalogWord } from "./word-types";
 
 type WordsCatalogProps = {
   vocab: VocabCatalog;
+  initialLevel: CatalogLevel;
 };
 
-export function WordsCatalog({ vocab }: WordsCatalogProps) {
+export function WordsCatalog({ vocab, initialLevel }: WordsCatalogProps) {
   const { t } = useLocale();
   const copy = t.words;
-  const [level, setLevel] = useState<CatalogLevel>("ALL");
+  const [level, setLevel] = useState<CatalogLevel>(initialLevel);
   const [topic, setTopic] = useState(ALL_TOPICS);
   const [search, setSearch] = useState("");
   const [view, setView] = useState<CatalogView>("cards");

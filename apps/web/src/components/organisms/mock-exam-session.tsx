@@ -4,7 +4,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/atoms/button";
-import { Skeleton } from "@/components/atoms/skeleton";
 import {
   type MockExam,
   type MockSection,
@@ -428,23 +427,6 @@ export function MockExamSession({ exam }: { exam: MockExam }) {
   );
 
 
-  if (!ready) {
-    return (
-      <div className="space-y-6" aria-busy="true">
-        <div className="space-y-2 border-b border-border pb-6">
-          <Skeleton className="h-4 w-20" />
-          <Skeleton className="h-8 w-64" />
-          <Skeleton className="h-4 w-full max-w-md" />
-        </div>
-        <div className="grid gap-4 sm:grid-cols-3">
-          {exam.sections.map((item) => (
-            <Skeleton key={item.id} className="h-40 rounded-xl" />
-          ))}
-        </div>
-      </div>
-    );
-  }
-
   const review = (attempt: RemoteMockAttempt) => {
     if (!user) return;
     setReviewing({ attempt, userId: user.id });
@@ -475,14 +457,16 @@ export function MockExamSession({ exam }: { exam: MockExam }) {
 
   if (phase === "brief") {
     return (
-      <MockExamBrief
-        exam={exam}
-        signedIn={Boolean(user)}
-        mode={mode}
-        onModeChange={setMode}
-        onBegin={begin}
-        history={history}
-      />
+      <fieldset disabled={!ready} aria-busy={!ready} className="min-w-0">
+        <MockExamBrief
+          exam={exam}
+          signedIn={Boolean(user)}
+          mode={mode}
+          onModeChange={setMode}
+          onBegin={begin}
+          history={history}
+        />
+      </fieldset>
     );
   }
 

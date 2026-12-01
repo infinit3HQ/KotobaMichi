@@ -13,6 +13,7 @@ export type AnalyticsEvents = {
   exam_goal_saved: { fields: string[] };
 
   // Practice and review
+  study_sample_started: { level: "N5" };
   practice_drill_selected: { drill: string; level: string };
   practice_level_selected: { level: string; drill: string };
   card_reviewed: { level: string; grade: string; signed_in: boolean };

@@ -21,7 +21,7 @@ export default async function robots(): Promise<MetadataRoute.Robots> {
     rules: [
       {
         userAgent: "*",
-        allow: ["/", "/practice", "/words", "/kanji", "/quizzes", "/mock"],
+        allow: ["/", "/practice", "/words", "/kanji", "/quizzes", "/mock", "/share/mock", "/api/og/mock"],
         disallow: [
           "/auth/",
           "/dashboard",

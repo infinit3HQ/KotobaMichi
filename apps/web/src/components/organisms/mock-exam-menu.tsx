@@ -165,7 +165,8 @@ export function MockExamBrief({
     <div className="space-y-6 sm:space-y-8">
       <PageHeader
         eyebrow="模擬試験"
-        title={exam.title}
+        title={`JLPT ${exam.title}`}
+        description={`This paper has ${exam.sections.length} sections and ${exam.sections.reduce((sum, section) => sum + section.minutes, 0)} minutes of testing time. Take the full mock exam or start with one section.`}
         actions={
           first ? (
             <Button
