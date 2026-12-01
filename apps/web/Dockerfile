@@ -1,6 +1,6 @@
 # Next.js standalone build. Build from the repository root:
 #   docker build -f apps/web/Dockerfile .
-FROM node:26.12.1-alpine AS base
+FROM node:26.13.1-alpine AS base
 RUN apk add --no-cache libc6-compat \
   && npm install -g pnpm@12.15.0
 WORKDIR /repo
@@ -18,7 +18,7 @@ COPY content content
 COPY apps/web apps/web
 RUN pnpm --filter "@kotobamichi/web..." run build
 
-FROM node:26.12.1-alpine AS runner
+FROM node:26.13.1-alpine AS runner
 WORKDIR /app
 ENV NODE_ENV=production
 ENV PORT=3000

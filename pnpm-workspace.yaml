@@ -12,6 +12,8 @@ publicHoistPattern:
   - '@next/*'
 
 allowBuilds:
+  # The supported Docker and CI platforms use the prebuilt watcher binaries.
+  '@parcel/watcher': false
   core-js: false
   '@swc/core': true
   bcrypt: true

@@ -384,7 +384,7 @@ export class CsvImportService {
 			this.logger.error(`CSV import failed: ${errorMessage}`);
 			// Client errors such as a bad file keep their status.
 			if (error instanceof HttpException) throw error;
-			throw new Error(`CSV import failed: ${errorMessage}`);
+			throw new Error(`CSV import failed: ${errorMessage}`, { cause: error });
 		}
 	}
 
@@ -402,7 +402,7 @@ export class CsvImportService {
 				error instanceof Error ? error.message : String(error);
 			this.logger.error(`CSV upload import failed: ${errorMessage}`);
 			if (error instanceof HttpException) throw error;
-			throw new Error(`CSV upload import failed: ${errorMessage}`);
+			throw new Error(`CSV upload import failed: ${errorMessage}`, { cause: error });
 		}
 	}
 
