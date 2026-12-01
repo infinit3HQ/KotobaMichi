@@ -131,22 +131,22 @@ export function KanaMasterMode({
             <p className="text-xs text-muted-foreground">{row.name}</p>
             <div className="grid grid-cols-5 gap-1.5 sm:gap-2">
               {row.chars.map((char, cIdx) => (
-                <button
+                <Button
                   key={cIdx}
                   type="button"
+                  variant="outline"
                   onClick={() => onKanaClick(char)}
                   aria-label={`${char[scriptType]} ${char.romaji}`}
                   className={cn(
-                    "flex min-h-14 flex-col items-center justify-center rounded-lg border bg-card p-1.5 transition-colors outline-none sm:p-2.5",
-                    "hover:border-primary/40 hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/50",
-                    lastWrong === char.romaji && "border-destructive bg-destructive/10"
+                    "h-auto min-h-14 min-w-0 flex-col gap-1 rounded-lg bg-card p-1.5 shadow-none transition-colors hover:border-primary/40 sm:p-2.5 dark:border-border dark:bg-card",
+                    lastWrong === char.romaji && "border-destructive bg-destructive/10 dark:border-destructive dark:bg-destructive/10"
                   )}
                 >
                   <span lang="ja" className="font-jp text-2xl font-bold sm:text-3xl">
                     {char[scriptType]}
                   </span>
                   <span className="font-mono text-xs text-muted-foreground">{char.romaji}</span>
-                </button>
+                </Button>
               ))}
             </div>
           </div>

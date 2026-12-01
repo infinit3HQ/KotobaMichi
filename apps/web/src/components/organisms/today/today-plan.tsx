@@ -71,10 +71,10 @@ function StreakLine({ summary, text }: { summary: LearningSummary; text: LoopTex
         </span>
         <Tooltip>
           <TooltipTrigger asChild>
-            <button type="button" className="inline-flex items-center gap-1 rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring">
+            <Button type="button" variant="ghost" size={null} className="gap-1 rounded-sm font-normal">
               <Snowflake className={cn("size-4", freezes > 0 && "text-sky-500")} />
               {text.today.freezes(freezes)}
-            </button>
+            </Button>
           </TooltipTrigger>
           <TooltipContent className="max-w-64">{text.today.freezeHint}</TooltipContent>
         </Tooltip>

@@ -17,7 +17,7 @@ import {
 import { Input } from "@/components/atoms/input";
 import { Label } from "@/components/atoms/label";
 import { EmptyState } from "@/components/molecules/empty-state";
-import { AdminCard } from "@/components/organisms/admin/admin-card";
+import { SectionCard } from "@/components/molecules/section-card";
 import { ConfirmDeleteButton } from "@/components/organisms/admin/confirm-delete-button";
 import {
   Table,
@@ -26,8 +26,8 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-  TableSkeleton,
-} from "@/components/organisms/admin/data-table";
+} from "@/components/atoms/table";
+import { TableSkeleton } from "@/components/organisms/admin/data-table";
 import { QueryError } from "@/components/organisms/quizzes/query-error";
 import { WordPicker } from "@/components/organisms/quizzes/word-picker";
 import { api, getApiError } from "@/lib/api";
@@ -50,7 +50,7 @@ export function QuizzesManager() {
   });
 
   return (
-    <AdminCard
+    <SectionCard
       title="Public quizzes"
       description={query.data ? `${query.data.length} quizzes` : "Quizzes everyone can take"}
       action={<CreateQuizDialog onCreated={() => qc.invalidateQueries({ queryKey: ["admin", "quizzes"] })} />}
@@ -102,7 +102,7 @@ export function QuizzesManager() {
           </TableBody>
         </Table>
       )}
-    </AdminCard>
+    </SectionCard>
   );
 }
 

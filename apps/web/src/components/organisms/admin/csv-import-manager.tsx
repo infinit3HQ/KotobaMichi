@@ -10,9 +10,9 @@ import { Label } from "@/components/atoms/label";
 import { Progress } from "@/components/atoms/progress";
 import { Skeleton } from "@/components/atoms/skeleton";
 import { SectionHeading } from "@/components/molecules/page-header";
-import { AdminCard } from "@/components/organisms/admin/admin-card";
+import { SectionCard } from "@/components/molecules/section-card";
 import { ConfirmDeleteButton } from "@/components/organisms/admin/confirm-delete-button";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/organisms/admin/data-table";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/atoms/table";
 import { QueryError } from "@/components/organisms/quizzes/query-error";
 import { clearAllWords, fetchImportStats, getApiError, uploadCsv } from "@/lib/api";
 import { cn } from "@/lib/utils";
@@ -84,7 +84,7 @@ export function CsvImportManager() {
   };
 
   return (
-    <AdminCard
+    <SectionCard
       title="CSV import"
       description="Add many words at once from a spreadsheet."
       action={
@@ -176,7 +176,7 @@ export function CsvImportManager() {
           )}
         </div>
       </div>
-    </AdminCard>
+    </SectionCard>
   );
 }
 

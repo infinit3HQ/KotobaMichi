@@ -5,6 +5,7 @@ import { ArrowRight } from "lucide-react";
 import { Badge } from "@/components/atoms/badge";
 import { Button } from "@/components/atoms/button";
 import { Card, CardContent } from "@/components/atoms/card";
+import { PageHeader } from "@/components/molecules/page-header";
 import { parseShareCard } from "@/lib/share-card";
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
@@ -42,10 +43,21 @@ export default async function SharedMockResult({ searchParams }: Props) {
   const card = parseShareCard(await searchParams);
   if (!card) notFound();
   return (
-    <div className="mx-auto max-w-xl space-y-6 py-6">
+    <div className="space-y-6 sm:space-y-8">
+      <PageHeader
+        title={`JLPT mock result · ${card.label}`}
+        description="Free JLPT mock exams from N3 to N1, timed like the real exam."
+        actions={
+          <Button asChild>
+            <Link href="/mock">
+              Try a mock exam
+              <ArrowRight />
+            </Link>
+          </Button>
+        }
+      />
       <Card className="gap-0 py-0">
-        <CardContent className="space-y-4 p-6">
-          <p className="text-sm text-muted-foreground">JLPT mock · {card.label}</p>
+        <CardContent className="space-y-4 p-4 sm:p-6">
           <div className="flex flex-wrap items-baseline gap-3">
             <span className="font-mono text-5xl font-semibold tabular-nums tracking-tight">{card.total}</span>
             <span className="text-xl text-muted-foreground">/{card.max}</span>
@@ -54,7 +66,7 @@ export default async function SharedMockResult({ searchParams }: Props) {
             </Badge>
           </div>
           {card.sections.length > 0 ? (
-            <ul className="grid gap-2 sm:grid-cols-3">
+            <ul className="grid gap-2 sm:auto-cols-fr sm:grid-flow-col">
               {card.sections.map((section) => (
                 <li key={section.name} className="rounded-lg border border-border px-3 py-2">
                   <p className="font-mono text-lg font-semibold tabular-nums">{section.points}</p>
@@ -65,15 +77,6 @@ export default async function SharedMockResult({ searchParams }: Props) {
           ) : null}
         </CardContent>
       </Card>
-      <div className="space-y-3 text-center">
-        <p className="text-sm text-muted-foreground">Free JLPT mock exams from N3 to N1, timed like the real exam.</p>
-        <Button asChild size="lg">
-          <Link href="/mock">
-            Try a mock exam
-            <ArrowRight />
-          </Link>
-        </Button>
-      </div>
     </div>
   );
 }

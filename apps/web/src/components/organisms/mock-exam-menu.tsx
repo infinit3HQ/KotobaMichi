@@ -134,7 +134,7 @@ function ModePicker({
           options={MODE_OPTIONS}
           ariaLabel="Sitting mode"
           fullWidth
-          className="sm:w-max"
+          className="sm:w-fit"
         />
         <p className="text-sm text-muted-foreground" aria-live="polite">
           {MODE_NOTES[mode]}
@@ -170,7 +170,6 @@ export function MockExamBrief({
           first ? (
             <Button
               type="button"
-              size="lg"
               className="w-full sm:w-auto"
               onClick={() => onBegin(0)}
             >

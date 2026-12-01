@@ -1,32 +1,9 @@
 "use client";
 
-import { useState, type ComponentProps, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/atoms/button";
-import { cn } from "@/lib/utils";
-
-/* shadcn-style table primitives, kept local to the catalog pages. */
-
-export function Table({ className, ...props }: ComponentProps<"table">) {
-  return <table className={cn("w-full caption-bottom text-sm", className)} {...props} />;
-}
-
-export function TableHead({ className, ...props }: ComponentProps<"th">) {
-  return (
-    <th
-      className={cn("h-10 px-3 text-left align-middle text-xs font-medium whitespace-nowrap text-muted-foreground sm:px-4", className)}
-      {...props}
-    />
-  );
-}
-
-export function TableRow({ className, ...props }: ComponentProps<"tr">) {
-  return <tr className={cn("h-14 border-b transition-colors last:border-0 hover:bg-muted/50", className)} {...props} />;
-}
-
-export function TableCell({ className, ...props }: ComponentProps<"td">) {
-  return <td className={cn("px-3 py-2 align-middle sm:px-4", className)} {...props} />;
-}
+import { Table, TableBody, TableHeader } from "@/components/atoms/table";
 
 type PaginatedTableProps<T> = {
   items: readonly T[];
@@ -50,12 +27,10 @@ export function PaginatedTable<T>({ items, pageSize, header, renderRow, labels }
 
   return (
     <div className="overflow-hidden rounded-xl border bg-card shadow-sm">
-      <div className="overflow-x-auto">
-        <Table>
-          <thead className="border-b bg-muted/40">{header}</thead>
-          <tbody>{rows.map(renderRow)}</tbody>
-        </Table>
-      </div>
+      <Table>
+        <TableHeader className="border-b bg-muted/40">{header}</TableHeader>
+        <TableBody>{rows.map(renderRow)}</TableBody>
+      </Table>
       {totalPages > 1 ? (
         <div className="flex items-center justify-between gap-3 border-t px-3 py-3 sm:px-4">
           <span className="text-sm text-muted-foreground tabular-nums">

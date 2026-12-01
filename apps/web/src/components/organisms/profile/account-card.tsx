@@ -54,9 +54,9 @@ export function AccountCard() {
       ) : query.isError || !query.data ? (
         <QueryError title="Couldn't load your profile" onRetry={() => query.refetch()} retryLabel={t.quizzes.retry} />
       ) : (
-        <dl className="grid gap-3 text-sm sm:grid-cols-[8rem_1fr]">
+        <dl className="grid gap-3 text-sm grid-cols-[auto_minmax(0,1fr)]">
           <dt className="text-muted-foreground">Email</dt>
-          <dd className="font-medium break-all">{query.data.email}</dd>
+          <dd className="font-medium wrap-anywhere">{query.data.email}</dd>
           <dt className="text-muted-foreground">Role</dt>
           <dd>
             <Badge variant="secondary">{query.data.role === "ADMIN" ? "Admin" : "Student"}</Badge>

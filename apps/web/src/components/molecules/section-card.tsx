@@ -13,17 +13,17 @@ export function SectionCard({
   children: ReactNode;
 }) {
   return (
-    <Card className="gap-4 py-4 sm:py-6">
+    <Card className="min-w-0 gap-4 py-4 sm:py-6">
       <CardHeader className="flex flex-wrap items-start justify-between gap-3 px-4 sm:px-6">
-        <div className="space-y-1">
+        <div className="min-w-0 space-y-1">
           <CardTitle className="tracking-tight">
             <h2>{title}</h2>
           </CardTitle>
           {description ? <CardDescription>{description}</CardDescription> : null}
         </div>
-        {action}
+        {action ? <div className="flex flex-wrap gap-2">{action}</div> : null}
       </CardHeader>
-      <CardContent className="px-4 sm:px-6">{children}</CardContent>
+      <CardContent className="min-w-0 px-4 sm:px-6">{children}</CardContent>
     </Card>
   );
 }

@@ -4,7 +4,8 @@ import { Badge } from "@/components/atoms/badge";
 import { useLocale } from "@/components/organisms/locale-provider";
 import { sinhalaWordGloss } from "@/lib/i18n/content-si";
 import { AudioButton } from "./audio-button";
-import { PaginatedTable, TableCell, TableHead, TableRow } from "./catalog-table";
+import { TableCell, TableHead, TableRow } from "@/components/atoms/table";
+import { PaginatedTable } from "./catalog-table";
 import { GENERAL_TOPIC, hasDistinctKanji, wordText, type CatalogWord } from "./word-types";
 
 const PAGE_SIZE = 50;
@@ -18,7 +19,7 @@ export function WordTable({ items, speechRate }: { items: readonly CatalogWord[]
       pageSize={PAGE_SIZE}
       labels={{ pageOf: copy.pageOf, prev: copy.prevPage, next: copy.nextPage }}
       header={
-        <tr>
+        <TableRow>
           <TableHead className="w-16">{copy.colLevel}</TableHead>
           <TableHead>{copy.colWord}</TableHead>
           <TableHead className="hidden sm:table-cell">{copy.colRomaji}</TableHead>
@@ -28,7 +29,7 @@ export function WordTable({ items, speechRate }: { items: readonly CatalogWord[]
           <TableHead className="w-12 text-right">
             <span className="sr-only">{copy.colAudio}</span>
           </TableHead>
-        </tr>
+        </TableRow>
       }
       renderRow={(word) => <WordRow key={word.id} word={word} speechRate={speechRate} />}
     />

@@ -8,7 +8,7 @@ import { useLocale } from "@/components/organisms/locale-provider";
 export function DrillSkeleton() {
   const { t } = useLocale();
   return (
-    <Card className="mx-auto w-full max-w-xl gap-0 py-0" aria-busy="true">
+    <Card className="w-full gap-0 py-0" aria-busy="true">
       <CardContent className="space-y-5 p-4 sm:p-6">
         <span className="sr-only">{t.practice.loading}</span>
         <div className="flex items-center justify-between gap-3">

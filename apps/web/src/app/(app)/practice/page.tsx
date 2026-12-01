@@ -64,7 +64,6 @@ export default function PracticeDojoPage() {
       <PageHeader
         eyebrow="道場"
         title={t.practice.title}
-        className="pb-4"
         actions={
           isPracticeLevel(savedLevel) &&
           isPracticeMode(savedMode) &&
@@ -90,7 +89,7 @@ export default function PracticeDojoPage() {
           onValueChange={selectLevel}
           options={levelOptions}
           ariaLabel={t.practice.levelLabel}
-          className="w-full sm:w-fit"
+          className="sm:w-fit"
           fullWidth
         />
         <DrillPicker value={mode} onSelect={selectDrill} />

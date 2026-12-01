@@ -5,7 +5,8 @@ import { useLocale } from "@/components/organisms/locale-provider";
 import type { KanjiMasterItem } from "@/data/kanji-master";
 import { kanjiMeaningText } from "@/lib/i18n/content-si";
 import { AudioButton } from "./audio-button";
-import { PaginatedTable, TableCell, TableHead, TableRow } from "./catalog-table";
+import { TableCell, TableHead, TableRow } from "@/components/atoms/table";
+import { PaginatedTable } from "./catalog-table";
 import { primaryReading } from "./kanji-utils";
 
 const PAGE_SIZE = 50;
@@ -19,7 +20,7 @@ export function KanjiTable({ items, speechRate }: { items: readonly KanjiMasterI
       pageSize={PAGE_SIZE}
       labels={{ pageOf: copy.pageOf, prev: copy.prevPage, next: copy.nextPage }}
       header={
-        <tr>
+        <TableRow>
           <TableHead className="w-16">{copy.colLevel}</TableHead>
           <TableHead className="w-16">{copy.colKanji}</TableHead>
           <TableHead>{copy.colMeaning}</TableHead>
@@ -28,7 +29,7 @@ export function KanjiTable({ items, speechRate }: { items: readonly KanjiMasterI
           <TableHead className="w-12 text-right">
             <span className="sr-only">{copy.colAudio}</span>
           </TableHead>
-        </tr>
+        </TableRow>
       }
       renderRow={(item) => <KanjiRow key={item.id} item={item} speechRate={speechRate} />}
     />

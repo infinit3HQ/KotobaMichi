@@ -4,8 +4,8 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { CalendarDays, ChartNoAxesColumnIncreasing, ClipboardList, Flag } from "lucide-react";
+import { PageHeader } from "@/components/molecules/page-header";
 import { useLocale } from "@/components/organisms/locale-provider";
-import { cn } from "@/lib/utils";
 
 const sections = [
   { label: "today", href: "/dashboard", icon: CalendarDays },
@@ -19,10 +19,10 @@ export function DashboardShell({ children }: { children: ReactNode }) {
   const pathname = usePathname().replace(/\/$/, "");
 
   return (
-    <div className="mx-auto max-w-5xl space-y-5 sm:space-y-7">
-      <header className="space-y-4">
-        <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">{t.nav.dashboard}</h1>
-        <nav aria-label={t.nav.dashboard} className="grid grid-cols-4 gap-1 border-b border-border sm:flex">
+    <div className="space-y-6 sm:space-y-8">
+      <PageHeader title={t.nav.dashboard} />
+      <div className="space-y-4 sm:space-y-6">
+        <nav aria-label={t.nav.dashboard} className="segment-track w-full sm:w-fit">
           {sections.map(({ label, href, icon: Icon }) => {
             const active = pathname === href;
             return (
@@ -30,12 +30,7 @@ export function DashboardShell({ children }: { children: ReactNode }) {
                 key={href}
                 href={href}
                 aria-current={active ? "page" : undefined}
-                className={cn(
-                  "flex min-h-12 min-w-0 items-center justify-center gap-2 border-b-2 px-1 text-center text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring sm:px-4",
-                  active
-                    ? "border-primary text-primary"
-                    : "border-transparent text-muted-foreground hover:bg-muted hover:text-foreground",
-                )}
+                className="segment-option"
               >
                 <Icon aria-hidden className="hidden size-4 shrink-0 sm:block" />
                 {t.dashboard[label]}
@@ -43,8 +38,8 @@ export function DashboardShell({ children }: { children: ReactNode }) {
             );
           })}
         </nav>
-      </header>
-      {children}
+        {children}
+      </div>
     </div>
   );
 }
