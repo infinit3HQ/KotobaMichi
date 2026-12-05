@@ -2,6 +2,7 @@
  * Full mock exam content. Import this only from server components:
  * pages pass a single exam, or the catalog summary, down to client components.
  */
+import july2026 from "@/data/exams/n3-2026-07.json";
 import december2025 from "@/data/exams/n3-2025-12.json";
 import july2025 from "@/data/exams/n3-2025-07.json";
 import december2024 from "@/data/exams/n3-2024-12.json";
@@ -104,6 +105,7 @@ import {
   type MockExamSummary,
 } from "@/lib/mock-exam";
 
+export const N3_JULY_2026 = july2026 as MockExam;
 export const N3_DECEMBER_2025 = december2025 as MockExam;
 export const N3_JULY_2025 = july2025 as MockExam;
 export const N3_DECEMBER_2024 = december2024 as MockExam;
@@ -266,6 +268,7 @@ export const MOCK_EXAMS = [
   N2_JULY_2011,
   N2_DECEMBER_2010,
   N2_JULY_2010,
+  N3_JULY_2026,
   N3_DECEMBER_2025,
   N3_JULY_2025,
   N3_DECEMBER_2024,

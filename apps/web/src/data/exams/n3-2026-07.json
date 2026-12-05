@@ -1,0 +1,2433 @@
+{
+  "id": "n3-2026-07",
+  "level": "N3",
+  "session": "2026-07",
+  "title": "N3 mock · July 2026",
+  "note": "Reconstructed from examinee memory. The answer key is the community key updated 27 October 2026, not an official JLPT score.",
+  "audio": {
+    "file": "Nghe N3 T7-2026 (Yuuki Bui).mp3",
+    "note": "One listening track for the sitting. Start and stop times are not marked yet."
+  },
+  "sections": [
+    {
+      "id": "vocabulary",
+      "title": "文字・語彙",
+      "minutes": 30,
+      "parts": [
+        {
+          "id": "vocabulary",
+          "title": "文字・語彙",
+          "mondai": [
+            {
+              "number": 1,
+              "instruction": "問題1 <blank/>のことばの読み方として最もよいものを、1・2・3・4から一つ<ruby>選<rt>えら</rt></ruby>びなさい。",
+              "items": [
+                {
+                  "number": 1,
+                  "prompt": "コンピューターで<u>計算</u>します。",
+                  "options": [
+                    {
+                      "number": 1,
+                      "text": "けいざん"
+                    },
+                    {
+                      "number": 2,
+                      "text": "けいさん"
+                    },
+                    {
+                      "number": 3,
+                      "text": "けんさん"
+                    },
+                    {
+                      "number": 4,
+                      "text": "けんざん"
+                    }
+                  ],
+                  "sourcePage": 1,
+                  "answer": 2
+                },
+                {
+                  "number": 2,
+                  "prompt": "<u>浅い</u>ほうの<ruby>容器<rt>ようき</rt></ruby>をください。",
+                  "options": [
+                    {
+                      "number": 1,
+                      "text": "まるい"
+                    },
+                    {
+                      "number": 2,
+                      "text": "ふかい"
+                    },
+                    {
+                      "number": 3,
+                      "text": "かるい"
+                    },
+                    {
+                      "number": 4,
+                      "text": "あさい"
+                    }
+                  ],
+                  "sourcePage": 1,
+                  "answer": 4
+                },
+                {
+                  "number": 3,
+                  "prompt": "兄は車の<u>広告</u>を作る仕事をしている。",
+                  "options": [
+                    {
+                      "number": 1,
+                      "text": "こうこく"
+                    },
+                    {
+                      "number": 2,
+                      "text": "ごうこく"
+                    },
+                    {
+                      "number": 3,
+                      "text": "こうごく"
+                    },
+                    {
+                      "number": 4,
+                      "text": "ごうごく"
+                    }
+                  ],
+                  "sourcePage": 1,
+                  "answer": 1
+                },
+                {
+                  "number": 4,
+                  "prompt": "この店のチーズは<u>種類</u>が多い。",
+                  "options": [
+                    {
+                      "number": 1,
+                      "text": "しゅるい"
+                    },
+                    {
+                      "number": 2,
+                      "text": "しゅれい"
+                    },
+                    {
+                      "number": 3,
+                      "text": "しゅうるい"
+                    },
+                    {
+                      "number": 4,
+                      "text": "しゅうれい"
+                    }
+                  ],
+                  "sourcePage": 1,
+                  "answer": 1
+                },
+                {
+                  "number": 5,
+                  "prompt": "今日は<ruby>本田<rt>ほんだ</rt></ruby>さんが<u>勝った</u>そうです。",
+                  "options": [
+                    {
+                      "number": 1,
+                      "text": "たたかった"
+                    },
+                    {
+                      "number": 2,
+                      "text": "かった"
+                    },
+                    {
+                      "number": 3,
+                      "text": "はらった"
+                    },
+                    {
+                      "number": 4,
+                      "text": "くばった"
+                    }
+                  ],
+                  "sourcePage": 1,
+                  "answer": 2
+                },
+                {
+                  "number": 6,
+                  "prompt": "<u>悲しい</u>ときは、いつもここに来て<ruby>海<rt>うみ</rt></ruby>を見ていました。",
+                  "options": [
+                    {
+                      "number": 1,
+                      "text": "くやしい"
+                    },
+                    {
+                      "number": 2,
+                      "text": "くるしい"
+                    },
+                    {
+                      "number": 3,
+                      "text": "かなしい"
+                    },
+                    {
+                      "number": 4,
+                      "text": "さびしい"
+                    }
+                  ],
+                  "sourcePage": 1,
+                  "answer": 3
+                },
+                {
+                  "number": 7,
+                  "prompt": "きちんと<u>整理</u>したほうがいいですよ。",
+                  "options": [
+                    {
+                      "number": 1,
+                      "text": "しゅり"
+                    },
+                    {
+                      "number": 2,
+                      "text": "しゅうり"
+                    },
+                    {
+                      "number": 3,
+                      "text": "せり"
+                    },
+                    {
+                      "number": 4,
+                      "text": "せいり"
+                    }
+                  ],
+                  "sourcePage": 1,
+                  "answer": 4
+                },
+                {
+                  "number": 8,
+                  "prompt": "3<ruby>歳<rt>さい</rt></ruby>の子どもの<ruby>身長<rt>しんちょう</rt></ruby>の<u>平均</u>はどのくらいですか。",
+                  "options": [
+                    {
+                      "number": 1,
+                      "text": "へきん"
+                    },
+                    {
+                      "number": 2,
+                      "text": "へいやく"
+                    },
+                    {
+                      "number": 3,
+                      "text": "へいきん"
+                    },
+                    {
+                      "number": 4,
+                      "text": "へやく"
+                    }
+                  ],
+                  "sourcePage": 1,
+                  "answer": 3
+                }
+              ],
+              "kind": "choice"
+            },
+            {
+              "number": 2,
+              "instruction": "問題2 <blank/>のことばを漢字で書くとき、最もよいものを、1・2・3・4から一つ<ruby>選<rt>えら</rt></ruby>びなさい。",
+              "items": [
+                {
+                  "number": 9,
+                  "prompt": "<ruby>鍋<rt>なべ</rt></ruby>に<u>あぶら</u>を入れてください。",
+                  "options": [
+                    {
+                      "number": 1,
+                      "text": "貝"
+                    },
+                    {
+                      "number": 2,
+                      "text": "塩"
+                    },
+                    {
+                      "number": 3,
+                      "text": "油"
+                    },
+                    {
+                      "number": 4,
+                      "text": "豆"
+                    }
+                  ],
+                  "sourcePage": 2,
+                  "answer": 3
+                },
+                {
+                  "number": 10,
+                  "prompt": "その話を聞いて、みんな<ruby>涙<rt>なみだ</rt></ruby>を<u>ながした</u>。",
+                  "options": [
+                    {
+                      "number": 1,
+                      "text": "落した"
+                    },
+                    {
+                      "number": 2,
+                      "text": "流した"
+                    },
+                    {
+                      "number": 3,
+                      "text": "泣した"
+                    },
+                    {
+                      "number": 4,
+                      "text": "汚した"
+                    }
+                  ],
+                  "sourcePage": 2,
+                  "answer": 2
+                },
+                {
+                  "number": 11,
+                  "prompt": "この二つはよく<ruby>似<rt>に</rt></ruby>ているので、<u>くべつ</u>しにくい。",
+                  "options": [
+                    {
+                      "number": 1,
+                      "text": "区別"
+                    },
+                    {
+                      "number": 2,
+                      "text": "区割"
+                    },
+                    {
+                      "number": 3,
+                      "text": "図別"
+                    },
+                    {
+                      "number": 4,
+                      "text": "図割"
+                    }
+                  ],
+                  "sourcePage": 2,
+                  "answer": 1
+                },
+                {
+                  "number": 12,
+                  "prompt": "早く<u>つつんで</u>ください。",
+                  "options": [
+                    {
+                      "number": 1,
+                      "text": "運んで"
+                    },
+                    {
+                      "number": 2,
+                      "text": "結んで"
+                    },
+                    {
+                      "number": 3,
+                      "text": "包んで"
+                    },
+                    {
+                      "number": 4,
+                      "text": "選んで"
+                    }
+                  ],
+                  "sourcePage": 2,
+                  "answer": 3
+                },
+                {
+                  "number": 13,
+                  "prompt": "これは<ruby>社長<rt>しゃちょう</rt></ruby>の<u>めいれい</u>です。",
+                  "options": [
+                    {
+                      "number": 1,
+                      "text": "名例"
+                    },
+                    {
+                      "number": 2,
+                      "text": "命例"
+                    },
+                    {
+                      "number": 3,
+                      "text": "名令"
+                    },
+                    {
+                      "number": 4,
+                      "text": "命令"
+                    }
+                  ],
+                  "sourcePage": 2,
+                  "answer": 4
+                },
+                {
+                  "number": 14,
+                  "prompt": "その<ruby>交差点<rt>こうさてん</rt></ruby>を<u>うせつ</u>してください。",
+                  "options": [
+                    {
+                      "number": 1,
+                      "text": "左折"
+                    },
+                    {
+                      "number": 2,
+                      "text": "右折"
+                    },
+                    {
+                      "number": 3,
+                      "text": "右切"
+                    },
+                    {
+                      "number": 4,
+                      "text": "左切"
+                    }
+                  ],
+                  "sourcePage": 2,
+                  "answer": 2
+                }
+              ],
+              "kind": "choice"
+            },
+            {
+              "number": 3,
+              "instruction": "問題3 （　）に入れるのに最もよいものを、1・2・3・4 から一つえらびなさい。",
+              "items": [
+                {
+                  "number": 15,
+                  "prompt": "手を<ruby>洗<rt>あら</rt></ruby>った後は、そこのコップを使って（　）をしてください。",
+                  "options": [
+                    {
+                      "number": 1,
+                      "text": "あくび"
+                    },
+                    {
+                      "number": 2,
+                      "text": "いびき"
+                    },
+                    {
+                      "number": 3,
+                      "text": "うがい"
+                    },
+                    {
+                      "number": 4,
+                      "text": "しゃっくり"
+                    }
+                  ],
+                  "sourcePage": 2,
+                  "answer": 3
+                },
+                {
+                  "number": 16,
+                  "prompt": "昨日友達と行った<ruby>映画館<rt>えいがかん</rt></ruby>はとてもすいていて、（　）が多かった。",
+                  "options": [
+                    {
+                      "number": 1,
+                      "text": "<ruby>不要<rt>ふよう</rt></ruby>"
+                    },
+                    {
+                      "number": 2,
+                      "text": "<ruby>欠席<rt>けっせき</rt></ruby>"
+                    },
+                    {
+                      "number": 3,
+                      "text": "<ruby>不足<rt>ふそく</rt></ruby>"
+                    },
+                    {
+                      "number": 4,
+                      "text": "<ruby>空席<rt>くうせき</rt></ruby>"
+                    }
+                  ],
+                  "sourcePage": 2,
+                  "answer": 4
+                },
+                {
+                  "number": 17,
+                  "prompt": "最近<ruby>洗濯機<rt>せんたくき</rt></ruby>の（　）がよくないので、新しいのを買うつもりです。",
+                  "options": [
+                    {
+                      "number": 1,
+                      "text": "<ruby>環境<rt>かんきょう</rt></ruby>"
+                    },
+                    {
+                      "number": 2,
+                      "text": "<ruby>調子<rt>ちょうし</rt></ruby>"
+                    },
+                    {
+                      "number": 3,
+                      "text": "<ruby>事情<rt>じじょう</rt></ruby>"
+                    },
+                    {
+                      "number": 4,
+                      "text": "<ruby>都合<rt>つごう</rt></ruby>"
+                    }
+                  ],
+                  "sourcePage": 2,
+                  "answer": 2
+                },
+                {
+                  "number": 18,
+                  "prompt": "その<ruby>映画<rt>えいが</rt></ruby>は、<ruby>内容<rt>ないよう</rt></ruby>はよく<ruby>覚<rt>おぼ</rt></ruby>えているが（　）が思い出せない。",
+                  "options": [
+                    {
+                      "number": 1,
+                      "text": "フィルム"
+                    },
+                    {
+                      "number": 2,
+                      "text": "タイトル"
+                    },
+                    {
+                      "number": 3,
+                      "text": "チケット"
+                    },
+                    {
+                      "number": 4,
+                      "text": "イメージ"
+                    }
+                  ],
+                  "sourcePage": 3,
+                  "answer": 2
+                },
+                {
+                  "number": 19,
+                  "prompt": "明日のスピーチでメモを見ないで話すために、<ruby>文章<rt>ぶんしょう</rt></ruby>を<ruby>全部<rt>ぜんぶ</rt></ruby>（　）した。",
+                  "options": [
+                    {
+                      "number": 1,
+                      "text": "<ruby>納得<rt>なっとく</rt></ruby>"
+                    },
+                    {
+                      "number": 2,
+                      "text": "<ruby>学習<rt>がくしゅう</rt></ruby>"
+                    },
+                    {
+                      "number": 3,
+                      "text": "<ruby>暗記<rt>あんき</rt></ruby>"
+                    },
+                    {
+                      "number": 4,
+                      "text": "<ruby>観察<rt>かんさつ</rt></ruby>"
+                    }
+                  ],
+                  "sourcePage": 3,
+                  "answer": 3
+                },
+                {
+                  "number": 20,
+                  "prompt": "<ruby>暗<rt>くら</rt></ruby>い<ruby>所<rt>ところ</rt></ruby>から<ruby>急<rt>きゅう</rt></ruby>に明るい<ruby>所<rt>ところ</rt></ruby>に出たので、（　）目を閉じてしまった。",
+                  "options": [
+                    {
+                      "number": 1,
+                      "text": "まぶしくて"
+                    },
+                    {
+                      "number": 2,
+                      "text": "きびしくて"
+                    },
+                    {
+                      "number": 3,
+                      "text": "めずらしくて"
+                    },
+                    {
+                      "number": 4,
+                      "text": "あたたかくて"
+                    }
+                  ],
+                  "sourcePage": 3,
+                  "answer": 1
+                },
+                {
+                  "number": 21,
+                  "prompt": "<ruby>危<rt>あぶ</rt></ruby>ないですから、自転車のハンドルを（　）<ruby>握<rt>にぎ</rt></ruby>ってください。",
+                  "options": [
+                    {
+                      "number": 1,
+                      "text": "ぴったり"
+                    },
+                    {
+                      "number": 2,
+                      "text": "しっかり"
+                    },
+                    {
+                      "number": 3,
+                      "text": "はっきり"
+                    },
+                    {
+                      "number": 4,
+                      "text": "うっかり"
+                    }
+                  ],
+                  "sourcePage": 3,
+                  "answer": 2
+                },
+                {
+                  "number": 22,
+                  "prompt": "<ruby>祖父<rt>そふ</rt></ruby>は長い間、<ruby>村<rt>むら</rt></ruby>のために働いてきたので、<ruby>村<rt>むら</rt></ruby>の人たちからとても（　）されている。",
+                  "options": [
+                    {
+                      "number": 1,
+                      "text": "<ruby>尊敬<rt>そんけい</rt></ruby>"
+                    },
+                    {
+                      "number": 2,
+                      "text": "<ruby>賛成<rt>さんせい</rt></ruby>"
+                    },
+                    {
+                      "number": 3,
+                      "text": "<ruby>愛用<rt>あいよう</rt></ruby>"
+                    },
+                    {
+                      "number": 4,
+                      "text": "<ruby>遠慮<rt>えんりょ</rt></ruby>"
+                    }
+                  ],
+                  "sourcePage": 3,
+                  "answer": 1
+                },
+                {
+                  "number": 23,
+                  "prompt": "<ruby>風邪<rt>かぜ</rt></ruby>で<ruby>熱<rt>ねつ</rt></ruby>があるので、ベッドから起きて<ruby>歩<rt>ある</rt></ruby>くと、<ruby>体<rt>からだ</rt></ruby>が（　）します。",
+                  "options": [
+                    {
+                      "number": 1,
+                      "text": "はらはら"
+                    },
+                    {
+                      "number": 2,
+                      "text": "きょろきょろ"
+                    },
+                    {
+                      "number": 3,
+                      "text": "ふらふら"
+                    },
+                    {
+                      "number": 4,
+                      "text": "うろうろ"
+                    }
+                  ],
+                  "sourcePage": 3,
+                  "answer": 3
+                },
+                {
+                  "number": 24,
+                  "prompt": "この<ruby>薬<rt>くすり</rt></ruby>は、<ruby>歯<rt>は</rt></ruby>の<ruby>痛<rt>いた</rt></ruby>みを（　）ことができるそうです。",
+                  "options": [
+                    {
+                      "number": 1,
+                      "text": "<ruby>隠<rt>かく</rt></ruby>す"
+                    },
+                    {
+                      "number": 2,
+                      "text": "<ruby>壊<rt>こわ</rt></ruby>す"
+                    },
+                    {
+                      "number": 3,
+                      "text": "<ruby>下<rt>お</rt></ruby>ろす"
+                    },
+                    {
+                      "number": 4,
+                      "text": "<ruby>抑<rt>おさ</rt></ruby>える"
+                    }
+                  ],
+                  "sourcePage": 3,
+                  "answer": 4
+                },
+                {
+                  "number": 25,
+                  "prompt": "<ruby>雪<rt>ゆき</rt></ruby>のない<ruby>時期<rt>じき</rt></ruby>でも、最近の<ruby>技術<rt>ぎじゅつ</rt></ruby>では（　）<ruby>雪<rt>ゆき</rt></ruby>を<ruby>降<rt>ふ</rt></ruby>らせることができる。",
+                  "options": [
+                    {
+                      "number": 1,
+                      "text": "<ruby>消極的<rt>しょうきょくてき</rt></ruby>に"
+                    },
+                    {
+                      "number": 2,
+                      "text": "<ruby>人工的<rt>じんこうてき</rt></ruby>に"
+                    },
+                    {
+                      "number": 3,
+                      "text": "<ruby>抽象的<rt>ちゅうしょうてき</rt></ruby>に"
+                    },
+                    {
+                      "number": 4,
+                      "text": "<ruby>代表的<rt>だいひょうてき</rt></ruby>に"
+                    }
+                  ],
+                  "sourcePage": 3,
+                  "answer": 2
+                }
+              ],
+              "kind": "choice"
+            },
+            {
+              "number": 4,
+              "instruction": "問題4 <blank/>に意味が最も近いものを、1・2・3・4から一つ<ruby>選<rt>えら</rt></ruby>びなさい。",
+              "items": [
+                {
+                  "number": 26,
+                  "prompt": "思っていたより<u>らくな</u>アルバイトだった。",
+                  "options": [
+                    {
+                      "number": 1,
+                      "text": "<ruby>自由<rt>じゆう</rt></ruby>な"
+                    },
+                    {
+                      "number": 2,
+                      "text": "<ruby>簡単<rt>かんたん</rt></ruby>な"
+                    },
+                    {
+                      "number": 3,
+                      "text": "<ruby>面白<rt>おもしろ</rt></ruby>い"
+                    },
+                    {
+                      "number": 4,
+                      "text": "<ruby>難<rt>むずか</rt></ruby>しい"
+                    }
+                  ],
+                  "sourcePage": 4,
+                  "answer": 2
+                },
+                {
+                  "number": 27,
+                  "prompt": "<ruby>彼<rt>かれ</rt></ruby>は何か<u>しゃべって</u>いるようです。",
+                  "options": [
+                    {
+                      "number": 1,
+                      "text": "話して"
+                    },
+                    {
+                      "number": 2,
+                      "text": "考えて"
+                    },
+                    {
+                      "number": 3,
+                      "text": "見て"
+                    },
+                    {
+                      "number": 4,
+                      "text": "探して"
+                    }
+                  ],
+                  "sourcePage": 4,
+                  "answer": 1
+                },
+                {
+                  "number": 28,
+                  "prompt": "この写真では<ruby>実際<rt>じっさい</rt></ruby>の<u>サイズ</u>が分かりません。",
+                  "options": [
+                    {
+                      "number": 1,
+                      "text": "色"
+                    },
+                    {
+                      "number": 2,
+                      "text": "重さ"
+                    },
+                    {
+                      "number": 3,
+                      "text": "大きさ"
+                    },
+                    {
+                      "number": 4,
+                      "text": "形"
+                    }
+                  ],
+                  "sourcePage": 4,
+                  "answer": 3
+                },
+                {
+                  "number": 29,
+                  "prompt": "来月から<u><ruby>多少<rt>たしょう</rt></ruby></u>忙しくなりそうです。",
+                  "options": [
+                    {
+                      "number": 1,
+                      "text": "ちょっと"
+                    },
+                    {
+                      "number": 2,
+                      "text": "とても"
+                    },
+                    {
+                      "number": 3,
+                      "text": "いろいろ"
+                    },
+                    {
+                      "number": 4,
+                      "text": "もっと"
+                    }
+                  ],
+                  "sourcePage": 4,
+                  "answer": 1
+                },
+                {
+                  "number": 30,
+                  "prompt": "山下さんが<ruby>部品<rt>ぶひん</rt></ruby>を<u><ruby>交換<rt>こうかん</rt></ruby></u><u>して</u>くれました。",
+                  "options": [
+                    {
+                      "number": 1,
+                      "text": "持ってきて"
+                    },
+                    {
+                      "number": 2,
+                      "text": "組みたてて"
+                    },
+                    {
+                      "number": 3,
+                      "text": "片づけて"
+                    },
+                    {
+                      "number": 4,
+                      "text": "取りかえて"
+                    }
+                  ],
+                  "sourcePage": 4,
+                  "answer": 4
+                }
+              ],
+              "kind": "choice"
+            },
+            {
+              "number": 5,
+              "instruction": "問題5 次の<ruby>言葉<rt>ことば</rt></ruby>の使い方として最もよいものを、1・2・3・4から一つ<ruby>選<rt>えら</rt></ruby>びなさい。",
+              "items": [
+                {
+                  "number": 31,
+                  "prompt": "<ruby>看板<rt>かんばん</rt></ruby>",
+                  "options": [
+                    {
+                      "number": 1,
+                      "text": "私の学校では、先生も生徒も胸に<u><ruby>看板<rt>かんばん</rt></ruby></u>をつけています。"
+                    },
+                    {
+                      "number": 2,
+                      "text": "<ruby>似<rt>に</rt></ruby>ている物が多いので、スーツケースに自分の<u><ruby>看板<rt>かんばん</rt></ruby></u>をつけた。"
+                    },
+                    {
+                      "number": 3,
+                      "text": "昨日もらった<ruby>鈴木<rt>すずき</rt></ruby>さんの<u><ruby>看板<rt>かんばん</rt></ruby></u>には、<ruby>課長<rt>かちょう</rt></ruby>と書かれていた。"
+                    },
+                    {
+                      "number": 4,
+                      "text": "<ruby>薬局<rt>やっきょく</rt></ruby>は、あの赤い大きな<u><ruby>看板<rt>かんばん</rt></ruby></u>があるお店です。"
+                    }
+                  ],
+                  "sourcePage": 4,
+                  "answer": 4
+                },
+                {
+                  "number": 32,
+                  "prompt": "<ruby>募集<rt>ぼしゅう</rt></ruby>",
+                  "options": [
+                    {
+                      "number": 1,
+                      "text": "父は<ruby>趣味<rt>しゅみ</rt></ruby>で古い切手を<u><ruby>募集<rt>ぼしゅう</rt></ruby></u>している。"
+                    },
+                    {
+                      "number": 2,
+                      "text": "新しくできたスーパーでアルバイトを<u><ruby>募集<rt>ぼしゅう</rt></ruby></u>している。"
+                    },
+                    {
+                      "number": 3,
+                      "text": "この<ruby>歌手<rt>かしゅ</rt></ruby>は今、<ruby>世界中<rt>せかいじゅう</rt></ruby>の<ruby>若者<rt>わかもの</rt></ruby>の人気を<u><ruby>募集<rt>ぼしゅう</rt></ruby></u>している。"
+                    },
+                    {
+                      "number": 4,
+                      "text": "<ruby>社員<rt>しゃいん</rt></ruby>を<ruby>会議室<rt>かいぎしつ</rt></ruby>に<u><ruby>募集<rt>ぼしゅう</rt></ruby></u>して、<ruby>会議<rt>かいぎ</rt></ruby>を開いた。"
+                    }
+                  ],
+                  "sourcePage": 5,
+                  "answer": 2
+                },
+                {
+                  "number": 33,
+                  "prompt": "<ruby>消費<rt>しょうひ</rt></ruby>",
+                  "options": [
+                    {
+                      "number": 1,
+                      "text": "明日までに<ruby>残<rt>のこ</rt></ruby>りの<ruby>宿題<rt>しゅくだい</rt></ruby>を全部<u><ruby>消費<rt>しょうひ</rt></ruby></u>しなければならない。"
+                    },
+                    {
+                      "number": 2,
+                      "text": "<ruby>固<rt>かた</rt></ruby>い食べ物は<ruby>胃<rt>い</rt></ruby>で<u><ruby>消費<rt>しょうひ</rt></ruby></u>するのに<ruby>時間<rt>じかん</rt></ruby>がかかる。"
+                    },
+                    {
+                      "number": 3,
+                      "text": "私たちは毎日、<ruby>電気<rt>でんき</rt></ruby>やガスなどのエネルギーを<u><ruby>消費<rt>しょうひ</rt></ruby></u>している。"
+                    },
+                    {
+                      "number": 4,
+                      "text": "この<ruby>靴<rt>くつ</rt></ruby>は3 年前から<ruby>履<rt>は</rt></ruby>いているので、<ruby>底<rt>そこ</rt></ruby>が<u><ruby>消費<rt>しょうひ</rt></ruby></u>している。"
+                    }
+                  ],
+                  "sourcePage": 5,
+                  "answer": 3
+                },
+                {
+                  "number": 34,
+                  "prompt": "知り合う",
+                  "options": [
+                    {
+                      "number": 1,
+                      "text": "<ruby>帰<rt>かえ</rt></ruby>りの<ruby>電車<rt>でんしゃ</rt></ruby>で兄と<u>知り合った</u>ので、<ruby>一緒<rt>いっしょ</rt></ruby>に<ruby>帰宅<rt>きたく</rt></ruby>しました。"
+                    },
+                    {
+                      "number": 2,
+                      "text": "このレストランは、<ruby>雑誌<rt>ざっし</rt></ruby>を見て<u>知り合いました</u>。"
+                    },
+                    {
+                      "number": 3,
+                      "text": "<ruby>今回<rt>こんかい</rt></ruby>の<ruby>実験<rt>じっけん</rt></ruby>で<u>知り合った</u><ruby>結果<rt>けっか</rt></ruby>をレポートに書こうと思います。"
+                    },
+                    {
+                      "number": 4,
+                      "text": "<ruby>中村<rt>なかむら</rt></ruby>さんとは、2<ruby>年前<rt>ねんまえ</rt></ruby>に<ruby>友達<rt>ともだち</rt></ruby>の<ruby>結婚式<rt>けっこんしき</rt></ruby>で<u>知り合いました</u>。"
+                    }
+                  ],
+                  "sourcePage": 5,
+                  "answer": 4
+                },
+                {
+                  "number": 35,
+                  "prompt": "<ruby>内側<rt>うちがわ</rt></ruby>",
+                  "options": [
+                    {
+                      "number": 1,
+                      "text": "<ruby>部屋<rt>へや</rt></ruby>の<u><ruby>内側<rt>うちがわ</rt></ruby></u>から<ruby>鍵<rt>かぎ</rt></ruby>がかかっているので、中に入れません。"
+                    },
+                    {
+                      "number": 2,
+                      "text": "<ruby>相談<rt>そうだん</rt></ruby>の<u><ruby>内側<rt>うちがわ</rt></ruby></u>は<ruby>誰<rt>だれ</rt></ruby>にも<ruby>話<rt>はな</rt></ruby>しませんから、<ruby>安心<rt>あんしん</rt></ruby>してください。"
+                    },
+                    {
+                      "number": 3,
+                      "text": "このスープの<u><ruby>内側<rt>うちがわ</rt></ruby></u>にはいろいろな<ruby>野菜<rt>やさい</rt></ruby>が入っていますね。"
+                    },
+                    {
+                      "number": 4,
+                      "text": "今は<ruby>外国<rt>がいこく</rt></ruby>へ行くよりも、日本の<u><ruby>内側<rt>うちがわ</rt></ruby></u>を<ruby>旅行<rt>りょこう</rt></ruby>したいです。"
+                    }
+                  ],
+                  "sourcePage": 5,
+                  "answer": 1
+                }
+              ],
+              "kind": "choice"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "grammar-reading",
+      "title": "文法・読解",
+      "minutes": 70,
+      "parts": [
+        {
+          "id": "grammar",
+          "title": "文法",
+          "mondai": [
+            {
+              "number": 1,
+              "instruction": "問題1 つぎの文の（　）に入れるのに最もよいものを、1・2・3・4から一つ<ruby>選<rt>えら</rt></ruby>びなさい。",
+              "items": [
+                {
+                  "number": 1,
+                  "prompt": "私は、子どものための<ruby>料理教室<rt>りょうりきょうしつ</rt></ruby>を開いている。<ruby>料理<rt>りょうり</rt></ruby>の<ruby>楽<rt>たの</rt></ruby>しさを子どもたち（　）知ってほしいと思っているからだ。",
+                  "options": [
+                    {
+                      "number": 1,
+                      "text": "を"
+                    },
+                    {
+                      "number": 2,
+                      "text": "に"
+                    },
+                    {
+                      "number": 3,
+                      "text": "と"
+                    },
+                    {
+                      "number": 4,
+                      "text": "へ"
+                    }
+                  ],
+                  "sourcePage": 6,
+                  "answer": 2
+                },
+                {
+                  "number": 2,
+                  "prompt": "昨日、<ruby>花野市<rt>はなのし</rt></ruby>で人気バンド「XZ」のコンサートが行われ、会場には10 代、20 代の<ruby>若者<rt>わかもの</rt></ruby>（　）<ruby>中心<rt>ちゅうしん</rt></ruby>にたくさんの<ruby>客<rt>きゃく</rt></ruby>が<ruby>集<rt>あつ</rt></ruby>まった。",
+                  "options": [
+                    {
+                      "number": 1,
+                      "text": "を"
+                    },
+                    {
+                      "number": 2,
+                      "text": "に"
+                    },
+                    {
+                      "number": 3,
+                      "text": "が"
+                    },
+                    {
+                      "number": 4,
+                      "text": "の"
+                    }
+                  ],
+                  "sourcePage": 6,
+                  "answer": 1
+                },
+                {
+                  "number": 3,
+                  "prompt": "兄は、うちから<ruby>歩<rt>ある</rt></ruby>いて10 分（　）<ruby>高校<rt>こうこう</rt></ruby>に通っている。",
+                  "options": [
+                    {
+                      "number": 1,
+                      "text": "ごろで"
+                    },
+                    {
+                      "number": 2,
+                      "text": "ごろの"
+                    },
+                    {
+                      "number": 3,
+                      "text": "ぐらいで"
+                    },
+                    {
+                      "number": 4,
+                      "text": "ぐらいの"
+                    }
+                  ],
+                  "sourcePage": 6,
+                  "answer": 4
+                },
+                {
+                  "number": 4,
+                  "prompt": "3か月前から週に2 回、コンビニでアルバイトをしている。<ruby>覚<rt>おぼ</rt></ruby>えることが多くて<ruby>最初<rt>さいしょ</rt></ruby>は<ruby>大変<rt>たいへん</rt></ruby>だったが、（　）仕事に<ruby>慣<rt>な</rt></ruby>れてきた。",
+                  "options": [
+                    {
+                      "number": 1,
+                      "text": "<ruby>結局<rt>けっきょく</rt></ruby>"
+                    },
+                    {
+                      "number": 2,
+                      "text": "さっき"
+                    },
+                    {
+                      "number": 3,
+                      "text": "今にも"
+                    },
+                    {
+                      "number": 4,
+                      "text": "ようやく"
+                    }
+                  ],
+                  "sourcePage": 6,
+                  "answer": 4
+                },
+                {
+                  "number": 5,
+                  "prompt": "うちの近くにあるラーメン<ruby>屋<rt>や</rt></ruby>は、とても<ruby>人気<rt>にんき</rt></ruby>があって、いつ食べに（　）込んでいる。",
+                  "options": [
+                    {
+                      "number": 1,
+                      "text": "行って"
+                    },
+                    {
+                      "number": 2,
+                      "text": "行けば"
+                    },
+                    {
+                      "number": 3,
+                      "text": "行っても"
+                    },
+                    {
+                      "number": 4,
+                      "text": "行くのに"
+                    }
+                  ],
+                  "sourcePage": 6,
+                  "answer": 3
+                },
+                {
+                  "number": 6,
+                  "prompt": "妹は<ruby>飛行機<rt>ひこうき</rt></ruby>が好きだ。<ruby>飛行機<rt>ひこうき</rt></ruby>を見る（　）毎週<ruby>空港<rt>くうこう</rt></ruby>へ通っている。",
+                  "options": [
+                    {
+                      "number": 1,
+                      "text": "ときだけに"
+                    },
+                    {
+                      "number": 2,
+                      "text": "ためだけに"
+                    },
+                    {
+                      "number": 3,
+                      "text": "ときにしか"
+                    },
+                    {
+                      "number": 4,
+                      "text": "ためにしか"
+                    }
+                  ],
+                  "sourcePage": 6,
+                  "answer": 2
+                },
+                {
+                  "number": 7,
+                  "prompt": "A「<ruby>駅前<rt>えきまえ</rt></ruby>にオープンしたパン<ruby>屋<rt>や</rt></ruby>、今セールしてるって知ってた？」B「ううん、パン<ruby>屋<rt>や</rt></ruby>が（　）知らなかったよ。」",
+                  "options": [
+                    {
+                      "number": 1,
+                      "text": "できたのも"
+                    },
+                    {
+                      "number": 2,
+                      "text": "できたのは"
+                    },
+                    {
+                      "number": 3,
+                      "text": "できるのか"
+                    },
+                    {
+                      "number": 4,
+                      "text": "できるのを"
+                    }
+                  ],
+                  "sourcePage": 6,
+                  "answer": 1
+                },
+                {
+                  "number": 8,
+                  "prompt": "（パーティーで）<ruby>田中<rt>たなか</rt></ruby>「<ruby>山下<rt>やました</rt></ruby>先生、お<ruby>久<rt>ひさ</rt></ruby>しぶりです。また先生に（　）うれしいです。」<ruby>山下<rt>やました</rt></ruby>「ああ、<ruby>田中<rt>たなか</rt></ruby>さん、お元気でしたか。」",
+                  "options": [
+                    {
+                      "number": 1,
+                      "text": "<ruby>拝見<rt>はいけん</rt></ruby>できて"
+                    },
+                    {
+                      "number": 2,
+                      "text": "ご<ruby>覧<rt>らん</rt></ruby>になれて"
+                    },
+                    {
+                      "number": 3,
+                      "text": "お目にかかれて"
+                    },
+                    {
+                      "number": 4,
+                      "text": "お会いになれて"
+                    }
+                  ],
+                  "sourcePage": 7,
+                  "answer": 3
+                },
+                {
+                  "number": 9,
+                  "prompt": "昨日<ruby>美容院<rt>びよういん</rt></ruby>に行ったのだが、<ruby>予約<rt>よやく</rt></ruby>した<ruby>時間<rt>じかん</rt></ruby>に<ruby>着<rt>つ</rt></ruby>いたのに、30 分以上（　）。",
+                  "options": [
+                    {
+                      "number": 1,
+                      "text": "待たれた"
+                    },
+                    {
+                      "number": 2,
+                      "text": "待たされた"
+                    },
+                    {
+                      "number": 3,
+                      "text": "待たせてやった"
+                    },
+                    {
+                      "number": 4,
+                      "text": "待ってくれた"
+                    }
+                  ],
+                  "sourcePage": 7,
+                  "answer": 2
+                },
+                {
+                  "number": 10,
+                  "prompt": "<ruby>木村<rt>きむら</rt></ruby>「<ruby>山川<rt>やまかわ</rt></ruby>さん、今日のゼミの<ruby>発表<rt>はっぴょう</rt></ruby>、とてもよかったよ。」<ruby>山川<rt>やまかわ</rt></ruby>「ありがとうございます。<ruby>木村先輩<rt>きむらせんぱい</rt></ruby>がいろいろアドバイスしてくださった（　）。」",
+                  "options": [
+                    {
+                      "number": 1,
+                      "text": "はずです"
+                    },
+                    {
+                      "number": 2,
+                      "text": "ようです"
+                    },
+                    {
+                      "number": 3,
+                      "text": "そうです"
+                    },
+                    {
+                      "number": 4,
+                      "text": "おかげです"
+                    }
+                  ],
+                  "sourcePage": 7,
+                  "answer": 4
+                },
+                {
+                  "number": 11,
+                  "prompt": "<ruby>革<rt>かわ</rt></ruby>の<ruby>靴<rt>くつ</rt></ruby>にこのクリームを<ruby>塗<rt>ぬ</rt></ruby>ると、<ruby>汚<rt>よご</rt></ruby>れが（　）。",
+                  "options": [
+                    {
+                      "number": 1,
+                      "text": "つかなくする"
+                    },
+                    {
+                      "number": 2,
+                      "text": "つきにくくなる"
+                    },
+                    {
+                      "number": 3,
+                      "text": "つかなくてもいい"
+                    },
+                    {
+                      "number": 4,
+                      "text": "つきにくいほうがいい"
+                    }
+                  ],
+                  "sourcePage": 7,
+                  "answer": 2
+                },
+                {
+                  "number": 12,
+                  "prompt": "（会社で）<ruby>青木<rt>あおき</rt></ruby>「この<ruby>荷物<rt>にもつ</rt></ruby>、私たちだけで<ruby>倉庫<rt>そうこ</rt></ruby>まで<ruby>運<rt>はこ</rt></ruby>ぶのは大変ですね。<ruby>山野<rt>やまの</rt></ruby>さんにも（　）。」<ruby>川田<rt>かわた</rt></ruby>「はい、そうですね。」",
+                  "options": [
+                    {
+                      "number": 1,
+                      "text": "手伝ってあげましょうか"
+                    },
+                    {
+                      "number": 2,
+                      "text": "手伝ってあげられませんか"
+                    },
+                    {
+                      "number": 3,
+                      "text": "手伝ってもらいましょうか"
+                    },
+                    {
+                      "number": 4,
+                      "text": "手伝ってもらえませんか"
+                    }
+                  ],
+                  "sourcePage": 7,
+                  "answer": 3
+                },
+                {
+                  "number": 13,
+                  "prompt": "私は毎年<ruby>東山公園<rt>ひがしやまこうえん</rt></ruby>で行われる<ruby>夏祭<rt>なつまつ</rt></ruby>りに行くのを楽しみにしているのだが、今年はその<ruby>時期<rt>じき</rt></ruby>に<ruby>海外出張<rt>かいがいしゅっちょう</rt></ruby>の<ruby>予定<rt>よてい</rt></ruby>があって、（　）。",
+                  "options": [
+                    {
+                      "number": 1,
+                      "text": "行けそうにない"
+                    },
+                    {
+                      "number": 2,
+                      "text": "行けるに違いない"
+                    },
+                    {
+                      "number": 3,
+                      "text": "行ってもしかたない"
+                    },
+                    {
+                      "number": 4,
+                      "text": "行ってもかまわない"
+                    }
+                  ],
+                  "sourcePage": 8,
+                  "answer": 1
+                }
+              ],
+              "kind": "choice"
+            },
+            {
+              "number": 2,
+              "instruction": "問題2 次の文の★に入る最もよいものを、1・2・3・4から一つ選びなさい。",
+              "items": [
+                {
+                  "number": 14,
+                  "prompt": "<ruby>自分<rt>じぶん</rt></ruby>にとってはストレスになる <slot/> <slot/> <slot/> <star/> わからない。",
+                  "options": [
+                    {
+                      "number": 1,
+                      "text": "ことでも"
+                    },
+                    {
+                      "number": 2,
+                      "text": "<ruby>同<rt>おな</rt></ruby>じように<ruby>感<rt>かん</rt></ruby>じる"
+                    },
+                    {
+                      "number": 3,
+                      "text": "ほかの人が"
+                    },
+                    {
+                      "number": 4,
+                      "text": "かどうか"
+                    }
+                  ],
+                  "sourcePage": 8,
+                  "answer": 4
+                },
+                {
+                  "number": 15,
+                  "prompt": "今日行われる<ruby>予定<rt>よてい</rt></ruby>だったマラソン<ruby>大会<rt>たいかい</rt></ruby>が、<ruby>昨日<rt>きのう</rt></ruby> <slot/> <slot/> <star/> <slot/> <ruby>中止<rt>ちゅうし</rt></ruby>になってしまった。",
+                  "options": [
+                    {
+                      "number": 1,
+                      "text": "の"
+                    },
+                    {
+                      "number": 2,
+                      "text": "から"
+                    },
+                    {
+                      "number": 3,
+                      "text": "で"
+                    },
+                    {
+                      "number": 4,
+                      "text": "<ruby>大雪<rt>おおゆき</rt></ruby>"
+                    }
+                  ],
+                  "sourcePage": 8,
+                  "answer": 4
+                },
+                {
+                  "number": 16,
+                  "prompt": "<ruby>兄<rt>あに</rt></ruby>は<ruby>数学<rt>すうがく</rt></ruby>が大好きで、<slot/> <slot/> <star/> <slot/> はないとよく言っている。",
+                  "options": [
+                    {
+                      "number": 1,
+                      "text": "ほど"
+                    },
+                    {
+                      "number": 2,
+                      "text": "もの"
+                    },
+                    {
+                      "number": 3,
+                      "text": "<ruby>面白<rt>おもしろ</rt></ruby>い"
+                    },
+                    {
+                      "number": 4,
+                      "text": "<ruby>数学<rt>すうがく</rt></ruby>"
+                    }
+                  ],
+                  "sourcePage": 8,
+                  "answer": 3
+                },
+                {
+                  "number": 17,
+                  "prompt": "<ruby>息子<rt>むすこ</rt></ruby>の<ruby>誕生日<rt>たんじょうび</rt></ruby>に、前から欲しいと言っていたゲームをプレゼントした。<ruby>包<rt>つつ</rt></ruby>みを<ruby>開<rt>あ</rt></ruby>けて、 <slot/> <slot/> <star/> <slot/> 見て、<ruby>私<rt>わたし</rt></ruby>もうれしくなった。",
+                  "options": [
+                    {
+                      "number": 1,
+                      "text": "<ruby>息子<rt>むすこ</rt></ruby>を"
+                    },
+                    {
+                      "number": 2,
+                      "text": "している"
+                    },
+                    {
+                      "number": 3,
+                      "text": "うれしそうな"
+                    },
+                    {
+                      "number": 4,
+                      "text": "<ruby>顔<rt>かお</rt></ruby>を"
+                    }
+                  ],
+                  "sourcePage": 8,
+                  "answer": 2
+                },
+                {
+                  "number": 18,
+                  "prompt": "私の<ruby>実家<rt>じっか</rt></ruby>は、<ruby>電車<rt>でんしゃ</rt></ruby>の駅からもバス<ruby>停<rt>てい</rt></ruby>からも<ruby>遠<rt>とお</rt></ruby>い <slot/> <slot/> <star/> <slot/> のに<ruby>不便<rt>ふべん</rt></ruby>だ。",
+                  "options": [
+                    {
+                      "number": 1,
+                      "text": "と"
+                    },
+                    {
+                      "number": 2,
+                      "text": "ので"
+                    },
+                    {
+                      "number": 3,
+                      "text": "生活する"
+                    },
+                    {
+                      "number": 4,
+                      "text": "車やバイクがない"
+                    }
+                  ],
+                  "sourcePage": 9,
+                  "answer": 1
+                }
+              ],
+              "kind": "choice"
+            },
+            {
+              "number": 3,
+              "instruction": "問題3 つぎの<ruby>文章<rt>ぶんしょう</rt></ruby>を読んで、<ruby>文章<rt>ぶんしょう</rt></ruby>全体の内容を考えて、 19. から 22. の中に入る最もよいものを、1・2・3・4 から一つえらびなさい。",
+              "items": [
+                {
+                  "number": 19,
+                  "prompt": ".",
+                  "options": [
+                    {
+                      "number": 1,
+                      "text": "売られたのです"
+                    },
+                    {
+                      "number": 2,
+                      "text": "売られていたのです"
+                    },
+                    {
+                      "number": 3,
+                      "text": "売られたようです"
+                    },
+                    {
+                      "number": 4,
+                      "text": "売られていたようです"
+                    }
+                  ],
+                  "sourcePage": 10,
+                  "passage": null,
+                  "answer": 2
+                },
+                {
+                  "number": 20,
+                  "prompt": ".",
+                  "options": [
+                    {
+                      "number": 1,
+                      "text": "<ruby>実<rt>じつ</rt></ruby>は"
+                    },
+                    {
+                      "number": 2,
+                      "text": "しかし"
+                    },
+                    {
+                      "number": 3,
+                      "text": "すると"
+                    },
+                    {
+                      "number": 4,
+                      "text": "<ruby>例<rt>たと</rt></ruby>えば"
+                    }
+                  ],
+                  "sourcePage": 10,
+                  "passage": null,
+                  "answer": 4
+                },
+                {
+                  "number": 21,
+                  "prompt": ".",
+                  "options": [
+                    {
+                      "number": 1,
+                      "text": "買おうとします"
+                    },
+                    {
+                      "number": 2,
+                      "text": "買いたかったです"
+                    },
+                    {
+                      "number": 3,
+                      "text": "買ってみました"
+                    },
+                    {
+                      "number": 4,
+                      "text": "買いそうになりました"
+                    }
+                  ],
+                  "sourcePage": 10,
+                  "passage": null,
+                  "answer": 3
+                },
+                {
+                  "number": 22,
+                  "prompt": ".",
+                  "options": [
+                    {
+                      "number": 1,
+                      "text": "が"
+                    },
+                    {
+                      "number": 2,
+                      "text": "より"
+                    },
+                    {
+                      "number": 3,
+                      "text": "でも"
+                    },
+                    {
+                      "number": 4,
+                      "text": "なら"
+                    }
+                  ],
+                  "sourcePage": 10,
+                  "passage": null,
+                  "answer": 1
+                }
+              ],
+              "passages": [
+                {
+                  "label": null,
+                  "questionNumbers": [
+                    19,
+                    20,
+                    21,
+                    22
+                  ],
+                  "text": "<ruby>好<rt>す</rt></ruby>きな<ruby>店<rt>みせ</rt></ruby>\nジラール カミラ\n先月、<ruby>南町<rt>みなみまち</rt></ruby> で「さくら書店」という本屋を見つけました。お店に入ってすぐに、さくら書店は私が行ったことがある本屋とは少し<ruby>違<rt>ちが</rt></ruby>うことに気がつきました。本以外の<ruby>商品<rt>しょうひん</rt></ruby> もたくさん「19」。店内を歩いてみて、それらは本の<ruby>内容<rt>ないよう</rt></ruby> と<ruby>関係<rt>かんけい</rt></ruby> がある<ruby>商品<rt>しょうひん</rt></ruby> だとわかりました。「20」、料理の本のコーナーには<ruby>鍋<rt>なべ</rt></ruby> やお<ruby>皿<rt>さら</rt></ruby> が<ruby>置<rt>お</rt></ruby> いてありました。旅行のガイドブックの近くにはかばんやタオルがあり、ある<ruby>絵本<rt>えほん</rt></ruby>の<ruby>横<rt>よこ</rt></ruby>にはその<ruby>絵本<rt>えほん</rt></ruby>の絵がかかれたノートやT シャツがありました。店内を見るのは、とても楽しかったです。あるコーナーに、かわいいカップが<ruby>置<rt>お</rt></ruby> いてありました。そこはコーヒーについての本があるコーナーでした。私はコーヒーは好きですが、コーヒーの本を読んだことはありませんでした。いろいろなコーヒーについて<ruby>紹介<rt>しょうかい</rt></ruby> している本があったので、私はその本を「21」。最近、家でよく読んでいます。私はコーヒーに少し<ruby>詳<rt>くわ</rt></ruby>しくなりました。さくら書店へ行くと、ほかの本屋では気がつかないような本を発見することができます。それ「22」楽しくて、私はさくら書店によく行くようになりました。今、私がいちばん好きなお店です。",
+                  "image": "images/grammar-3-body.png",
+                  "lead": "以下は、<ruby>留学生<rt>りゅうがくせい</rt></ruby>の<ruby>作文<rt>さくぶん</rt></ruby>である。"
+                }
+              ],
+              "kind": "choice"
+            }
+          ]
+        },
+        {
+          "id": "reading",
+          "title": "読解",
+          "mondai": [
+            {
+              "number": 4,
+              "instruction": "問題4 つぎの(1)から(4)の<ruby>文章<rt>ぶんしょう</rt></ruby>を読んで、<ruby>質問<rt>しつもん</rt></ruby>に答えなさい。答えは、1・2・3・4から最もよいものを一つえらびなさい。",
+              "items": [
+                {
+                  "number": 23,
+                  "prompt": "「リサイクル<ruby>本棚<rt>ほんだな</rt></ruby>」の利用について、<ruby>案内<rt>あんない</rt></ruby>の<ruby>内容<rt>ないよう</rt></ruby>と合っているのはどれか。",
+                  "options": [
+                    {
+                      "number": 1,
+                      "text": "<ruby>本棚<rt>ほんだな</rt></ruby>の本が<ruby>欲<rt>ほ</rt></ruby>しい人が1 回に持ち帰ることができる本の<ruby>数<rt>かず</rt></ruby>は、決まっている"
+                    },
+                    {
+                      "number": 2,
+                      "text": "<ruby>本棚<rt>ほんだな</rt></ruby>の本が<ruby>欲<rt>ほ</rt></ruby>しい人は、持ち帰る前に受付に声をかけなければならない"
+                    },
+                    {
+                      "number": 3,
+                      "text": "<ruby>本棚<rt>ほんだな</rt></ruby>の本を持ち帰った人は、不要になった本を持ってこなければならない"
+                    },
+                    {
+                      "number": 4,
+                      "text": "<ruby>不要<rt>ふよう</rt></ruby>になった本を持ってきた人は、<ruby>本棚<rt>ほんだな</rt></ruby>に自由に置いていくことができる"
+                    }
+                  ],
+                  "sourcePage": 11,
+                  "passage": "（1）",
+                  "answer": 1
+                },
+                {
+                  "number": 24,
+                  "prompt": "<u><ruby>面白<rt>おもしろ</rt></ruby></u><u>いことを</u><u><ruby>教<rt>おし</rt></ruby></u><u>えてもらった</u>とあるが、どんなことを<ruby>教<rt>おし</rt></ruby>えてもらったか。",
+                  "options": [
+                    {
+                      "number": 1,
+                      "text": "店員が<ruby>遠<rt>とお</rt></ruby>くにいるときは、「すみませーん」と言ってから「お<ruby>願<rt>ねが</rt></ruby>いしまーす」と<ruby>呼<rt>よ</rt></ruby>ぶといい。"
+                    },
+                    {
+                      "number": 2,
+                      "text": "店員が<ruby>遠<rt>とお</rt></ruby>くにいるときは、「お<ruby>願<rt>ねが</rt></ruby>いしまーす」と言ってから「すみませーん」と<ruby>呼<rt>よ</rt></ruby>ぶといい。"
+                    },
+                    {
+                      "number": 3,
+                      "text": "店員が<ruby>遠<rt>とお</rt></ruby>くにいるときは、「すみませーん」と<ruby>呼<rt>よ</rt></ruby>ぶといい。"
+                    },
+                    {
+                      "number": 4,
+                      "text": "店員が<ruby>遠<rt>とお</rt></ruby>くにいるときは、「お<ruby>願<rt>ねが</rt></ruby>いしまーす」と<ruby>呼<rt>よ</rt></ruby>ぶといい。"
+                    }
+                  ],
+                  "sourcePage": 12,
+                  "passage": "（2）",
+                  "answer": 4
+                },
+                {
+                  "number": 25,
+                  "prompt": "エレナさんがこのメールで<ruby>頼<rt>たの</rt></ruby>まれていることは何か。",
+                  "options": [
+                    {
+                      "number": 1,
+                      "text": "<ruby>卒業生<rt>そつぎょうせい</rt></ruby>インタビューに<ruby>協力<rt>きょうりょく</rt></ruby>できるかどうか、<ruby>返事<rt>へんじ</rt></ruby>をすること"
+                    },
+                    {
+                      "number": 2,
+                      "text": "日本の<ruby>企業<rt>きぎょう</rt></ruby>で<ruby>働<rt>はたら</rt></ruby>く<ruby>卒業生<rt>そつぎょうせい</rt></ruby>にインタビューをして、<ruby>記事<rt>きじ</rt></ruby>を書いて送ること"
+                    },
+                    {
+                      "number": 3,
+                      "text": "<ruby>記事<rt>きじ</rt></ruby>を読んで<ruby>問題<rt>もんだい</rt></ruby>ないかチェックし、どの写真を使いたいか<ruby>返事<rt>へんじ</rt></ruby>をすること"
+                    },
+                    {
+                      "number": 4,
+                      "text": "自分が日本の<ruby>企業<rt>きぎょう</rt></ruby>でどのように<ruby>働<rt>はたら</rt></ruby>いているか書いて、写真と<ruby>一緒<rt>いっしょ</rt></ruby>に送ること"
+                    }
+                  ],
+                  "sourcePage": 13,
+                  "passage": "（3）",
+                  "answer": 3
+                },
+                {
+                  "number": 26,
+                  "prompt": "<u>少し変わっている</u>とあるが、どのような点が変わっているのか。",
+                  "options": [
+                    {
+                      "number": 1,
+                      "text": "今では<ruby>残<rt>のこ</rt></ruby>っていない、<ruby>昔<rt>むかし</rt></ruby>の<ruby>橋<rt>はし</rt></ruby>の名前を<ruby>町名<rt>ちょうめい</rt></ruby>にしたこと"
+                    },
+                    {
+                      "number": 2,
+                      "text": "今も<ruby>昔<rt>むかし</rt></ruby>も町と同じ名前の<ruby>橋<rt>はし</rt></ruby>がないのに、町名に「<ruby>橋<rt>はし</rt></ruby>」がついていること"
+                    },
+                    {
+                      "number": 3,
+                      "text": "<ruby>昔<rt>むかし</rt></ruby>は<ruby>橋<rt>はし</rt></ruby>がなかったが、町に名前がついたあとで<ruby>同<rt>おな</rt></ruby>じ名前の<ruby>橋<rt>はし</rt></ruby>を作ったこと"
+                    },
+                    {
+                      "number": 4,
+                      "text": "<ruby>橋<rt>はし</rt></ruby>が<ruby>欲<rt>ほ</rt></ruby>しいと<ruby>願<rt>ねが</rt></ruby>う人が多かったので、<ruby>町名<rt>ちょうめい</rt></ruby>に「<ruby>橋<rt>はし</rt></ruby>」をつけたこと"
+                    }
+                  ],
+                  "sourcePage": 14,
+                  "passage": "（4）",
+                  "answer": 2
+                }
+              ],
+              "passages": [
+                {
+                  "label": "（1）",
+                  "questionNumbers": [
+                    23
+                  ],
+                  "text": "「リサイクル<ruby>本棚<rt>ほんだな</rt></ruby>」のご<ruby>案内<rt>あんない</rt></ruby>\n今村図書館には「リサイクル<ruby>本棚<rt>ほんだな</rt></ruby>」があります。不要になった図書館の本と、<ruby>利用者<rt>りようしゃ</rt></ruby>の<ruby>皆様<rt>みなさま</rt></ruby> が持ってきてくださった本が置いてあります。この<ruby>本棚<rt>ほんだな</rt></ruby> の本は、<ruby>自由<rt>じゆう</rt></ruby> に持ち帰ることができます。\n<ruby>場所<rt>ばしょ</rt></ruby>：図書館<ruby>入<rt>い</rt></ruby>り<ruby>口右側<rt>ぐちみぎがわ</rt></ruby>\n持ち帰れる本の<ruby>数<rt>かず</rt></ruby>：1 回5<ruby>冊<rt>さつ</rt></ruby>まで\n※<ruby>受付<rt>うけつけ</rt></ruby>に<ruby>声<rt>こえ</rt></ruby>をかける<ruby>必要<rt>ひつよう</rt></ruby>はありません。\n不要になった本があれば、ぜひお持ちください。持ってきてくださった方は、<ruby>直接<rt>ちょくせつ</rt></ruby><ruby>本棚<rt>ほんだな</rt></ruby>に置かず、<ruby>受付<rt>うけつけ</rt></ruby>にお持ちください。よろしくお<ruby>願<rt>ねが</rt></ruby>いいたします。\n今村図書館",
+                  "image": "images/reading-4-1.png",
+                  "lead": "この<ruby>案内<rt>あんない</rt></ruby>が<ruby>図書館<rt>としょかん</rt></ruby>にはってある。"
+                },
+                {
+                  "label": "（2）",
+                  "questionNumbers": [
+                    24
+                  ],
+                  "text": "<ruby>友達<rt>ともだち</rt></ruby>とラーメン<ruby>屋<rt>や</rt></ruby>に行ったとき、<u>面白いことを</u><u><ruby>教<rt>おし</rt></ruby></u><u>えてもらった</u>。\n<ruby>注文<rt>ちゅうもん</rt></ruby> のとき、私は<ruby>遠<rt>とお</rt></ruby> くにいる店員を大きい<ruby>声<rt>こえ</rt></ruby> で「すみませーん」と呼んだのだが、気づいてもらえなかった。次に、それを見た友達が「お<ruby>願<rt>ねが</rt></ruby> いしまーす」と言って呼んだ。すると、<ruby>店員<rt>てんいん</rt></ruby> は気がついて、<ruby>注文<rt>ちゅうもん</rt></ruby> を聞きに来てくれた。<ruby>友達<rt>ともだち</rt></ruby> の話では、「せー」よりも「まー」と<ruby>伸<rt>の</rt></ruby> ばすほうが、<ruby>口<rt>くち</rt></ruby> が開いて声が<ruby>響<rt>ひび</rt></ruby> くので、<ruby>遠<rt>とお</rt></ruby> くに<ruby>届<rt>とど</rt></ruby> きやすくなる。だから、店員が<ruby>遠<rt>とお</rt></ruby>くにいるときは、こう<ruby>呼<rt>よ</rt></ruby>ぶといいそうだ。"
+                },
+                {
+                  "label": "（3）",
+                  "questionNumbers": [
+                    25
+                  ],
+                  "text": "エレナ・バスケス<ruby>様<rt>さま</rt></ruby>\n先日は、大学新聞の<ruby>卒業生<rt>そつぎょうせい</rt></ruby> インタビューへのご<ruby>協力<rt>きょうりょく</rt></ruby> 、ありがとうございました。エレナさんが日本の<ruby>企業<rt>きぎょう</rt></ruby>で<ruby>頑張<rt>がんば</rt></ruby>っていらっしゃる<ruby>様子<rt>ようす</rt></ruby>がよくわかりました。話していただいたことを<ruby>記事<rt>きじ</rt></ruby> にしましたので、このメールと<ruby>一緒<rt>いっしょ</rt></ruby> にお送りします。すみませんが、<ruby>内容<rt>ないよう</rt></ruby> を<ruby>確認<rt>かくにん</rt></ruby> していただけませんか。また、<ruby>当日撮<rt>とうじつと</rt></ruby> った<ruby>写真<rt>しゃしん</rt></ruby> も4<ruby>枚送<rt>まいおく</rt></ruby> りますので、<ruby>記事<rt>きじ</rt></ruby>に<ruby>載<rt>の</rt></ruby>せたい写真を2<ruby>枚選<rt>まいえら</rt></ruby>んで、<ruby>写真<rt>しゃしん</rt></ruby>の<ruby>番号<rt>ばんごう</rt></ruby>をお知らせください。よろしくお<ruby>願<rt>ねが</rt></ruby>いいたします。\n高木大学 国際センター\n横山夏子",
+                  "image": "images/reading-4-3.png",
+                  "lead": "これは、大学の<ruby>事務所<rt>じむしょ</rt></ruby>の<ruby>横山<rt>よこやま</rt></ruby>さんからエレナさんに<ruby>届<rt>とど</rt></ruby>いたメールである。"
+                },
+                {
+                  "label": "（4）",
+                  "questionNumbers": [
+                    26
+                  ],
+                  "text": "私が住んでいる町の名前は「<ruby>船橋<rt>ふなばし</rt></ruby> 」という。この名前の<ruby>歴史<rt>れきし</rt></ruby> は、<u>少し<ruby>変<rt>か</rt></ruby>わっている</u>。<ruby>普通<rt>ふつう</rt></ruby> 日本で、名前に「<ruby>橋<rt>はし</rt></ruby> 」がつく町には、<ruby>過去<rt>かこ</rt></ruby> に同じ名前の<ruby>橋<rt>はし</rt></ruby> があったか、現在もある<ruby>場合<rt>ばあい</rt></ruby> が多い。<ruby>例<rt>たと</rt></ruby> えば、<ruby>東京<rt>とうきょう</rt></ruby> の「<ruby>日本橋<rt>にほんばし</rt></ruby> 」という町には、<ruby>日本橋<rt>にほんばし</rt></ruby> という<ruby>橋<rt>はし</rt></ruby> がある。しかし、私の町には、<ruby>昔<rt>むかし</rt></ruby> から<ruby>船橋<rt>ふなばし</rt></ruby> という<ruby>橋<rt>はし</rt></ruby> はない。<ruby>川<rt>かわ</rt></ruby> は<ruby>流<rt>なが</rt></ruby> れているが、<ruby>昔<rt>むかし</rt></ruby> は<ruby>水量<rt>すいりょう</rt></ruby> が多くて<ruby>橋<rt>はし</rt></ruby> が作れず、小さな<ruby>船<rt>ふね</rt></ruby> を<ruby>並<rt>なら</rt></ruby> べて<ruby>橋<rt>はし</rt></ruby> の代わりにしていた。それで、この名前がついたのだそうだ。"
+                }
+              ],
+              "kind": "reading"
+            },
+            {
+              "number": 5,
+              "instruction": "問題5 つぎの(1)と(2)の<ruby>文章<rt>ぶんしょう</rt></ruby>を読んで、質問に答えなさい。答えは、1・2・3・4から最もよいものを一つえらびなさい。",
+              "items": [
+                {
+                  "number": 27,
+                  "prompt": "「<ruby>最後<rt>さいご</rt></ruby>の一つ」と言わないようにしたとあるが、それはなぜか。",
+                  "options": [
+                    {
+                      "number": 1,
+                      "text": "「<ruby>最後<rt>さいご</rt></ruby>の一つ」と聞くと、<ruby>遠慮<rt>えんりょ</rt></ruby>して買わない<ruby>客<rt>きゃく</rt></ruby>がいることがわかったから"
+                    },
+                    {
+                      "number": 2,
+                      "text": "「<ruby>最後<rt>さいご</rt></ruby>の一つ」<ruby>以外<rt>いがい</rt></ruby>の、<ruby>客<rt>きゃく</rt></ruby>が買いたくなるようなもっといい<ruby>言葉<rt>ことば</rt></ruby>を思いついたから"
+                    },
+                    {
+                      "number": 3,
+                      "text": "<ruby>客<rt>きゃく</rt></ruby>に「<ruby>最後<rt>さいご</rt></ruby>の一つ」と言って買ってもらったら、「<ruby>失敗<rt>しっぱい</rt></ruby>した。」と言われたから"
+                    },
+                    {
+                      "number": 4,
+                      "text": "<ruby>客<rt>きゃく</rt></ruby>に「<ruby>最後<rt>さいご</rt></ruby>の一つ」と言ったことで、買わないほうがいいと思わせてしまったから"
+                    }
+                  ],
+                  "sourcePage": 15,
+                  "passage": "（1）",
+                  "answer": 4
+                },
+                {
+                  "number": 28,
+                  "prompt": "「私は」今、「<ruby>最後<rt>さいご</rt></ruby>の一つ」は、どんなときに使うとよい<ruby>言葉<rt>ことば</rt></ruby>だと思っているか。",
+                  "options": [
+                    {
+                      "number": 1,
+                      "text": "<ruby>客<rt>きゃく</rt></ruby>が買いたい<ruby>商品<rt>しょうひん</rt></ruby>を見つける前"
+                    },
+                    {
+                      "number": 2,
+                      "text": "<ruby>客<rt>きゃく</rt></ruby>が気に入った<ruby>商品<rt>しょうひん</rt></ruby>を見つけたとき"
+                    },
+                    {
+                      "number": 3,
+                      "text": "<ruby>客<rt>きゃく</rt></ruby>が<ruby>商品<rt>しょうひん</rt></ruby>を買うかどうか<ruby>迷<rt>まよ</rt></ruby>っているとき"
+                    },
+                    {
+                      "number": 4,
+                      "text": "<ruby>客<rt>きゃく</rt></ruby>が<ruby>商品<rt>しょうひん</rt></ruby>を買ったあと"
+                    }
+                  ],
+                  "sourcePage": 16,
+                  "passage": "（1）",
+                  "answer": 4
+                },
+                {
+                  "number": 29,
+                  "prompt": "（　）に入れるのに<ruby>最<rt>もっと</rt></ruby>もよいものはどれか。",
+                  "options": [
+                    {
+                      "number": 1,
+                      "text": "<ruby>客<rt>きゃく</rt></ruby>に<ruby>満足感<rt>まんぞくかん</rt></ruby>を<ruby>与<rt>あた</rt></ruby>える<ruby>言葉<rt>ことば</rt></ruby>"
+                    },
+                    {
+                      "number": 2,
+                      "text": "<ruby>客<rt>きゃく</rt></ruby>を店に<ruby>呼<rt>よ</rt></ruby>ぶための<ruby>言葉<rt>ことば</rt></ruby>"
+                    },
+                    {
+                      "number": 3,
+                      "text": "<ruby>客<rt>きゃく</rt></ruby>が買い物で<ruby>失敗<rt>しっぱい</rt></ruby>しないようにする<ruby>言葉<rt>ことば</rt></ruby>"
+                    },
+                    {
+                      "number": 4,
+                      "text": "<ruby>客<rt>きゃく</rt></ruby>が<ruby>自然<rt>しぜん</rt></ruby>に買いたくなるようにする<ruby>言葉<rt>ことば</rt></ruby>"
+                    }
+                  ],
+                  "sourcePage": 16,
+                  "passage": "（1）",
+                  "answer": 1
+                },
+                {
+                  "number": 30,
+                  "prompt": "<u>その時期</u>とあるが、それはどんな時期か。",
+                  "options": [
+                    {
+                      "number": 1,
+                      "text": "都会の<ruby>道路<rt>どうろ</rt></ruby>に<ruby>落葉樹<rt>らくようじゅ</rt></ruby>を<ruby>植<rt>う</rt></ruby>える時期"
+                    },
+                    {
+                      "number": 2,
+                      "text": "都会の冬の寒さが<ruby>厳<rt>きび</rt></ruby>しい時期"
+                    },
+                    {
+                      "number": 3,
+                      "text": "<ruby>落葉樹<rt>らくようじゅ</rt></ruby>が葉を落とす時期"
+                    },
+                    {
+                      "number": 4,
+                      "text": "<ruby>落葉樹<rt>らくようじゅ</rt></ruby>に水や<ruby>栄養<rt>えいよう</rt></ruby>が十分にたまる時期"
+                    }
+                  ],
+                  "sourcePage": 17,
+                  "passage": "（2）",
+                  "answer": 3
+                },
+                {
+                  "number": 31,
+                  "prompt": "都会の<ruby>落葉樹<rt>らくようじゅ</rt></ruby>の中に、なかなか葉を落とさないものがあるのはなぜか。",
+                  "options": [
+                    {
+                      "number": 1,
+                      "text": "都会には、冬でもあまり寒くならない場所があるから"
+                    },
+                    {
+                      "number": 2,
+                      "text": "都会には、夜になっても暗くならない場所があるから"
+                    },
+                    {
+                      "number": 3,
+                      "text": "都会では、十分に日光を浴びることができないから"
+                    },
+                    {
+                      "number": 4,
+                      "text": "都会では、水や<ruby>栄養<rt>えいよう</rt></ruby>があまり不足しないから"
+                    }
+                  ],
+                  "sourcePage": 17,
+                  "passage": "（2）",
+                  "answer": 2
+                },
+                {
+                  "number": 32,
+                  "prompt": "この文章全体のテーマは何か。",
+                  "options": [
+                    {
+                      "number": 1,
+                      "text": "冬になると<ruby>落葉樹<rt>らくようじゅ</rt></ruby>が葉を落とす理由"
+                    },
+                    {
+                      "number": 2,
+                      "text": "都会の道路に<ruby>落葉樹<rt>らくようじゅ</rt></ruby>を植えることの<ruby>効果<rt>こうか</rt></ruby>"
+                    },
+                    {
+                      "number": 3,
+                      "text": "都会で日が出ている時間の長さの変化"
+                    },
+                    {
+                      "number": 4,
+                      "text": "都会の<ruby>環境<rt>かんきょう</rt></ruby>が<ruby>落葉樹<rt>らくようじゅ</rt></ruby>に<ruby>与<rt>あた</rt></ruby>える<ruby>影響<rt>えいきょう</rt></ruby>"
+                    }
+                  ],
+                  "sourcePage": 17,
+                  "passage": "（2）",
+                  "answer": 4
+                }
+              ],
+              "passages": [
+                {
+                  "label": "（1）",
+                  "questionNumbers": [
+                    27,
+                    28,
+                    29
+                  ],
+                  "text": "私は今年、デパートの<ruby>洋服<rt>ようふく</rt></ruby><ruby>売<rt>う</rt></ruby>り<ruby>場<rt>ば</rt></ruby> で働き始めました。ある日、お<ruby>客様<rt>きゃくさま</rt></ruby> が人気のあるスカートを見て、買うかどうか<ruby>迷<rt>まよ</rt></ruby> っていたので、「それは<ruby>最後<rt>さいご</rt></ruby> の一つなんですよ。」と<ruby>声<rt>こえ</rt></ruby> をかけてみました。お<ruby>客様<rt>きゃくさま</rt></ruby> は少し考えたあと、「そう言われて<ruby>慌<rt>あわ</rt></ruby> てて買って、<ruby>失敗<rt>しっぱい</rt></ruby> したことがあるから。」と言って、店を出て行きました。買ってもらえるように言った<ruby>言葉<rt>ことば</rt></ruby> だったのに、<ruby>逆効果<rt>ぎゃくこうか</rt></ruby>だったようです。それから私は、<u>「<ruby>最後<rt>さいご</rt></ruby>の一つ」と言わないようにしました。</u>\n昨日、仕事の帰りに、<ruby>靴屋<rt>くつや</rt></ruby>に行きました。気に入った<ruby>靴<rt>くつ</rt></ruby>が高くて、買うのを<ruby>迷<rt>まよ</rt></ruby>いましたが、<ruby>結局<rt>けっきょく</rt></ruby>それにしました。<ruby>会計<rt>かいけい</rt></ruby>のあと、店員が「人気のある商品で、これが<ruby>最後<rt>さいご</rt></ruby>の一つだったんですよ。」と言いました。それを聞いて、私は買ってよかったと<ruby>感<rt>かん</rt></ruby>じました。\n私は、二つの<ruby>経験<rt>けいけん</rt></ruby> から、<ruby>同<rt>おな</rt></ruby> じ「<ruby>最後<rt>さいご</rt></ruby> の一つ」という<ruby>言葉<rt>ことば</rt></ruby> でも、いつ言われるかによって<ruby>感<rt>かん</rt></ruby> じ<ruby>方<rt>かた</rt></ruby> が<ruby>違<rt>ちが</rt></ruby>うことに気がつきました。この<ruby>言葉<rt>ことば</rt></ruby> は、<ruby>客<rt>きゃく</rt></ruby> に買わせるための<ruby>言葉<rt>ことば</rt></ruby> ではなく、（　）として<ruby>使<rt>つか</rt></ruby>えるのです。"
+                },
+                {
+                  "label": "（2）",
+                  "questionNumbers": [
+                    30,
+                    31,
+                    32
+                  ],
+                  "text": "秋から冬にすべての葉を落とす木を<ruby>落葉樹<rt>らくようじゅ</rt></ruby> という。しかし、都会の<ruby>道路<rt>どうろ</rt></ruby> に<ruby>植<rt>う</rt></ruby> えられている<ruby>落葉樹<rt>らくようじゅ</rt></ruby> の中には、<ruby>冬<rt>ふゆ</rt></ruby> になってもなかなか葉を<ruby>落<rt>お</rt></ruby> とさない木があることが、最近、<ruby>報告<rt>ほうこく</rt></ruby>されている。\n<ruby>一般的<rt>いっぱんてき</rt></ruby> に<ruby>落葉樹<rt>らくようじゅ</rt></ruby> は、<ruby>厳<rt>きび</rt></ruby> しい<ruby>冬<rt>ふゆ</rt></ruby> を<ruby>越<rt>こ</rt></ruby> すために、<ruby>枝<rt>えだ</rt></ruby> から葉を<ruby>落<rt>お</rt></ruby> として<ruby>水<rt>みず</rt></ruby> や<ruby>栄養<rt>えいよう</rt></ruby> が葉に使われないようにする。<u>その時期</u>がいつになるかは、<ruby>太陽<rt>たいよう</rt></ruby> が出ている時間の長さによって決まる。冬が近くなって、<ruby>太陽<rt>たいよう</rt></ruby> が出ている時間がだんだん<ruby>短<rt>みじか</rt></ruby> くなり、ある時間よりも<ruby>短<rt>みじか</rt></ruby> くなると、<ruby>落葉樹<rt>らくようじゅ</rt></ruby>は葉を<ruby>落<rt>お</rt></ruby>とし始めるのだ。\nそれなら、都会の<ruby>落葉樹<rt>らくようじゅ</rt></ruby> の中に、冬になってもなかなか葉を<ruby>落<rt>お</rt></ruby> とさない木があるのはなぜなのだろうか。実は、そのような木は、<ruby>道路<rt>どうろ</rt></ruby> の<ruby>電灯<rt>でんとう</rt></ruby> がついていたせいで、夜も<ruby>光<rt>ひかり</rt></ruby> を<ruby>浴<rt>あ</rt></ruby>び続けていた。<ruby>電灯<rt>でんとう</rt></ruby> の<ruby>光<rt>ひかり</rt></ruby> を日光と<ruby>間違<rt>まちが</rt></ruby> えて、日の長い<ruby>季節<rt>きせつ</rt></ruby> がまだ続いていると<ruby>感<rt>かん</rt></ruby> じていたのだ。\n<ruby>電灯<rt>でんとう</rt></ruby> のない都会はない。都会の<ruby>環境<rt>かんきょう</rt></ruby> では、<ruby>落葉樹<rt>らくようじゅ</rt></ruby> は<ruby>自然<rt>しぜん</rt></ruby> の中と同じようには生きられないのかもしれない。"
+                }
+              ],
+              "kind": "reading"
+            },
+            {
+              "number": 6,
+              "instruction": "問題6 つぎの<ruby>文章<rt>ぶんしょう</rt></ruby>を読んで、質問に答えなさい。答えは、1・2・3・4 から最もよいものを一つえらびなさい。",
+              "items": [
+                {
+                  "number": 33,
+                  "prompt": "①<u>それを解決する</u>とあるが、何を解決するか。",
+                  "options": [
+                    {
+                      "number": 1,
+                      "text": "赤ちゃんがなぜ泣いているのかわからないことによる親の不安"
+                    },
+                    {
+                      "number": 2,
+                      "text": "生まれたばかりの赤ちゃんの泣き声が大きくないという親の心配"
+                    },
+                    {
+                      "number": 3,
+                      "text": "赤ちゃんが泣き続けて眠らないことで、親の体と心に悪い<ruby>影響<rt>えいきょう</rt></ruby>が出る問題"
+                    },
+                    {
+                      "number": 4,
+                      "text": "<ruby>抱<rt>だ</rt></ruby>いて歩いても、泣いている赤ちゃんがおとなしくならないという親の苦労"
+                    }
+                  ],
+                  "sourcePage": 19,
+                  "passage": null,
+                  "answer": 3
+                },
+                {
+                  "number": 34,
+                  "prompt": "②<u>同じ</u>だとあるが、人間の赤ちゃんと動物の子供は、何が同じだと言っているのか。",
+                  "options": [
+                    {
+                      "number": 1,
+                      "text": "親に運ばれているときに、自然に静かになること"
+                    },
+                    {
+                      "number": 2,
+                      "text": "<ruby>危険<rt>きけん</rt></ruby>な動物の近くにいるときに、<ruby>騒<rt>さわ</rt></ruby>がなくなること"
+                    },
+                    {
+                      "number": 3,
+                      "text": "知らない場所に行くと、不安になって<ruby>騒<rt>さわ</rt></ruby>ぐこと"
+                    },
+                    {
+                      "number": 4,
+                      "text": "親が近くにいると、自然に静かになること"
+                    }
+                  ],
+                  "sourcePage": 19,
+                  "passage": null,
+                  "answer": 1
+                },
+                {
+                  "number": 35,
+                  "prompt": "③<u>変化</u>とあるが、どのような変化か。",
+                  "options": [
+                    {
+                      "number": 1,
+                      "text": "泣いている<ruby>状態<rt>じょうたい</rt></ruby>から、静かに寝ている<ruby>状態<rt>じょうたい</rt></ruby>への変化"
+                    },
+                    {
+                      "number": 2,
+                      "text": "浅く眠っている<ruby>状態<rt>じょうたい</rt></ruby>から、深く眠っている<ruby>状態<rt>じょうたい</rt></ruby>への変化"
+                    },
+                    {
+                      "number": 3,
+                      "text": "親に抱かれて寝ている<ruby>状態<rt>じょうたい</rt></ruby>から、一人で寝ている<ruby>状態<rt>じょうたい</rt></ruby>への変化"
+                    },
+                    {
+                      "number": 4,
+                      "text": "親が立って歩いている<ruby>状態<rt>じょうたい</rt></ruby>から、いすに座っている<ruby>状態<rt>じょうたい</rt></ruby>への変化"
+                    }
+                  ],
+                  "sourcePage": 19,
+                  "passage": null,
+                  "answer": 3
+                },
+                {
+                  "number": 36,
+                  "prompt": "研究によると、泣いている赤ちゃんを眠らせるために、親はどのようにすればよいか。",
+                  "options": [
+                    {
+                      "number": 1,
+                      "text": "5 分ぐらい<ruby>抱<rt>だ</rt></ruby>いて歩き、寝始めたら8 分ぐらいいすに座って待ち、ゆっくりベッドに置く。"
+                    },
+                    {
+                      "number": 2,
+                      "text": "5 分ぐらい<ruby>抱<rt>だ</rt></ruby>いて歩き、寝始めたら8 分ぐらいいすに座って待ち、速くベッドに置く。"
+                    },
+                    {
+                      "number": 3,
+                      "text": "5 分ぐらい立ったまま<ruby>抱<rt>だ</rt></ruby>き、寝始めたら8 分ぐらいいすに座って待ち、ゆっくりベッドに置く。"
+                    },
+                    {
+                      "number": 4,
+                      "text": "5 分ぐらい立ったまま<ruby>抱<rt>だ</rt></ruby>き、寝始めたら8 分ぐらいそのまま待ち、速くベッドに置く。"
+                    }
+                  ],
+                  "sourcePage": 19,
+                  "passage": null,
+                  "answer": 2
+                }
+              ],
+              "passages": [
+                {
+                  "label": null,
+                  "questionNumbers": [
+                    33,
+                    34,
+                    35,
+                    36
+                  ],
+                  "text": "赤ちゃんは、よく泣くのが普通だ。生まれたばかりの赤ちゃんの泣き声は、まだあまり大きくないので、かわいいと思える。しかし、夜、赤ちゃんが泣き続けてなかなか眠らないと、親は疲れとストレスがたまってくる。親なら<ruby>誰<rt>だれ</rt></ruby>でも経験することだが、最近、日本では①<u>それを</u><u>解決する</u>のに役に立つ研究が進んでいる。赤ちゃんが泣くことと眠ることについての研究だ。\n研究では、泣いている赤ちゃんの多くは、親が<ruby>抱<rt>だ</rt></ruby>いて歩くとおとなしくなることがわかった。\nそれは、自然の中で生きる動物を見れば、<ruby>納得<rt>なっとく</rt></ruby>できる。動物の親は、近くに<ruby>危険<rt>きけん</rt></ruby>な動物がいたら、子供を安全な場所に運ぼうとする。このときに<ruby>騒<rt>さわ</rt></ruby>ぐと見つかってしまうので、親に運ばれている間、<ruby>子供<rt>こども</rt></ruby> は自然におとなしくなるのだ。人間の赤ちゃんも動物の<ruby>子供<rt>こども</rt></ruby> と②<u>同じ</u>なのだと考えられる。\n<ruby>抱<rt>だ</rt></ruby>いて5分ぐらい歩くと、赤ちゃんは寝始めることが多い。その後、すぐにベッドに移すのではなく、<ruby>抱<rt>だ</rt></ruby>いたままいすに座って、深く眠るまで8 分ぐらい待ってから移すと、目を覚ましにくいこともわかった。ここで一つ、<ruby>意外<rt>いがい</rt></ruby> な注意点がある。赤ちゃんを置くとき、多くの親は、起こさないように、ゆっくり<ruby>静<rt>しず</rt></ruby> かに置こうとする。しかし、研究では、ゆっくり置くより速く置いたほうが目を覚ましにくいことがわかった。赤ちゃんは、親が体から自分を<ruby>離<rt>はな</rt></ruby>してベッドに移そうとしている間に、<ruby>状態<rt>じょうたい</rt></ruby>の③<u>変化</u>を感じる。変化を長く感じていると目を覚ましてしまうので、その時間は短いほうがいいのだ。\n泣いている赤ちゃんを眠らせたいときには、この研究でわかった方法が役に立つだろう。"
+                }
+              ],
+              "kind": "reading"
+            },
+            {
+              "number": 7,
+              "instruction": "問題7 右のページは、ある市のテニス教室のお知らせである。これを読んで、下の質問に答えなさい。答えは、1・2・3・4 から最もよいものを一つえらびなさい。",
+              "items": [
+                {
+                  "number": 37,
+                  "prompt": "テニス教室への申し込みと支払いのしかたとして、合っているのはどれか。",
+                  "options": [
+                    {
+                      "number": 1,
+                      "text": "3 月31 日までに電話で申し込み、4 月3 日までに窓口で料金を支払う。"
+                    },
+                    {
+                      "number": 2,
+                      "text": "3 月31 日までにインターネットで申し込み、4 月3 日までに窓口で料金を支払う。"
+                    },
+                    {
+                      "number": 3,
+                      "text": "3 月31 日までにインターネットで申し込み、4 月10 日までに窓口で料金を支払う。"
+                    },
+                    {
+                      "number": 4,
+                      "text": "4 月3 日までに窓口で申し込み、料金も<ruby>一緒<rt>いっしょ</rt></ruby>に支払う。"
+                    }
+                  ],
+                  "sourcePage": 20,
+                  "answer": 2
+                },
+                {
+                  "number": 38,
+                  "prompt": "ベルさんは、水曜以外の19 時以降にテニスを習いたいと思っている。ベルさんはテニスの経験がない。できるだけ安いクラスを選びたいが、どのクラスに申し込めばいいか。",
+                  "options": [
+                    {
+                      "number": 1,
+                      "text": "A"
+                    },
+                    {
+                      "number": 2,
+                      "text": "C"
+                    },
+                    {
+                      "number": 3,
+                      "text": "F"
+                    },
+                    {
+                      "number": 4,
+                      "text": "I"
+                    }
+                  ],
+                  "sourcePage": 20,
+                  "answer": 1
+                }
+              ],
+              "kind": "reading",
+              "image": "images/reading-7-guide.png"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "listening",
+      "title": "聴解",
+      "minutes": 40,
+      "parts": [
+        {
+          "id": "listening",
+          "title": "聴解",
+          "mondai": [
+            {
+              "number": 1,
+              "instruction": "<ruby>問題1<rt>もんだい1</rt></ruby>では、まず<ruby>質問<rt>しつもん</rt></ruby>を<ruby>聞<rt>き</rt></ruby>いてください。それから<ruby>話<rt>はなし</rt></ruby>を<ruby>聞<rt>き</rt></ruby>いて、 <ruby>問題用紙<rt>もんだいようし</rt></ruby>の1 から4 の<ruby>中<rt>なか</rt></ruby>から、<ruby>最<rt>もっと</rt></ruby>もよいものを<ruby>一<rt>ひと</rt></ruby>つえらんでください。",
+              "items": [
+                {
+                  "number": 1,
+                  "prompt": "1番",
+                  "options": [
+                    {
+                      "number": 1,
+                      "text": "ア イ"
+                    },
+                    {
+                      "number": 2,
+                      "text": "ア ウ"
+                    },
+                    {
+                      "number": 3,
+                      "text": "イ ウ"
+                    },
+                    {
+                      "number": 4,
+                      "text": "ア イ ウ"
+                    }
+                  ],
+                  "sourcePage": 23,
+                  "image": "images/listening-1-1.png",
+                  "answer": 2
+                },
+                {
+                  "number": 2,
+                  "prompt": "2番",
+                  "options": [
+                    {
+                      "number": 1,
+                      "text": "テーマに<ruby>合<rt>あ</rt></ruby>った<ruby>問題<rt>もんだい</rt></ruby>にかえる"
+                    },
+                    {
+                      "number": 2,
+                      "text": "やさしい<ruby>問題<rt>もんだい</rt></ruby>を<ruby>作<rt>つく</rt></ruby>る"
+                    },
+                    {
+                      "number": 3,
+                      "text": "プレゼントを<ruby>用意<rt>ようい</rt></ruby>する"
+                    },
+                    {
+                      "number": 4,
+                      "text": "かばんを<ruby>作<rt>つく</rt></ruby>る"
+                    }
+                  ],
+                  "sourcePage": 23,
+                  "answer": 2
+                },
+                {
+                  "number": 3,
+                  "prompt": "3番",
+                  "options": [
+                    {
+                      "number": 1,
+                      "text": "タイトルを<ruby>大<rt>おお</rt></ruby>きくする"
+                    },
+                    {
+                      "number": 2,
+                      "text": "ポスターの<ruby>色<rt>いろ</rt></ruby>をうすくする"
+                    },
+                    {
+                      "number": 3,
+                      "text": "<ruby>写真<rt>しゃしん</rt></ruby>のサイズを<ruby>小<rt>ちい</rt></ruby>さくする"
+                    },
+                    {
+                      "number": 4,
+                      "text": "<ruby>会場<rt>かいじょう</rt></ruby>のじょうほうをかえる"
+                    }
+                  ],
+                  "sourcePage": 24,
+                  "answer": 1
+                },
+                {
+                  "number": 4,
+                  "prompt": "4番",
+                  "options": [
+                    {
+                      "number": 1,
+                      "text": "どんな<ruby>仕事<rt>しごと</rt></ruby>をしたいか<ruby>決<rt>き</rt></ruby>める"
+                    },
+                    {
+                      "number": 2,
+                      "text": "インターネットで<ruby>大学<rt>だいがく</rt></ruby>を<ruby>調<rt>しら</rt></ruby>べる"
+                    },
+                    {
+                      "number": 3,
+                      "text": "<ruby>大学<rt>だいがく</rt></ruby>の<ruby>説明会<rt>せつめいかい</rt></ruby>に<ruby>行<rt>い</rt></ruby>く"
+                    },
+                    {
+                      "number": 4,
+                      "text": "そつぎょうせいに<ruby>話<rt>はなし</rt></ruby>を<ruby>聞<rt>き</rt></ruby>く"
+                    }
+                  ],
+                  "sourcePage": 24,
+                  "answer": 3
+                },
+                {
+                  "number": 5,
+                  "prompt": "5番",
+                  "options": [
+                    {
+                      "number": 1,
+                      "text": "おおきいへやをよやくする"
+                    },
+                    {
+                      "number": 2,
+                      "text": "<ruby>小<rt>ちい</rt></ruby>さいへやをよやくする"
+                    },
+                    {
+                      "number": 3,
+                      "text": "ぶちょうに<ruby>予定<rt>よてい</rt></ruby>を<ruby>聞<rt>き</rt></ruby>く"
+                    },
+                    {
+                      "number": 4,
+                      "text": "<ruby>空<rt>あ</rt></ruby>いているへやをさがす"
+                    }
+                  ],
+                  "sourcePage": 24,
+                  "answer": 3
+                },
+                {
+                  "number": 6,
+                  "prompt": "6番",
+                  "options": [
+                    {
+                      "number": 1,
+                      "text": "きょうみを<ruby>持<rt>も</rt></ruby>ったテーマを<ruby>出<rt>だ</rt></ruby>し<ruby>合<rt>あ</rt></ruby>う"
+                    },
+                    {
+                      "number": 2,
+                      "text": "はっぴょうのテーマを<ruby>決<rt>き</rt></ruby>める"
+                    },
+                    {
+                      "number": 3,
+                      "text": "<ruby>決<rt>き</rt></ruby>めたテーマについて<ruby>調<rt>しら</rt></ruby>べる"
+                    },
+                    {
+                      "number": 4,
+                      "text": "だいひょう<ruby>者<rt>しゃ</rt></ruby>を<ruby>決<rt>き</rt></ruby>める"
+                    }
+                  ],
+                  "sourcePage": 24,
+                  "answer": 1
+                }
+              ],
+              "kind": "listening"
+            },
+            {
+              "number": 2,
+              "instruction": "<ruby>問題<rt>もんだい</rt></ruby>2 では、まず<ruby>質問<rt>しつもん</rt></ruby>を<ruby>聞<rt>き</rt></ruby>いてください。そのあと、<ruby>問題用紙<rt>もんだいようし</rt></ruby>を<ruby>見<rt>み</rt></ruby>てください。<ruby>読<rt>よ</rt></ruby>む<ruby>時間<rt>じかん</rt></ruby>があります。それから<ruby>話<rt>はなし</rt></ruby> を<ruby>聞<rt>き</rt></ruby> いて、 <ruby>問題用紙<rt>もんだいようし</rt></ruby> の1 から4 の<ruby>中<rt>なか</rt></ruby> から、<ruby>最<rt>もっと</rt></ruby> もよいものを<ruby>一<rt>ひと</rt></ruby> つえらんでください。",
+              "items": [
+                {
+                  "number": 1,
+                  "prompt": "1番",
+                  "options": [
+                    {
+                      "number": 1,
+                      "text": "うでをよくふること"
+                    },
+                    {
+                      "number": 2,
+                      "text": "かたに<ruby>力<rt>ちから</rt></ruby>を<ruby>入<rt>い</rt></ruby>れないこと"
+                    },
+                    {
+                      "number": 3,
+                      "text": "<ruby>足<rt>あし</rt></ruby>を<ruby>高<rt>たか</rt></ruby>く<ruby>上<rt>あ</rt></ruby>げること"
+                    },
+                    {
+                      "number": 4,
+                      "text": "<ruby>前<rt>まえ</rt></ruby>を<ruby>見<rt>み</rt></ruby>ること"
+                    }
+                  ],
+                  "sourcePage": 25,
+                  "answer": 2
+                },
+                {
+                  "number": 2,
+                  "prompt": "2番",
+                  "options": [
+                    {
+                      "number": 1,
+                      "text": "<ruby>近<rt>ちか</rt></ruby>くに<ruby>住<rt>す</rt></ruby>んでいる<ruby>人<rt>ひと</rt></ruby>が<ruby>来<rt>こ</rt></ruby>なくなった"
+                    },
+                    {
+                      "number": 2,
+                      "text": "きれいで<ruby>明<rt>あか</rt></ruby>るくなった"
+                    },
+                    {
+                      "number": 3,
+                      "text": "はいりにくい いんしょう"
+                    },
+                    {
+                      "number": 4,
+                      "text": "りようきゃくがふえた"
+                    }
+                  ],
+                  "sourcePage": 25,
+                  "answer": 2
+                },
+                {
+                  "number": 3,
+                  "prompt": "3番",
+                  "options": [
+                    {
+                      "number": 1,
+                      "text": "<ruby>料金<rt>りょうきん</rt></ruby>が<ruby>高<rt>たか</rt></ruby>いから"
+                    },
+                    {
+                      "number": 2,
+                      "text": "<ruby>体力<rt>たいりょく</rt></ruby>てきにきついから"
+                    },
+                    {
+                      "number": 3,
+                      "text": "<ruby>一人<rt>ひとり</rt></ruby>で<ruby>泳<rt>およ</rt></ruby>ぐのはつまらないから"
+                    },
+                    {
+                      "number": 4,
+                      "text": "<ruby>場所<rt>ばしょ</rt></ruby>が<ruby>遠<rt>とお</rt></ruby>いから"
+                    }
+                  ],
+                  "sourcePage": 25,
+                  "answer": 3
+                },
+                {
+                  "number": 4,
+                  "prompt": "4番",
+                  "options": [
+                    {
+                      "number": 1,
+                      "text": "<ruby>会社<rt>かいしゃ</rt></ruby>のれきしの<ruby>本<rt>ほん</rt></ruby>を<ruby>作<rt>つく</rt></ruby>る"
+                    },
+                    {
+                      "number": 2,
+                      "text": "ホームページを<ruby>新<rt>あたら</rt></ruby>しくする"
+                    },
+                    {
+                      "number": 3,
+                      "text": "パーティーをする"
+                    },
+                    {
+                      "number": 4,
+                      "text": "T シャツを<ruby>作<rt>つく</rt></ruby>る"
+                    }
+                  ],
+                  "sourcePage": 25,
+                  "answer": 3
+                },
+                {
+                  "number": 5,
+                  "prompt": "5番",
+                  "options": [
+                    {
+                      "number": 1,
+                      "text": "うどんの<ruby>太<rt>ふと</rt></ruby>さやかたさをかえたから"
+                    },
+                    {
+                      "number": 2,
+                      "text": "ふくろのデザインをくふうしたから"
+                    },
+                    {
+                      "number": 3,
+                      "text": "インターネットでせんでんしたから"
+                    },
+                    {
+                      "number": 4,
+                      "text": "こむぎこのしゅるいをかえたから"
+                    }
+                  ],
+                  "sourcePage": 26,
+                  "answer": 4
+                },
+                {
+                  "number": 6,
+                  "prompt": "6番",
+                  "options": [
+                    {
+                      "number": 1,
+                      "text": "めずらしいきのこを<ruby>見<rt>み</rt></ruby>つけたこと"
+                    },
+                    {
+                      "number": 2,
+                      "text": "たくさんのきのこがとれたこと"
+                    },
+                    {
+                      "number": 3,
+                      "text": "<ruby>自分<rt>じぶん</rt></ruby>できのこをとって<ruby>食<rt>た</rt></ruby>べたこと"
+                    },
+                    {
+                      "number": 4,
+                      "text": "<ruby>見<rt>み</rt></ruby>たかったきのこが<ruby>見<rt>み</rt></ruby>られたこと"
+                    }
+                  ],
+                  "sourcePage": 26,
+                  "answer": 1
+                }
+              ],
+              "kind": "listening"
+            },
+            {
+              "number": 3,
+              "instruction": "<ruby>問題<rt>もんだい</rt></ruby>3では、<ruby>問題用紙<rt>もんだいようし</rt></ruby>に<ruby>何<rt>なに</rt></ruby>もいんさつされていません。この<ruby>問題<rt>もんだい</rt></ruby>は、ぜんたいとしてどんなないようかを<ruby>聞<rt>き</rt></ruby>く<ruby>問題<rt>もんだい</rt></ruby>です。<ruby>話<rt>はなし</rt></ruby>の<ruby>前<rt>まえ</rt></ruby>に<ruby>質問<rt>しつもん</rt></ruby>はありません。まず<ruby>話<rt>はなし</rt></ruby>を<ruby>聞<rt>き</rt></ruby>いてください。それから、<ruby>質問<rt>しつもん</rt></ruby>とせんたくしを<ruby>聞<rt>き</rt></ruby>いて、1から4の<ruby>中<rt>なか</rt></ruby>から、<ruby>最<rt>もっと</rt></ruby>もよいものを<ruby>一<rt>ひと</rt></ruby>つえらんでください。",
+              "items": [
+                {
+                  "number": 1,
+                  "prompt": "1番",
+                  "options": [],
+                  "sourcePage": 27,
+                  "answer": 3
+                },
+                {
+                  "number": 2,
+                  "prompt": "2番",
+                  "options": [],
+                  "sourcePage": 27,
+                  "answer": 2
+                },
+                {
+                  "number": 3,
+                  "prompt": "3番",
+                  "options": [],
+                  "sourcePage": 27,
+                  "answer": 4
+                }
+              ],
+              "kind": "audio-only"
+            },
+            {
+              "number": 4,
+              "instruction": "<ruby>問題<rt>もんだい</rt></ruby>4では、えを<ruby>見<rt>み</rt></ruby>ながら<ruby>質問<rt>しつもん</rt></ruby>を<ruby>聞<rt>き</rt></ruby>いてください。やじるし(➞)の<ruby>人<rt>ひと</rt></ruby>は<ruby>何<rt>なん</rt></ruby>と<ruby>言<rt>い</rt></ruby>いますか。 1から3 の<ruby>中<rt>なか</rt></ruby>から、<ruby>最<rt>もっと</rt></ruby>もよいものを<ruby>一<rt>ひと</rt></ruby>つえらんでください。",
+              "items": [
+                {
+                  "number": 1,
+                  "prompt": "1番",
+                  "options": [],
+                  "sourcePage": 28,
+                  "image": "images/listening-4-1.png",
+                  "answer": 2
+                },
+                {
+                  "number": 2,
+                  "prompt": "2番",
+                  "options": [],
+                  "sourcePage": 28,
+                  "image": "images/listening-4-2.png",
+                  "answer": 3
+                },
+                {
+                  "number": 3,
+                  "prompt": "3番",
+                  "options": [],
+                  "sourcePage": 29,
+                  "image": "images/listening-4-3.png",
+                  "answer": 1
+                },
+                {
+                  "number": 4,
+                  "prompt": "4番",
+                  "options": [],
+                  "sourcePage": 29,
+                  "image": "images/listening-4-4.png",
+                  "answer": 2
+                }
+              ],
+              "kind": "picture"
+            },
+            {
+              "number": 5,
+              "instruction": "<ruby>問題<rt>もんだい</rt></ruby>5では、<ruby>問題用紙<rt>もんだいようし</rt></ruby>に<ruby>何<rt>なに</rt></ruby>もいんさつされていません。まず<ruby>文<rt>ぶん</rt></ruby>を<ruby>聞<rt>き</rt></ruby>いてください。それから、そのへんじを<ruby>聞<rt>き</rt></ruby>いて、1から3の<ruby>中<rt>なか</rt></ruby>から、<ruby>最<rt>もっと</rt></ruby>もよいものを<ruby>一<rt>ひと</rt></ruby>つえらんでください。",
+              "items": [
+                {
+                  "number": 1,
+                  "prompt": "1番",
+                  "options": [],
+                  "sourcePage": 30,
+                  "answer": 1
+                },
+                {
+                  "number": 2,
+                  "prompt": "2番",
+                  "options": [],
+                  "sourcePage": 30,
+                  "answer": 3
+                },
+                {
+                  "number": 3,
+                  "prompt": "3番",
+                  "options": [],
+                  "sourcePage": 30,
+                  "answer": 2
+                },
+                {
+                  "number": 4,
+                  "prompt": "4番",
+                  "options": [],
+                  "sourcePage": 30,
+                  "answer": 3
+                },
+                {
+                  "number": 5,
+                  "prompt": "5番",
+                  "options": [],
+                  "sourcePage": 30,
+                  "answer": 3
+                },
+                {
+                  "number": 6,
+                  "prompt": "6番",
+                  "options": [],
+                  "sourcePage": 30,
+                  "answer": 2
+                },
+                {
+                  "number": 7,
+                  "prompt": "7番",
+                  "options": [],
+                  "sourcePage": 30,
+                  "answer": 3
+                },
+                {
+                  "number": 8,
+                  "prompt": "8番",
+                  "options": [],
+                  "sourcePage": 30,
+                  "answer": 1
+                },
+                {
+                  "number": 9,
+                  "prompt": "9番",
+                  "options": [],
+                  "sourcePage": 30,
+                  "answer": 1
+                }
+              ],
+              "kind": "audio-only"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

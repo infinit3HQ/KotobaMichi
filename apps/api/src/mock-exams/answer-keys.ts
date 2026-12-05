@@ -1,3 +1,4 @@
+import n3July2026 from './keys/n3-2026-07.json';
 import n3December2025 from './keys/n3-2025-12.json';
 import n3July2025 from './keys/n3-2025-07.json';
 import n3December2024 from './keys/n3-2024-12.json';
@@ -95,6 +96,7 @@ import july2010N1 from './keys/n1-2010-07.json';
 
 /** Answer keys by exam id. Each key name is `section:part:mondai:item`. */
 export const ANSWER_KEYS: Record<string, Record<string, number>> = {
+	'n3-2026-07': n3July2026,
 	'n3-2025-12': n3December2025,
 	'n3-2025-07': n3July2025,
 	'n3-2024-12': n3December2024,

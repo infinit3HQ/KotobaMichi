@@ -142,7 +142,7 @@ describe("N2 papers", () => {
 
   it("keeps the official two clocks and an answer on every item", () => {
     expect(n2).toHaveLength(32);
-    expect(MOCK_EXAMS.filter((exam) => exam.level === "N3")).toHaveLength(30);
+    expect(MOCK_EXAMS.filter((exam) => exam.level === "N3")).toHaveLength(31);
     for (const exam of n2) {
       expect(
         exam.sections.map((section) => [section.id, section.minutes]),

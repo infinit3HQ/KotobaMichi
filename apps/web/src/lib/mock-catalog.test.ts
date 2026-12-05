@@ -84,7 +84,7 @@ describe("published mock catalog", () => {
     expect(in2024.some((exam) => exam.id === "n2-2024-12")).toBe(true);
     expect(in2024.some((exam) => exam.id === "n3-2024-12")).toBe(true);
 
-    expect(filterMockExams(exams, { level: "N3", year: "2026" })).toEqual([]);
+    expect(filterMockExams(exams, { level: "N3", year: "2026" }).map((exam) => exam.id)).toEqual(["n3-2026-07"]);
     expect(filterMockExams(exams, { level: "N1", year: ALL_YEARS }).every((exam) => exam.level === "N1")).toBe(true);
     expect(catalogLevels(exams)).toEqual(["N1", "N2", "N3"]);
     expect(catalogYears(exams)[0]).toBe("2026");
