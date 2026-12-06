@@ -169,7 +169,7 @@ jobs:
       url: https://kotobamichi.012140.xyz
     needs: merge
     runs-on:
-      - serverone
+      - kotobamichi-deploy
       - self-hosted
     timeout-minutes: 20
     steps:
